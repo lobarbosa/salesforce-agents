@@ -91,6 +91,13 @@ Onde vi (tela do Setup ou exportação) | Data`. Só configuração, nunca dado 
 confere as colunas, a severidade (crítica, alta, média, baixa) e que todo achado tem
 evidência, correção e dono.
 
+## Depois da revisão: o desenho de acesso
+
+Os achados de estrutura e de acesso (unidades de negócio, usuários e papéis, pacotes
+instalados) se corrigem com o desenho da skill `mc-seguranca-da-conta`, em
+`clients/<cliente>/mc-acesso.md`, que o cliente aprova e o validador confere
+(`--acesso`). Cada achado de acesso aponta para a linha do desenho que o resolve.
+
 ## Antes de fechar
 
 - [ ] Todo item da tabela de verificação aparece como achado, como "atende" ou em "Não verificado".

@@ -45,7 +45,10 @@ mc/
   sql/<Nome>.sql             # skill mc-sql (uma Query Activity por arquivo)
   automacoes/<Nome>.md       # skill mc-automacao (inativa)
   conteudo/<Nome>.html       # skill mc-email (e-mail com AMPscript, skill mc-ampscript)
-  jornadas/<Nome>.md         # skill mc-jornada
+  conteudo/blocos/<Chave>.html  # skill mc-content-builder (rodapé e trechos reaproveitados)
+  jornadas/<Nome>.md         # skill mc-jornada (para gente ler)
+  jornadas/<Nome>.json       # skill mc-jornada (a mesma jornada, atividade por atividade)
+  contact-builder/modelo.json   # skill mc-contact-builder (DEs ligadas ao contato)
   massa-de-teste/<DE>.csv    # só dado fictício
 ```
 
@@ -70,7 +73,10 @@ arquivo. Massa de teste usa valor obviamente fictício: um dígito repetido
 | Revisão da conta: estrutura, acesso, domínio de envio, conformidade, dados, operação | `mc-arquitetura-da-conta` |
 | Personalização no e-mail | `mc-ampscript` |
 | E-mail (HTML, rodapé, descadastro, acessibilidade) | `mc-email` |
-| Jornada (entrada, reentrada, esperas, divisões, saída) | `mc-jornada` |
+| Blocos, modelos, imagens, pastas e nomes no Content Builder | `mc-content-builder` |
+| Jornada (entrada, reentrada, esperas, divisões, saída, versões) | `mc-jornada` |
+| Contact Key, grupo de atributos, relações entre DEs, exclusão de contato | `mc-contact-builder` |
+| Desenho de acesso: unidades de negócio, papéis, pacotes instalados, configurações de segurança | `mc-seguranca-da-conta` |
 | O que o Sales Cloud precisa ter para o Marketing Cloud usar | `mc-preparar-sales-cloud` |
 
 ## Nunca

@@ -792,7 +792,21 @@ verificador. Desde 2026-11-28 ele também cruza as peças: o destino da consulta
 cita só e-mails que existem e tem a atividade "Verificação" lida da tabela antes do envio;
 pacote que envia tem segmento; o campo de envio é texto; nenhum dado pessoal em URL do
 e-mail nem CPF, CNPJ ou telefone com cara de real na massa de teste. O falso positivo de
-bloco de AMPscript "aberto" em `?param=%%=v(@x)=%%` foi corrigido. Implantação, pré-visualização e
+bloco de AMPscript "aberto" em `?param=%%=v(@x)=%%` foi corrigido.
+
+Também em 2026-11-28, três skills novas e a jornada estruturada:
+`mc-content-builder` (rodapé e trechos repetidos em blocos chamados pela chave, nunca pelo
+Id; o validador lê o e-mail junto com os blocos do pacote que ele chama), `mc-contact-builder`
+(`contact-builder/modelo.json` com o Contact Key, o grupo de atributos e as relações; toda DE
+enviável ligada ao contato; exclusão de contato apaga da conta inteira e é sempre feita por
+gente) e `mc-seguranca-da-conta` (o desenho de acesso `clients/<cliente>/mc-acesso.md`:
+unidades de negócio com unidade de teste, matriz de acesso, pacotes instalados com escopo
+mínimo e segredo guardado, configurações de segurança, conferido com `--acesso`). A jornada
+ganhou o `.json` na forma da Journey Specification (uma entrada, uma meta, chaves únicas,
+saídas com próxima ou `null`), e o validador confere o caminho: um início, nada solto, sem
+ciclo, ramo "restante" na divisão por dado e envio antes da divisão por engajamento. O que
+só a ajuda documenta (papéis padrão, SSO, IP, sessão, FTP, Data Designer, populações)
+ficou como "não conferido" nas skills. Implantação, pré-visualização e
 envio de teste para a lista semente ficam com uma pessoa, pelos passos do `mc/README.md`.
 O scan de PII aceita os domínios reservados `example.com/.org/.net` (RFC 2606), que a massa
 fictícia usa.

@@ -63,7 +63,8 @@ motivo no README).
 
 ## Contact Builder
 
-Quando a DE de público se relaciona com outras (pedido, produto), diga no README a relação
-(campo de uma, campo da outra, cardinalidade) que quem implanta vai criar no Contact Builder.
+A relação de cada DE com o contato e com as outras DEs (campo, cardinalidade) vai em
+`mc/contact-builder/modelo.json`, que o validador confere (skill `mc-contact-builder`). Toda DE
+enviável do pacote tem relação com o Contact Key.
 DEs sincronizadas do Sales Cloud (Synchronized Data Extensions) não são criadas pelo pacote:
 são configuradas no Marketing Cloud Connect; o pacote só as cita pelo nome.

@@ -132,10 +132,45 @@ JORNADA_OK = (
 )
 
 
+JORNADA_JSON_OK = {
+    "chave": "Acme_MKT_Reativacao",
+    "nome": "Reativação",
+    "entrada": {"tipo": "de", "de": "Acme_MKT_Reativacao", "agenda": "todo dia 07:00 (fuso da conta)"},
+    "reentrada": "só depois de sair",
+    "meta": {"criterio": "pedido nos 30 dias seguintes", "sai_ao_atingir": True},
+    "atividades": [
+        {"chave": "email1", "tipo": "email", "conteudo": "conteudo/Reativacao.html", "saidas": [{"proxima": "espera1"}]},
+        {"chave": "espera1", "tipo": "espera", "duracao": "3 dias", "saidas": [{"proxima": "clicou"}]},
+        {"chave": "clicou", "tipo": "divisao-engajamento", "email": "email1", "evento": "clique",
+         "saidas": [{"rotulo": "sim", "proxima": None}, {"rotulo": "não", "proxima": "perfil"}]},
+        {"chave": "perfil", "tipo": "divisao-dado", "saidas": [
+            {"criterio": "UltimaCompra < hoje - 365", "proxima": "email2"}, {"criterio": "restante", "proxima": None}]},
+        {"chave": "email2", "tipo": "email", "conteudo": "conteudo/Reativacao.html", "saidas": [{"proxima": None}]},
+    ],
+}
+MODELO_OK = {
+    "chave_de_contato": "Id de 18 caracteres do Contato ou do Lead do Sales Cloud",
+    "grupo_de_atributos": "Acme_MKT",
+    "relacoes": [{"de": "Acme_MKT_Reativacao", "campo": "ContactId", "com": "Contact Key", "cardinalidade": "1:1"}],
+}
+
+
+def _com_jornada(mc, jornada=JORNADA_JSON_OK, modelo=MODELO_OK):
+    (mc / "jornadas").mkdir(exist_ok=True)
+    (mc / "jornadas" / "Reativacao.md").write_text(JORNADA_OK, encoding="utf-8")
+    (mc / "jornadas" / "Reativacao.json").write_text(json.dumps(jornada), encoding="utf-8")
+    if modelo is not None:
+        (mc / "contact-builder").mkdir(exist_ok=True)
+        (mc / "contact-builder" / "modelo.json").write_text(json.dumps(modelo), encoding="utf-8")
+    return mc
+
+
 def test_jornada_correta_passa_e_incompleta_e_recusada(tmp_path):
     mc = _pacote(tmp_path)
     (mc / "jornadas").mkdir()
     (mc / "jornadas" / "Reativacao.md").write_text(JORNADA_OK, encoding="utf-8")
+    assert any("Reativacao.json" in e for e in mcval.validar(mc))
+    _com_jornada(mc)
     assert any("segmento vem antes" in e for e in mcval.validar(mc))
     _com_extras(mc)
     assert mcval.validar(mc) == []
@@ -260,3 +295,137 @@ def test_dado_pessoal_em_url_e_na_massa_de_teste(tmp_path):
     assert any("coluna CPF" in e for e in mcval.validar(mc))
     (mc / "massa-de-teste" / "Reativacao.csv").write_text("ContactId,CPF,Telefone\nx,000.000.000-00,(00) 0000-0000\n", encoding="utf-8")
     assert mcval.validar(mc) == []
+
+
+def _erros_jornada(tmp_path, **troca):
+    j = json.loads(json.dumps(JORNADA_JSON_OK))
+    for chave, f in troca.items():
+        f(j)
+    return mcval.validar(_com_extras(_com_jornada(_pacote(tmp_path), jornada=j)))
+
+
+def test_jornada_estruturada_correta_passa(tmp_path):
+    assert mcval.validar(_com_extras(_com_jornada(_pacote(tmp_path)))) == []
+
+
+def test_jornada_estruturada_com_grafo_errado(tmp_path):
+    def sem_restante(j):
+        j["atividades"][3]["saidas"][1]["criterio"] = "UltimaCompra >= hoje - 365"
+    assert any("restante" in e for e in _erros_jornada(tmp_path / "a", f=sem_restante))
+
+    def aponta_para_nada(j):
+        j["atividades"][1]["saidas"][0]["proxima"] = "naoexiste"
+    erros = _erros_jornada(tmp_path / "b", f=aponta_para_nada)
+    assert any("naoexiste" in e for e in erros)
+
+    def ciclo(j):
+        j["atividades"][4]["saidas"][0]["proxima"] = "espera1"
+    assert any("ciclo" in e for e in _erros_jornada(tmp_path / "c", f=ciclo))
+
+    def engajamento_sem_email_antes(j):
+        j["atividades"][2]["email"] = "email2"
+    assert any("divisão por engajamento" in e for e in _erros_jornada(tmp_path / "d", f=engajamento_sem_email_antes))
+
+    def solta(j):
+        j["atividades"].append({"chave": "solta", "tipo": "espera", "duracao": "1 dia", "saidas": [{"proxima": None}]})
+    assert any("começa numa atividade só" in e for e in _erros_jornada(tmp_path / "e", f=solta))
+
+    def espera_vazia_duas_metas_e_conteudo_ausente(j):
+        del j["atividades"][1]["duracao"]
+        j["meta"] = [{"criterio": "a"}, {"criterio": "b"}]
+        j["atividades"][0]["conteudo"] = "conteudo/Nao.html"
+        j["reentrada"] = "sempre"
+    erros = _erros_jornada(tmp_path / "f", f=espera_vazia_duas_metas_e_conteudo_ausente)
+    for trecho in ("sem 'duracao'", "no máximo uma meta", "conteudo/Nao.html", "'reentrada'"):
+        assert any(trecho in e for e in erros), trecho
+
+
+def test_jornada_por_de_exige_contact_builder_ligado_ao_contato(tmp_path):
+    mc = _com_extras(_com_jornada(_pacote(tmp_path / "a"), modelo=None))
+    assert any("contact-builder/modelo.json: falta" in e for e in mcval.validar(mc))
+    ruim = {**MODELO_OK, "relacoes": [{"de": "Acme_MKT_Reativacao", "campo": "Nada", "com": {"de": "Outra", "campo": "Id"}, "cardinalidade": "1-N"}]}
+    erros = mcval.validar(_com_extras(_com_jornada(_pacote(tmp_path / "b"), modelo=ruim)))
+    for trecho in ("cardinalidade", "campo Nada não existe", "Outra não está no pacote", "não tem relação com o Contact Key"):
+        assert any(trecho in e for e in erros), trecho
+
+
+def _com_bloco(mc, rodape, email):
+    (mc / "conteudo" / "blocos").mkdir(parents=True, exist_ok=True)
+    (mc / "conteudo" / "blocos" / "Acme_Rodape.html").write_text(rodape, encoding="utf-8")
+    (mc / "conteudo" / "Reativacao.html").write_text(email, encoding="utf-8")
+    casos = "| Entrada | Saída |\n| --- | --- |\n| a | b |\n| c | d |\n| e | f |\n"
+    (mc / "conteudo" / "Reativacao.casos.md").write_text(casos, encoding="utf-8")
+    return mc
+
+
+RODAPE = '<p><a href="%%unsub_center_url%%">Descadastrar</a> %%Member_Busname%% %%Member_Addr%% %%Member_City%%</p>'
+EMAIL_COM_BLOCO = '<!-- assunto: x -->\n<!-- preheader: y -->\n<p>Oi</p>%%=ContentBlockByKey("Acme_Rodape")=%%'
+
+
+def test_rodape_em_bloco_do_pacote_vale_para_o_email(tmp_path):
+    assert mcval.validar(_com_bloco(_pacote(tmp_path), RODAPE, EMAIL_COM_BLOCO)) == []
+
+
+def test_bloco_ausente_por_id_e_rodape_sem_descadastro(tmp_path):
+    erros = mcval.validar(_com_bloco(_pacote(tmp_path / "a"), "<p>%%Member_Addr%%</p>", EMAIL_COM_BLOCO))
+    assert any("sem link de descadastro" in e for e in erros)
+    email = EMAIL_COM_BLOCO + '%%=ContentBlockByKey("Acme_Cabecalho")=%%%%=ContentBlockById(1234)=%%'
+    erros = mcval.validar(_com_bloco(_pacote(tmp_path / "b"), RODAPE, email))
+    assert any("Acme_Cabecalho não está" in e for e in erros)
+    assert any("ContentBlockById" in e for e in erros)
+    mc = _com_bloco(_pacote(tmp_path / "c"), RODAPE, EMAIL_COM_BLOCO + '%%=ContentBlockByKey("Acme_Cabecalho")=%%')
+    (mc / "conteudo" / "blocos" / "existentes.md").write_text("| Chave | Fonte |\n| --- | --- |\n| Acme_Cabecalho | exportação do cliente, 2026-11-20 |\n", encoding="utf-8")
+    assert mcval.validar(mc) == []
+
+
+ACESSO_OK = """# Marketing Cloud – Acme: acesso e segurança
+
+## Unidades de negócio
+| Unidade | Para que serve | Dado real | Remetente | Dono |
+| --- | --- | --- | --- | --- |
+| Acme Brasil | envio da marca no Brasil | sim | news.acme.example.com | marketing do cliente |
+| Acme Teste | teste da esteira e do time | não | teste.acme.example.com | consultor |
+
+## Matriz de acesso
+| Função | Unidade | Papel | Permissões além do papel | Por quê | Pessoas |
+| --- | --- | --- | --- | --- | --- |
+| Administração da conta | todas | Marketing Cloud Administrator | nenhuma | gestão de usuários e pacotes | 2 |
+| Analista de campanhas | Acme Brasil | Content Editor/Publisher | Journey Builder: ativar | monta e publica jornadas | 4 |
+
+## Pacotes instalados
+| Pacote | Integração | Unidades | Escopos | Dono | Segredo em |
+| --- | --- | --- | --- | --- | --- |
+| Esteira teste | servidor a servidor | Acme Teste | Data Extensions: Read, Write; Journeys: Read, Write | consultor | GitHub Environment acme-mc-teste |
+
+## Configurações de segurança
+| Item | Recomendado | Como fica | Dono |
+| --- | --- | --- | --- |
+| SSO ou verificação em duas etapas | obrigatório para todos | SSO pelo provedor do cliente | TI do cliente |
+| Tempo de sessão | curto | 30 minutos | administração |
+| Restrição de login por IP | rede do cliente e VPN | ativada | TI do cliente |
+| Saída de usuários | desativar no mesmo dia | rotina no desligamento | RH e administração |
+| Usuários de FTP | um por integração, com chave | 1 usuário da integração | TI do cliente |
+| Trilha de auditoria | revisar mensalmente | relatório mensal | administração |
+"""
+
+
+def test_desenho_de_acesso_correto_passa(tmp_path):
+    arq = tmp_path / "mc-acesso.md"
+    arq.write_text(ACESSO_OK, encoding="utf-8")
+    assert mcval.validar_acesso(arq) == []
+    assert mcval.main(["--acesso", str(arq)]) == 0
+
+
+def test_desenho_de_acesso_com_problemas(tmp_path):
+    ruim = (ACESSO_OK.replace("| não |", "| sim |")
+            .replace("| 2 |", "| 5 |")
+            .replace("Analista de campanhas | Acme Brasil", "Login compartilhado | Acme Chile")
+            .replace("servidor a servidor", "legado")
+            .replace("Data Extensions: Read, Write; Journeys: Read, Write", "todos")
+            .replace("GitHub Environment acme-mc-teste", "planilha do time")
+            .replace("| Usuários de FTP | um por integração, com chave | 1 usuário da integração | TI do cliente |\n", ""))
+    arq = tmp_path / "mc-acesso.md"
+    arq.write_text(ruim, encoding="utf-8")
+    erros = mcval.validar_acesso(arq)
+    for trecho in ("unidade de teste", "no máximo 2", "compartilhada", "Acme Chile", "legado", "um a um", "planilha", "usuários de FTP"):
+        assert any(trecho in e for e in erros), trecho
