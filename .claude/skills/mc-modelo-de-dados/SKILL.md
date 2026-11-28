@@ -49,8 +49,8 @@ texto sem tamanho vira 4000 e pesa em consulta.
 ```
 
 O validador confere: nome válido, campos com tipo conhecido, `Text` com tamanho; e, na DE
-enviável, `campo_de_envio` entre os campos e **diferente do e-mail**, um campo
-`EmailAddress`, e retenção declarada (`retencao_dias`, ou `"retencao": "permanente"` com o
+enviável, `campo_de_envio` entre os campos, **do tipo `Text`** e diferente do e-mail, um
+campo `EmailAddress`, e retenção declarada (`retencao_dias`, ou `"retencao": "permanente"` com o
 motivo no README).
 
 ## Antes de fechar

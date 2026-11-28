@@ -50,7 +50,7 @@ def test_sql_que_altera_dado_ou_usa_cte_e_recusado(tmp_path):
 
 
 def test_palavra_proibida_dentro_de_texto_ou_comentario_nao_conta(tmp_path):
-    sql = "-- destino: Acme_MKT_Reativacao\n-- acao: Overwrite\n-- não usar DELETE aqui\nSELECT 'UPDATE' AS Origem FROM [Acme_Contatos]\n"
+    sql = "-- destino: Acme_MKT_Reativacao\n-- acao: Overwrite\n-- não usar DELETE aqui\nSELECT c.ContactId, c.Email FROM [Acme_Contatos] c WHERE c.Origem <> 'UPDATE'\n"
     assert mcval.validar(_pacote(tmp_path, sql=sql)) == []
 
 
@@ -136,6 +136,8 @@ def test_jornada_correta_passa_e_incompleta_e_recusada(tmp_path):
     mc = _pacote(tmp_path)
     (mc / "jornadas").mkdir()
     (mc / "jornadas" / "Reativacao.md").write_text(JORNADA_OK, encoding="utf-8")
+    assert any("segmento vem antes" in e for e in mcval.validar(mc))
+    _com_extras(mc)
     assert mcval.validar(mc) == []
     (mc / "jornadas" / "Reativacao.md").write_text("**Estado:** ativa\n`conteudo/Outro.html`\n", encoding="utf-8")
     erros = mcval.validar(mc)
@@ -189,4 +191,72 @@ def test_raise_error_que_pula_so_o_destinatario_passa(tmp_path):
     email = EMAIL_OK + '%%[ IF Empty(@oferta) THEN RaiseError("sem oferta, pulado", true, "1", 1, true) ENDIF ]%%'
     mc = _pacote(tmp_path, email=email)
     (mc / "conteudo" / "Reativacao.casos.md").write_text(casos, encoding="utf-8")
+    assert mcval.validar(mc) == []
+
+
+def test_parametro_de_url_com_ampscript_nao_e_bloco_aberto(tmp_path):
+    email = EMAIL_OK + '<a href="https://acme.example.com/?utm_source=%%=v(@origem)=%%&id=%%=v(@id)=%%">Ver</a>'
+    casos = "| Entrada | Saída |\n| --- | --- |\n| a | b |\n| c | d |\n| e | f |\n"
+    mc = _pacote(tmp_path, email=email)
+    (mc / "conteudo" / "Reativacao.casos.md").write_text(casos, encoding="utf-8")
+    assert mcval.validar(mc) == []
+    assert mcval.bloco_aberto("%%[ SET @a = 1") and mcval.bloco_aberto("x ]%%") and mcval.bloco_aberto("%%=v(@a)")
+
+
+def test_sql_com_destino_fora_do_pacote_e_colunas_que_nao_batem(tmp_path):
+    fora = "-- destino: Acme_MKT_Outra\n-- acao: Overwrite\nSELECT c.ContactId FROM [X] c\n"
+    assert any("não está em data-extensions" in e for e in mcval.validar(_pacote(tmp_path / "a", sql=fora)))
+    declarado = fora.replace("-- acao", "-- fonte-do-destino: exportação do cliente, 2026-11-20\n-- acao")
+    assert mcval.validar(_pacote(tmp_path / "b", sql=declarado)) == []
+    ruim = "-- destino: Acme_MKT_Reativacao\n-- acao: Overwrite\nSELECT c.Nome, MAX(p.Data) FROM [X] c JOIN (SELECT ContactId, Data FROM [P]) p ON p.ContactId = c.ContactId GROUP BY c.Nome\n"
+    erros = mcval.validar(_pacote(tmp_path / "c", sql=ruim))
+    assert any("coluna Nome não existe" in e for e in erros)
+    assert any("sem nome" in e for e in erros)
+    assert any("não traz ContactId" in e for e in erros)
+    bom = "-- destino: Acme_MKT_Reativacao\n-- acao: Overwrite\nSELECT DISTINCT TOP 100 c.ContactId, LOWER(c.Mail) AS Email FROM [X] c\n"
+    assert mcval.validar(_pacote(tmp_path / "d", sql=bom)) == []
+
+
+def test_campo_de_envio_numerico_e_recusado(tmp_path):
+    de = {**DE_OK, "campos": [{"nome": "ContactId", "tipo": "Number", "chave": True}, {"nome": "Email", "tipo": "EmailAddress"}]}
+    assert any("tem de ser Text" in e for e in mcval.validar(_pacote(tmp_path, de=de)))
+
+
+def test_automacao_sem_verificacao_de_verdade_e_com_email_ausente(tmp_path):
+    ruim = AUTOMACAO_OK.replace("| 2 | Verificação |", "| 2 | Sem verificação |").replace("Reativacao.html", "Nao.html")
+    erros = mcval.validar(_com_extras(_pacote(tmp_path / "a"), automacao=ruim))
+    assert any("Verificação antes do envio" in e for e in erros)
+    assert any("conteudo/Nao.html" in e for e in erros)
+    sem_tabela = "**Estado:** inativa\n**Gatilho:** x\n**Notificação de erro:** x\nEnvio de e-mail todo dia.\n"
+    assert any("coluna 'Atividade'" in e for e in mcval.validar(_com_extras(_pacote(tmp_path / "b"), automacao=sem_tabela)))
+
+
+def test_automacao_com_envio_exige_segmento(tmp_path):
+    mc = _com_extras(_pacote(tmp_path))
+    (mc / "segmentos" / "Reativacao.md").unlink()
+    assert any("segmento vem antes" in e for e in mcval.validar(mc))
+
+
+def test_dado_pessoal_em_url_e_na_massa_de_teste(tmp_path):
+    casos = "| Entrada | Saída |\n| --- | --- |\n| a | b |\n| c | d |\n| e | f |\n"
+    for n, trecho in enumerate((
+        '<a href="https://acme.example.com/?cpf=%%=v(@x)=%%">a</a>',
+        '%%[ SET @u = Concat("https://acme.example.com/?id=", @cpfCliente) ]%%<a href="%%=RedirectTo(@u)=%%">a</a>',
+        '<a href="https://acme.example.com/?r=%%emailaddr%%">a</a>',
+    )):
+        mc = _pacote(tmp_path / str(n), email=EMAIL_OK + trecho)
+        (mc / "conteudo" / "Reativacao.casos.md").write_text(casos, encoding="utf-8")
+        assert any("dado pessoal em URL" in e for e in mcval.validar(mc)), trecho
+    utm = EMAIL_OK + '<a href="https://acme.example.com/?utm_medium=email">a</a>'
+    assert mcval.validar(_pacote(tmp_path / "utm", email=utm)) == []
+    mc = _pacote(tmp_path / "massa")
+    (mc / "massa-de-teste").mkdir()
+    (mc / "massa-de-teste" / "Reativacao.csv").write_text("ContactId,CPF,Telefone\nx,123.456.789-09,(11) 98765-4321\n", encoding="utf-8")
+    erros = mcval.validar(mc)
+    assert any("CPF com cara de real" in e for e in erros)
+    assert any("telefone com cara de real" in e for e in erros)
+    assert not any("coluna CPF" in e for e in erros)  # já apontado como CPF
+    (mc / "massa-de-teste" / "Reativacao.csv").write_text("ContactId,CPF\nx,12345678909\n", encoding="utf-8")
+    assert any("coluna CPF" in e for e in mcval.validar(mc))
+    (mc / "massa-de-teste" / "Reativacao.csv").write_text("ContactId,CPF,Telefone\nx,000.000.000-00,(00) 0000-0000\n", encoding="utf-8")
     assert mcval.validar(mc) == []

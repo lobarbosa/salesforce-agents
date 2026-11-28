@@ -54,6 +54,10 @@ implantação`, `## Como testar` e `## Como desfazer`.
 
 Rode `python3 scripts/mc_validar_pacote.py clients/<cliente>/demandas/<ID>/mc` antes de dar
 a construção por concluída. Erro do validador é defeito de construção; não entregue com erro.
+Além do que cada skill de peça lista, ele recusa pacote que envia (automação com envio ou
+jornada) sem `segmentos/<Nome>.md`, e CPF, CNPJ ou telefone com cara de real em qualquer
+arquivo. Massa de teste usa valor obviamente fictício: um dígito repetido
+(`000.000.000-00`, `00000000000`) ou DDD 00 (`(00) 0000-0000`).
 
 ## Qual skill para qual peça
 

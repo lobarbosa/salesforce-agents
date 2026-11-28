@@ -36,7 +36,15 @@ WHERE c.OptInEmail = 1
 
 O validador recusa arquivo sem `destino` e `acao`, com comando que não é `SELECT`
 (`INSERT`, `UPDATE`, `DELETE`, `DROP`, `TRUNCATE`, `EXEC`, `DECLARE`), com `WITH` de CTE, e
-com `acao: Update` cujo destino no pacote não tem chave primária, e com `SELECT *`.
+com `acao: Update` cujo destino no pacote não tem chave primária, e com `SELECT *`. Também
+confere o destino contra `data-extensions/`:
+
+- O destino tem de estar no pacote. DE que já existe na conta entra com a origem da
+  informação: `-- fonte-do-destino: exportação do cliente de 2026-11-20` (skill
+  `marketing-cloud-doutrina`, "Nunca": não invente DE).
+- Cada coluna do `SELECT` de fora tem de existir na DE de destino, pelo alias (`AS`) ou pelo
+  nome do campo (`c.Email` vale `Email`); expressão sem `AS` é recusada.
+- Toda chave e todo campo obrigatório da DE de destino tem de vir no `SELECT`.
 
 ## Antes de fechar
 
