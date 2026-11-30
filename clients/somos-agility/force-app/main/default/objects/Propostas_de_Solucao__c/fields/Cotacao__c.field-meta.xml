@@ -3,9 +3,11 @@
     <fullName>Cotacao__c</fullName>
     <description>KB 15/01/20: Campo utilizado na fase Retorno de Proposta e utilizado para armazenar a Cotação aceita pelo cliente.</description>
     <label>Cotação</label>
+    <length>32768</length>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
-    <type>TextArea</type>
+    <type>LongTextArea</type>
+    <visibleLines>5</visibleLines>
 </CustomField>
