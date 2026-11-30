@@ -2,7 +2,7 @@ id: SOMOSAGILITY-31
 client: somos-agility
 titulo: Criar campos de texto longo no objeto Propostas_de_Solucao__c
 tipo: sustentacao
-status: aguardando_gate_design
+status: aguardando_gate_build
 criado_em: '2026-11-26T12:13:06.470Z'
 historico:
 - de: null
@@ -25,3 +25,11 @@ historico:
   para: aguardando_gate_design
   autor: pipeline
   em: '2026-11-26T20:36:28.102569+00:00'
+- de: aguardando_gate_design
+  para: build
+  autor: Carlos Sordi
+  em: '2026-11-30T14:10:44.467268+00:00'
+- de: build
+  para: aguardando_gate_build
+  autor: pipeline
+  em: '2026-11-30T14:17:15.536134+00:00'
