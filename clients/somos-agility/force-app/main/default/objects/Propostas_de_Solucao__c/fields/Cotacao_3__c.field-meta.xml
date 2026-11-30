@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Cotacao_3__c</fullName>
+    <description>Texto longo (até 32.768 caracteres) do campo Cotação 3 em Propostas de Solução. SOMOSAGILITY-31: convertido de Área de texto (255).</description>
     <label>Cotação 3</label>
+    <length>32768</length>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
-    <type>TextArea</type>
+    <type>LongTextArea</type>
+    <visibleLines>5</visibleLines>
 </CustomField>
