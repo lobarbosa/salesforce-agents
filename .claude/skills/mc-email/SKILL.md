@@ -25,6 +25,9 @@ Leia antes `.claude/skills/marketing-cloud-doutrina/SKILL.md`. Personalização:
 
 ## Rodapé obrigatório
 
+O rodapé mora num bloco do Content Builder chamado pela chave, igual para todos os e-mails do
+cliente (skill `mc-content-builder`); o validador o lê junto com o e-mail.
+
 - Link de descadastro: `%%unsub_center_url%%`, ou `%%profile_center_url%%` para a central de
   preferências. Sem um dos dois, o e-mail não sai do pacote.
 - Endereço do remetente: `%%Member_Busname%%`, `%%Member_Addr%%`, `%%Member_City%%`.

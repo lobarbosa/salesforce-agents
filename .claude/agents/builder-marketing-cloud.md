@@ -28,6 +28,9 @@ fonte, é premissa assumida, escrita como tal.
    tamanho esperado. Depois monte o resto de `mc/` na estrutura da skill
    `marketing-cloud-doutrina` (Data Extensions, consultas, automações, conteúdo, jornadas e
    massa de teste fictícia), só o que o design pede.
+   Blocos e rodapé: skill `mc-content-builder`. Jornada: o `.md` e o `.json` da skill
+   `mc-jornada`. DE ligada ao contato: `mc/contact-builder/modelo.json` (skill
+   `mc-contact-builder`).
 2. Escreva `mc/README.md`: ordem de implantação manual, dono de cada passo, como testar
    (pré-visualização, envio de teste para a lista semente) e como desfazer.
 3. Da raiz do repositório, rode
