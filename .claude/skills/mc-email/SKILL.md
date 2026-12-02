@@ -39,6 +39,9 @@ Leia antes `.claude/skills/marketing-cloud-doutrina/SKILL.md`. Personalização:
 ## O que o validador confere (`scripts/mc_validar_pacote.py`)
 
 Comentários de assunto e preheader, link de descadastro ou de central de preferências,
+blocos de AMPscript fechados (lidos em sequência, então `?origem=%%=v(@x)=%%` vale), nenhum
+dado pessoal em URL (variável, atributo ou parâmetro com nome de CPF, CNPJ, e-mail, telefone
+ou documento, num `href` ou num `Concat` que monta link; `utm_medium=email` passa),
 endereço do remetente (`%%Member_Addr%%`), `alt` em toda imagem, ausência de endereço de
 e-mail fixo fora de `@example.com`, e, havendo AMPscript, os casos de teste e o `true` de
 todo `RaiseError` (skill `mc-ampscript`).

@@ -30,8 +30,9 @@ fonte, é premissa assumida, escrita como tal.
    massa de teste fictícia), só o que o design pede.
 2. Escreva `mc/README.md`: ordem de implantação manual, dono de cada passo, como testar
    (pré-visualização, envio de teste para a lista semente) e como desfazer.
-3. Rode `python3 scripts/mc_validar_pacote.py demandas/<DEMAND-ID>/mc` (a partir da pasta do
-   cliente, ajuste o caminho) e corrija até sair sem erro.
+3. Da raiz do repositório, rode
+   `python3 scripts/mc_validar_pacote.py clients/<cliente>/demandas/<DEMAND-ID>/mc` e corrija
+   até sair sem erro.
 4. Grave `04-plano-build.md`, abrindo com `**Resultado do build:** concluído` (ou `bloqueado`,
    com a pergunta de negócio que falta) e uma seção "Pacote de Marketing Cloud" com cada peça,
    a saída do validador e o que fica para a pessoa que implanta.

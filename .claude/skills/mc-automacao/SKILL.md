@@ -60,8 +60,11 @@ do outro.
 ```
 
 O validador confere: `**Estado:** inativa`, a linha de gatilho, a de notificação de erro,
-que todo `sql/<arquivo>.sql` citado existe no pacote, e que automação com envio tem uma
-Verificação antes dele.
+que todo `sql/<arquivo>.sql` e todo `conteudo/<arquivo>.html` citados existem no pacote, e a
+tabela de passos com a coluna **Atividade**. Nessa coluna, a célula do envio começa com
+"Envio" e a da verificação é exatamente **Verificação**, num passo anterior ao envio: o
+validador lê a coluna, não procura a palavra no texto ("Sem verificação" não conta). Pacote
+com automação que envia precisa de um `segmentos/<Nome>.md`.
 
 ## Antes de fechar
 

@@ -23,7 +23,7 @@ TIPOS = {"Text", "Number", "Decimal", "Date", "Boolean", "EmailAddress", "Phone"
 _NOME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,127}$")
 _PROIBIDO_SQL = re.compile(r"\b(INSERT|UPDATE|DELETE|DROP|TRUNCATE|ALTER|CREATE|EXEC|EXECUTE|DECLARE|MERGE)\b", re.I)
 _CTE = re.compile(r"^\s*WITH\s+\w+\s+AS\s*\(", re.I | re.M)
-_CABECALHO = re.compile(r"^--\s*(destino|acao)\s*:\s*(.+?)\s*$", re.I | re.M)
+_CABECALHO = re.compile(r"^--\s*(destino|acao|fonte-do-destino)\s*:\s*(.+?)\s*$", re.I | re.M)
 _EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
 _IMG = re.compile(r"<img\b[^>]*>", re.I)
 _ALT = re.compile(r"\balt\s*=", re.I)
@@ -33,6 +33,28 @@ _DOMINIOS_FICTICIOS = {"example.com", "example.org", "example.net"}
 # false para o envio inteiro (página "RaiseError" da referência de AMPscript, lida em
 # 2026-11-28). Captura os argumentos até o parêntese que fecha, ignorando texto entre aspas.
 _RAISE_ERROR = re.compile(r"\bRaiseError\s*\(((?:\"[^\"]*\"|'[^']*'|[^()\"'])*)\)", re.I)
+
+
+# Dado pessoal com cara de real (guardrail #2). Sequências de um dígito só (000.000.000-00) e DDD
+# 00 passam: são as formas óbvias de dado fictício que a massa de teste usa.
+_CPF = re.compile(r"(?<![\d.])(\d{3}\.\d{3}\.\d{3}-\d{2})(?![\d-])")
+_CNPJ = re.compile(r"(?<![\d.])(\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2})(?!\d)")
+_TELEFONE = re.compile(r"(\(\d{2}\)\s?9?\d{4}-?\d{4}|\+55\s?\(?\d{2}\)?\s?9?\d{4}-?\d{4})")
+_COLUNA_DOCUMENTO = re.compile(r"^(cpf|cnpj|rg|documento|telefone|celular|fone|phone|mobile)\w*$", re.I)
+# Dado pessoal em URL do e-mail: variável, atributo ou parâmetro com nome de documento, contato.
+_PII_URL = re.compile(
+    r"@\w*(cpf|cnpj|e_?mail|telefone|celular|phone|documento)\w*"
+    r"|[?&](cpf|cnpj|e-?mail|telefone|celular|phone|documento)="
+    r"|%%\w*(cpf|cnpj|email|telefone|celular|phone)\w*%%"
+    r"|AttributeValue\(\s*[\"'][^\"']*(cpf|cnpj|e-?mail|telefone|celular|phone|documento)",
+    re.I,
+)
+_HREF = re.compile(r"\bhref\s*=\s*(\"[^\"]*\"|'[^']*')", re.I)
+_CONCAT_URL = re.compile(r"\bConcat\s*\(([^()]*https?:[^()]*)\)", re.I)
+
+
+def _ficticio(valor: str) -> bool:
+    return len(set(re.sub(r"\D", "", valor))) <= 1
 
 
 def _sem_comentario_sql(texto: str) -> str:
@@ -75,6 +97,8 @@ def validar_de(arquivo: Path) -> tuple[list[str], dict | None]:
             erros.append(f"{arquivo.name}: DE enviável sem campo EmailAddress")
         if any(c.get("nome") == envio and c.get("tipo") == "EmailAddress" for c in campos):
             erros.append(f"{arquivo.name}: campo_de_envio é o e-mail; use o Id do Contato ou do Lead (Subscriber Key)")
+        elif any(c.get("nome") == envio and c.get("tipo") != "Text" for c in campos):
+            erros.append(f"{arquivo.name}: campo_de_envio {envio} tem de ser Text (o Id do Contato ou do Lead), não número")
         if "retencao_dias" not in de and de.get("retencao") != "permanente":
             erros.append(f"{arquivo.name}: DE enviável sem retenção ('retencao_dias' ou '\"retencao\": \"permanente\"')")
     return erros, de
@@ -102,12 +126,100 @@ def validar_sql(arquivo: Path, des: dict[str, dict]) -> list[str]:
     if acao == "Update" and destino in des:
         if not any(c.get("chave") for c in des[destino].get("campos", [])):
             erros.append(f"{arquivo.name}: Update em {destino}, que não tem chave primária no pacote")
+    if destino and destino not in des and not cab.get("fonte-do-destino"):
+        erros.append(
+            f"{arquivo.name}: destino {destino} não está em data-extensions/; se a DE já existe na conta, "
+            "diga de onde se sabe com '-- fonte-do-destino: <exportação, anexo ou design>'"
+        )
+    if destino in des:
+        erros += _colunas_contra_destino(arquivo.name, corpo, des[destino])
+    return erros
+
+
+def _nivel_zero(texto: str) -> list[tuple[int, str]]:
+    """Posição e caractere de cada caractere fora de parênteses."""
+    nivel, fora = 0, []
+    for i, ch in enumerate(texto):
+        if ch == "(":
+            nivel += 1
+        elif ch == ")":
+            nivel -= 1
+        elif nivel == 0:
+            fora.append((i, ch))
+    return fora
+
+
+def colunas_do_select(corpo: str) -> list[str | None] | None:
+    """Nomes das colunas do SELECT de fora (alias, ou o último nome de `t.Campo`); None em
+    expressão sem alias. Devolve None se não achar o SELECT ... FROM de fora."""
+    m = re.search(r"\bSELECT\b", corpo, re.I)
+    if not m:
+        return None
+    resto = corpo[m.end():]
+    fora = {i for i, _ in _nivel_zero(resto)}
+    plano = "".join(ch if i in fora else " " for i, ch in enumerate(resto))
+    fim = re.search(r"\bFROM\b", plano, re.I)
+    if not fim:
+        return None
+    lista = resto[: fim.start()]
+    lista = re.sub(r"^\s*(DISTINCT\s+)?(TOP\s+\(?\d+\)?(\s+PERCENT)?\s+)?", "", lista, flags=re.I)
+    itens, ini = [], 0
+    for i, ch in _nivel_zero(lista):
+        if ch == ",":
+            itens.append(lista[ini:i])
+            ini = i + 1
+    itens.append(lista[ini:])
+    nomes: list[str | None] = []
+    for item in (x.strip() for x in itens):
+        alias = re.search(r"\bAS\s+\[?([A-Za-z_]\w*)\]?\s*$", item, re.I)
+        igual = re.match(r"^\[?([A-Za-z_]\w*)\]?\s*=(?!=)", item)
+        simples = re.fullmatch(r"(?:\[?\w+\]?\.)*\[?([A-Za-z_]\w*)\]?", item)
+        nomes.append((alias or igual or simples).group(1) if (alias or igual or simples) else None)
+    return nomes
+
+
+def _colunas_contra_destino(nome: str, corpo: str, de: dict) -> list[str]:
+    """Skill mc-sql, "Antes de fechar": os campos do SELECT são os da DE de destino."""
+    colunas = colunas_do_select(corpo)
+    if colunas is None:
+        return []
+    erros = []
+    campos = {str(c.get("nome", "")).lower(): c for c in de.get("campos", [])}
+    vistas = set()
+    for col in colunas:
+        if col is None:
+            erros.append(f"{nome}: coluna calculada sem nome no SELECT; dê o nome do campo da DE com AS")
+            continue
+        vistas.add(col.lower())
+        if col.lower() not in campos:
+            erros.append(f"{nome}: a coluna {col} não existe na DE de destino {de.get('nome')}")
+    for chave, c in campos.items():
+        if (c.get("chave") or c.get("obrigatorio")) and chave not in vistas:
+            erros.append(f"{nome}: o SELECT não traz {c.get('nome')}, chave ou obrigatório na DE de destino {de.get('nome')}")
     return erros
 
 
 def _argumentos(texto: str) -> list[str]:
     """Divide os argumentos de uma chamada pelas vírgulas fora de aspas."""
     return [a.strip() for a in re.findall(r"(?:\"[^\"]*\"|'[^']*'|[^,\"'])+", texto)]
+
+
+def bloco_aberto(texto: str) -> bool:
+    """Lê da esquerda para a direita: cada %%[ fecha no ]%% seguinte e cada %%= no =%% seguinte.
+    Contar as marcas não serve: em `?origem=%%=v(@x)=%%` o `=%%` do parâmetro parece um fecho."""
+    i = 0
+    while i < len(texto):
+        if texto.startswith("%%[", i) or texto.startswith("%%=", i):
+            fecho = "]%%" if texto[i + 2] == "[" else "=%%"
+            fim = texto.find(fecho, i + 3)
+            if fim < 0:
+                return True
+            i = fim + 3
+        elif texto.startswith("]%%", i):
+            return True
+        else:
+            i += 1
+    return False
 
 
 def raise_error_sem_pular(texto: str) -> list[str]:
@@ -129,8 +241,11 @@ def validar_email(arquivo: Path) -> list[str]:
             erros.append(f"{arquivo.name}: imagem sem alt ({img[:60]})")
     if "%%member_addr%%" not in texto.lower():
         erros.append(f"{arquivo.name}: rodapé sem o endereço do remetente (%%Member_Addr%%)")
-    if texto.count("%%[") != texto.count("]%%") or texto.count("%%=") != texto.count("=%%"):
+    if bloco_aberto(texto):
         erros.append(f"{arquivo.name}: bloco de AMPscript aberto sem fechar (%%[ ]%% ou %%= =%%)")
+    for trecho in [m.group(1) for m in _HREF.finditer(texto)] + [m.group(1) for m in _CONCAT_URL.finditer(texto)]:
+        if _PII_URL.search(trecho):
+            erros.append(f"{arquivo.name}: dado pessoal em URL ({trecho.strip()[:60]})")
     for chamada in raise_error_sem_pular(texto):
         erros.append(f"{arquivo.name}: RaiseError sem true no segundo parâmetro para o envio inteiro ({chamada})")
     if "%%[" in texto or "%%=" in texto:
@@ -155,11 +270,39 @@ def validar_automacao(arquivo: Path, pasta: Path) -> list[str]:
     for citado in sorted(set(re.findall(r"sql/([A-Za-z0-9_\-]+\.sql)", texto))):
         if not (pasta / "sql" / citado).is_file():
             erros.append(f"{arquivo.name}: cita sql/{citado}, que não está no pacote")
-    linhas = [l.lower() for l in texto.splitlines() if l.startswith("|")]
-    envio = next((i for i, l in enumerate(linhas) if "envio de e-mail" in l), None)
-    if envio is not None and not any("verificação" in l for l in linhas[:envio]):
-        erros.append(f"{arquivo.name}: automação com envio sem uma Verificação antes do envio")
+    for citado in sorted(set(re.findall(r"conteudo/([A-Za-z0-9_\-]+\.html)", texto))):
+        if not (pasta / "conteudo" / citado).is_file():
+            erros.append(f"{arquivo.name}: cita conteudo/{citado}, que não está no pacote")
+    atividades = atividades_da_automacao(texto)
+    if atividades is None:
+        erros.append(f"{arquivo.name}: falta a tabela de passos com a coluna 'Atividade'")
+        return erros
+    envio = next((i for i, a in enumerate(atividades) if a.startswith("envio")), None)
+    if envio is not None and "verificação" not in atividades[:envio]:
+        erros.append(f"{arquivo.name}: automação com envio sem uma Verificação antes do envio (atividade 'Verificação' num passo anterior)")
     return erros
+
+
+def atividades_da_automacao(texto: str) -> list[str] | None:
+    """A coluna 'Atividade' da tabela de passos, em minúsculas e sem marcação; None sem a tabela."""
+    linhas = [[c.strip() for c in l.strip().strip("|").split("|")] for l in texto.splitlines() if l.startswith("|")]
+    for n, cab in enumerate(linhas):
+        col = next((i for i, c in enumerate(cab) if c.strip("*` ").lower() == "atividade"), None)
+        if col is not None:
+            corpo = [l for l in linhas[n + 1 :] if not all(re.fullmatch(r":?-{3,}:?", c) for c in l)]
+            return [l[col].strip("*` ").lower() if col < len(l) else "" for l in corpo]
+    return None
+
+
+def envia(pasta: Path) -> bool:
+    """O pacote dispara envio: automação com passo de envio, ou jornada."""
+    if any((pasta / "jornadas").glob("*.md")):
+        return True
+    for arq in (pasta / "automacoes").glob("*.md"):
+        atividades = atividades_da_automacao(arq.read_text(encoding="utf-8")) or []
+        if any(a.startswith("envio") for a in atividades):
+            return True
+    return False
 
 
 def validar_jornada(arquivo: Path, pasta: Path) -> list[str]:
@@ -203,8 +346,29 @@ def validar_segmento(arquivo: Path) -> list[str]:
 def dado_pessoal(arquivo: Path) -> list[str]:
     """E-mail fixo fora dos domínios reservados para exemplo (guardrail #2)."""
     texto = arquivo.read_text(encoding="utf-8", errors="ignore")
+    onde = f"{arquivo.parent.name}/{arquivo.name}"
+    erros = []
     reais = sorted({m.group(1).lower() for m in _EMAIL.finditer(texto)} - _DOMINIOS_FICTICIOS)
-    return [f"{arquivo.parent.name}/{arquivo.name}: endereço de e-mail fixo fora de @example.com ({', '.join(reais)})"] if reais else []
+    if reais:
+        erros.append(f"{onde}: endereço de e-mail fixo fora de @example.com ({', '.join(reais)})")
+    for rotulo, padrao in (("CPF", _CPF), ("CNPJ", _CNPJ), ("telefone", _TELEFONE)):
+        achados = sorted({m.group(1) for m in padrao.finditer(texto) if not _ficticio(m.group(1)) and not m.group(1).replace(" ", "").startswith(("(00)", "+5500", "+55(00)"))})
+        if achados:
+            erros.append(f"{onde}: {rotulo} com cara de real ({len(achados)}); use um valor obviamente fictício, como 000.000.000-00 ou (00) 0000-0000")
+    if arquivo.suffix.lower() == ".csv":
+        erros += _csv_documentos(texto, onde)
+    return erros
+
+
+def _csv_documentos(texto: str, onde: str) -> list[str]:
+    """Massa de teste: coluna de documento ou telefone só com valor de um dígito repetido."""
+    linhas = [l.split(",") for l in texto.splitlines() if l.strip()]
+    if not linhas:
+        return []
+    colunas = [i for i, c in enumerate(linhas[0]) if _COLUNA_DOCUMENTO.match(c.strip().strip('"'))]
+    ruins = {linhas[0][i].strip() for l in linhas[1:] for i in colunas if i < len(l) and len(re.sub(r"\D", "", l[i])) >= 8 and not _ficticio(l[i])
+             and not any(r.search(l[i]) for r in (_CPF, _CNPJ, _TELEFONE))}  # já apontado acima
+    return [f"{onde}: coluna {c} com valor que parece real; na massa de teste use um dígito repetido (00000000000)" for c in sorted(ruins)]
 
 
 def validar(pasta: Path) -> list[str]:
@@ -229,6 +393,8 @@ def validar(pasta: Path) -> list[str]:
         erros += validar_segmento(arq)
     for arq in sorted((pasta / "jornadas").glob("*.md")):
         erros += validar_jornada(arq, pasta)
+    if envia(pasta) and not any((pasta / "segmentos").glob("*.md")):
+        erros.append("o pacote envia (automação com envio ou jornada) e não tem segmentos/<Nome>.md: o segmento vem antes")
     for arq in sorted(p for p in pasta.rglob("*") if p.is_file()):
         erros += dado_pessoal(arq)
     return erros

@@ -787,7 +787,12 @@ Por que sem conexão: o Marketing Cloud não tem sandbox, a conta do cliente é 
 prova automática é `scripts/mc_validar_pacote.py` (DE com chave para Update, consulta só com
 `SELECT` e sem CTE, e-mail com descadastro e `alt`, `RaiseError` sempre com `true` no segundo
 parâmetro, nenhum e-mail fixo fora de `@example.com`), rodado pelo construtor e pelo
-verificador. Implantação, pré-visualização e
+verificador. Desde 2026-11-28 ele também cruza as peças: o destino da consulta está no pacote
+(ou tem a fonte declarada) e as colunas do `SELECT` são as da DE, com a chave; a automação
+cita só e-mails que existem e tem a atividade "Verificação" lida da tabela antes do envio;
+pacote que envia tem segmento; o campo de envio é texto; nenhum dado pessoal em URL do
+e-mail nem CPF, CNPJ ou telefone com cara de real na massa de teste. O falso positivo de
+bloco de AMPscript "aberto" em `?param=%%=v(@x)=%%` foi corrigido. Implantação, pré-visualização e
 envio de teste para a lista semente ficam com uma pessoa, pelos passos do `mc/README.md`.
 O scan de PII aceita os domínios reservados `example.com/.org/.net` (RFC 2606), que a massa
 fictícia usa.
