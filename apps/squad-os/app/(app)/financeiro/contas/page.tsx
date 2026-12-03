@@ -68,7 +68,7 @@ export default async function ContasPage({
   const mes = hoje.slice(0, 7);
 
   const [todas, clientes] = await Promise.all([listarContas(), clientesParaSelecao()]);
-  const soma = (l: ContaVista[]) => formatarReais(l.reduce((s, c) => s + c.valor, 0));
+  const soma = (l: ContaVista[]) => formatarReais(l.reduce((s, c) => s + c.valorEfetivo, 0));
   const aguardando = todas.filter(FILTROS.aguardando.vale);
   const aPagar = todas.filter(FILTROS.a_pagar.vale);
   const vencidas = todas.filter((c) => FILTROS.abertas.vale(c) && c.vencimento < hoje);
@@ -91,7 +91,7 @@ export default async function ContasPage({
       <span className="kpi-nota num">{soma(l)}</span>
     </Link>
   );
-  const somaValor = (l: ContaVista[]) => l.reduce((s, c) => s + c.valor, 0);
+  const somaValor = (l: ContaVista[]) => l.reduce((s, c) => s + c.valorEfetivo, 0);
   const situacoes = [
     { rotulo: "aguardando", valor: somaValor(aguardando) },
     { rotulo: "a pagar", valor: somaValor(aPagar) },

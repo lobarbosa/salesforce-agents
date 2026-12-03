@@ -5,7 +5,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Modal } from "@/components/Modal";
 import type { ContaVista, EventoVisto } from "@/lib/contas-data";
-import { bloqueioDocumento, formatarReais, lerReais, prazo, ROTULO_STATUS, type Acao } from "@/lib/contas";
+import {
+  bloqueioDocumento,
+  formatarReais,
+  lerEncargo,
+  lerReais,
+  prazo,
+  ROTULO_STATUS,
+  valorPago,
+  type Acao,
+} from "@/lib/contas";
 import { acceptDo, erroDeUpload, TAMANHO_MAX_ARQUIVO, TAMANHO_MAX_MB } from "@/lib/upload-regras";
 import type { NaturezaCusto, Periodicidade } from "@/lib/generated/prisma/client";
 import { PERIODICIDADES, ROTULO_NATUREZA, ROTULO_REPETIR, rotuloCompetencia } from "@/lib/recorrencias";
@@ -100,7 +109,10 @@ export function ContasPagar({
         <td data-rotulo="Tipo">
           <TipoConta conta={c} />
         </td>
-        <td className="num" data-rotulo="Valor">{formatarReais(c.valor)}</td>
+        <td className="num" data-rotulo="Valor">
+          {formatarReais(c.valorEfetivo)}
+          {c.valorEfetivo !== c.valor && <span className="sub"> lançado {formatarReais(c.valor)}</span>}
+        </td>
         <td data-rotulo="Documento">{c.temDocumento ? "anexado" : <span className="aviso-texto">sem documento</span>}</td>
         <td data-rotulo="Situação">
           <span className={`badge-status st-${c.status}`}>{ROTULO_STATUS[c.status]}</span>
@@ -403,6 +415,9 @@ function DetalheConta({
   const [erro, setErro] = useState("");
   const [confirmando, setConfirmando] = useState<Acao | null>(null);
   const [comentario, setComentario] = useState("");
+  const [juros, setJuros] = useState("");
+  const [multa, setMulta] = useState("");
+  const [desconto, setDesconto] = useState("");
   const [agindo, setAgindo] = useState(false);
   const [aviso, setAviso] = useState("");
   const [editando, setEditando] = useState<"valor" | "classificar" | "recorrente" | null>(null);
@@ -434,7 +449,7 @@ function DetalheConta({
     const res = await fetch(`/api/financeiro/contas/${id}/acao`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ acao, comentario }),
+      body: JSON.stringify({ acao, comentario, juros, multa, desconto }),
     }).catch(() => null);
     setAgindo(false);
     if (!res || !res.ok) {
@@ -444,9 +459,19 @@ function DetalheConta({
     }
     setConfirmando(null);
     setComentario("");
+    setJuros("");
+    setMulta("");
+    setDesconto("");
     setAviso(`Feito: ${ROTULO_ACAO[acao].toLowerCase()}.`);
     await recarregar();
   }
+
+  // Total que sairá do caixa com o que está digitado; null enquanto algum campo estiver ilegível.
+  const encargos = { juros: lerEncargo(juros), multa: lerEncargo(multa), desconto: lerEncargo(desconto) };
+  const totalPago =
+    d && encargos.juros !== null && encargos.multa !== null && encargos.desconto !== null
+      ? valorPago(d.conta.valor, { juros: encargos.juros, multa: encargos.multa, desconto: encargos.desconto })
+      : null;
 
   function abrirEdicao(qual: "valor" | "classificar" | "recorrente") {
     if (!d) return;
@@ -515,6 +540,23 @@ function DetalheConta({
               <dt>Vencimento</dt>
               <dd>{dataBr(c.vencimento)}</dd>
             </div>
+            {c.status === "paga" && (
+              <div>
+                <dt>Valor pago</dt>
+                <dd>
+                  <strong className="num">{formatarReais(c.valorEfetivo)}</strong>
+                  {c.valorEfetivo !== c.valor && (
+                    <span className="sub">
+                      {" "}
+                      lançado {formatarReais(c.valor)}
+                      {c.juros ? ` + juros ${formatarReais(c.juros)}` : ""}
+                      {c.multa ? ` + multa ${formatarReais(c.multa)}` : ""}
+                      {c.desconto ? ` − desconto ${formatarReais(c.desconto)}` : ""}
+                    </span>
+                  )}
+                </dd>
+              </div>
+            )}
             <div>
               <dt>Categoria</dt>
               <dd>{c.categoria || "—"}</dd>
@@ -708,8 +750,36 @@ function DetalheConta({
                 {ROTULO_ACAO[confirmando]}: <strong>{c.fornecedor}</strong>, {formatarReais(c.valor)}, vencimento{" "}
                 {dataBr(c.vencimento)}?
               </p>
+              {confirmando === "pagar" && (
+                <fieldset className="encargos">
+                  <legend>Pagou com juros, multa ou desconto? (o valor lançado não muda)</legend>
+                  <label>
+                    Juros (R$)
+                    <input inputMode="decimal" placeholder="0,00" value={juros} onChange={(e) => setJuros(e.target.value)} />
+                  </label>
+                  <label>
+                    Multa (R$)
+                    <input inputMode="decimal" placeholder="0,00" value={multa} onChange={(e) => setMulta(e.target.value)} />
+                  </label>
+                  <label>
+                    Desconto (R$)
+                    <input
+                      inputMode="decimal"
+                      placeholder="0,00"
+                      value={desconto}
+                      onChange={(e) => setDesconto(e.target.value)}
+                    />
+                  </label>
+                  {totalPago !== null && (
+                    <p className="sub" aria-live="polite">
+                      Total pago: <strong className="num">{formatarReais(totalPago)}</strong>
+                      {totalPago !== c.valor && ` (lançado ${formatarReais(c.valor)})`}
+                    </p>
+                  )}
+                </fieldset>
+              )}
               <label>
-                {confirmando === "recusar" ? "Motivo da recusa *" : "Comentário (opcional)"}
+                {confirmando === "recusar" ? "Motivo da recusa *" : confirmando === "pagar" ? "Observação (ex.: pago com juros por atraso)" : "Comentário (opcional)"}
                 <textarea value={comentario} onChange={(e) => setComentario(e.target.value)} rows={2} />
               </label>
               {erro && (
@@ -724,7 +794,7 @@ function DetalheConta({
                 <button
                   type="button"
                   className="btn-primary"
-                  disabled={agindo || (confirmando === "recusar" && !comentario.trim())}
+                  disabled={agindo || (confirmando === "recusar" && !comentario.trim()) || (confirmando === "pagar" && (totalPago === null || totalPago <= 0))}
                   onClick={() => agir(confirmando)}
                 >
                   {agindo ? "Registrando…" : `Confirmar: ${ROTULO_ACAO[confirmando].toLowerCase()}`}

@@ -1,6 +1,15 @@
 // Regras de contas a pagar (lib/contas.ts): segregação, alçada, transições.
 import assert from "node:assert/strict";
-import { bloqueio, lerReais, prazo, type ContaParaRegra } from "@/lib/contas";
+import {
+  bloqueio,
+  bloqueioEncargos,
+  descreverPagamento,
+  lerEncargo,
+  lerReais,
+  prazo,
+  valorPago,
+  type ContaParaRegra,
+} from "@/lib/contas";
 
 let falhas = 0;
 function caso(nome: string, fn: () => void) {
@@ -65,6 +74,29 @@ caso("prazo por texto", () => {
   assert.equal(prazo("2026-09-30", "2026-09-27").texto, "vence em 3 dias");
   assert.equal(prazo("2026-09-26", "2026-09-27").texto, "vencida há 1 dia");
   assert.equal(prazo("2026-10-10", "2026-09-27").urgente, false);
+});
+
+caso("juros e multa somam ao valor pago sem mexer no valor lançado", () => {
+  assert.equal(valorPago(227.98, { juros: 0, multa: 0, desconto: 0 }), 227.98);
+  assert.equal(valorPago(1000, { juros: 70.1, multa: 29.9, desconto: 0 }), 1100);
+  assert.equal(valorPago(0.1, { juros: 0.2, multa: 0, desconto: 0 }), 0.3); // sem erro de ponto flutuante
+  assert.equal(valorPago(1000, { juros: 0, multa: 0, desconto: 50 }), 950);
+});
+
+caso("encargo: vazio e zero valem 0; negativo e texto são recusados", () => {
+  assert.equal(lerEncargo(""), 0);
+  assert.equal(lerEncargo("0,00"), 0);
+  assert.equal(lerEncargo("R$ 0"), 0);
+  assert.equal(lerEncargo("1.234,56"), 1234.56);
+  assert.equal(lerEncargo("-5"), null);
+  assert.equal(lerEncargo("abc"), null);
+});
+
+caso("desconto não pode zerar o pagamento; a trilha descreve o que foi pago", () => {
+  assert.match(bloqueioEncargos(100, { juros: 0, multa: 0, desconto: 100 })!, /desconto/);
+  assert.equal(bloqueioEncargos(100, { juros: 0, multa: 5, desconto: 0 }), null);
+  assert.equal(descreverPagamento(100, { juros: 0, multa: 0, desconto: 0 }), "");
+  assert.match(descreverPagamento(1000, { juros: 70, multa: 30, desconto: 0 }), /Pago .*1\.100,00.*juros .*70,00.*multa .*30,00/);
 });
 
 console.log(falhas === 0 ? "\ntodos ok" : `\n${falhas} falha(s)`);

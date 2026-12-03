@@ -680,6 +680,15 @@ model ContaPagar {
   pagoPorEmail     String?   @map("pago_por_email")
   pagoEm           DateTime? @map("pago_em")
 
+  // Encargos do pagamento (03/12/2026): `valor` continua sendo o valor original
+  // do lançamento (o que foi aprovado); o que saiu do caixa é
+  // valor + juros + multa − desconto. Preenchidos só ao marcar como paga.
+  // Contrato de colunas com integrations/contas_pagar.py (konecta-agents): as
+  // contas pagas entram em DRE, CFO e fluxo de caixa por este total.
+  juros    Decimal @default(0) @db.Decimal(14, 2)
+  multa    Decimal @default(0) @db.Decimal(14, 2)
+  desconto Decimal @default(0) @db.Decimal(14, 2)
+
   atualizadoEm DateTime @updatedAt @map("atualizado_em")
 
   // Recorrência (16/10/2026). Tudo nulo = conta avulsa lançada antes da

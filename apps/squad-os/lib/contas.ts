@@ -108,6 +108,46 @@ export function lerReais(entrada: string): number | null {
   return v > 0 ? Math.round(v * 100) / 100 : null;
 }
 
+/** Encargo digitado (juros, multa, desconto): vazio ou "0,00" = 0; negativo ou ilegível = null. */
+export function lerEncargo(entrada: string): number | null {
+  const s = entrada.trim();
+  if (!s) return 0;
+  const v = lerReais(s);
+  if (v !== null) return v;
+  return /^(r\$\s*)?0+([.,]0+)?$/i.test(s) ? 0 : null;
+}
+
+export interface Encargos {
+  juros: number;
+  multa: number;
+  desconto: number;
+}
+
+export const SEM_ENCARGOS: Encargos = { juros: 0, multa: 0, desconto: 0 };
+
+/** O que saiu do caixa: valor lançado + juros + multa − desconto (em centavos, sem erro de ponto flutuante). */
+export function valorPago(valor: number, e: Encargos = SEM_ENCARGOS): number {
+  const c = (n: number) => Math.round(n * 100);
+  return (c(valor) + c(e.juros) + c(e.multa) - c(e.desconto)) / 100;
+}
+
+/** Motivo pelo qual os encargos não valem, ou null. O total pago precisa continuar positivo. */
+export function bloqueioEncargos(valor: number, e: Encargos): string | null {
+  if (valorPago(valor, e) <= 0) return "o desconto não pode ser igual ou maior que o valor da conta";
+  return null;
+}
+
+/** Linha da trilha: "Pago R$ 1.100,00 (valor R$ 1.000,00 + juros R$ 70,00 + multa R$ 30,00)"; sem encargos, vazio. */
+export function descreverPagamento(valor: number, e: Encargos): string {
+  const partes = [
+    e.juros ? `+ juros ${formatarReais(e.juros)}` : "",
+    e.multa ? `+ multa ${formatarReais(e.multa)}` : "",
+    e.desconto ? `− desconto ${formatarReais(e.desconto)}` : "",
+  ].filter(Boolean);
+  if (!partes.length) return "";
+  return `Pago ${formatarReais(valorPago(valor, e))} (valor ${formatarReais(valor)} ${partes.join(" ")})`;
+}
+
 export function formatarReais(v: number): string {
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
