@@ -415,6 +415,8 @@ main { flex: 1; min-width: 0; padding: 1.6rem 2rem 4rem; }
 .overview-header { margin-bottom: 1.4rem; }
 .overview-header h1 { font-size: 1.4rem; margin: 0 0 0.3rem; }
 .overview-header p { color: var(--text-muted); font-size: 0.85rem; margin: 0; max-width: 62ch; }
+.atualizar-notas { margin-top: 0.7rem; display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+.atualizar-notas p { margin: 0; font-size: 0.82rem; }
 .overview-section { max-width: 980px; margin-bottom: 1.6rem; }
 .overview-section h2 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-muted); margin: 0 0 0.6rem; }
 .overview-list { display: flex; flex-direction: column; gap: 0.5rem; }
