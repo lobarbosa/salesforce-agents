@@ -5,6 +5,7 @@ import { chaveDia } from "@/lib/horas";
 import { totais, type NotaVista } from "@/lib/receber";
 import { listarNotas } from "@/lib/receber-data";
 import { ContasReceber } from "@/components/ContasReceber";
+import { AtualizarNotas } from "@/components/AtualizarNotas";
 
 // Contas a receber: as NFS-e emitidas (lidas pela conciliação contábil dos
 // documentos que a contabilidade anexa) e o registro de que cada uma foi
@@ -35,6 +36,7 @@ export default async function ContasReceberPage({
     <div className="overview-header">
       <h1>Contas a receber</h1>
       <p>As notas fiscais emitidas e o registro de cada recebimento. Abra a nota para marcar que ela foi paga.</p>
+      <AtualizarNotas />
     </div>
   );
   if (!lista) {

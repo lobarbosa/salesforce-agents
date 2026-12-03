@@ -936,3 +936,21 @@ model RelatorioPublicado {
   @@unique([clientId, mes])
   @@map("relatorios_publicados")
 }
+
+// Pedido de "Atualizar agora" (03/12/2026): o Squad OS não roda agente, então quem
+// aperta o botão grava uma linha aqui e o runner da VM (integrations/pedidos.py,
+// konecta-agents) atende a cada minuto, roda o agente e fecha o pedido.
+// Contrato de colunas com a VM: só ela preenche iniciado_em, atendido_em, resultado, detalhe.
+model PedidoAtualizacao {
+  id             String    @id @default(cuid())
+  agente         String
+  pedidoPorEmail String    @map("pedido_por_email")
+  pedidoEm       DateTime  @default(now()) @map("pedido_em")
+  iniciadoEm     DateTime? @map("iniciado_em")
+  atendidoEm     DateTime? @map("atendido_em")
+  resultado      String?
+  detalhe        String    @default("")
+
+  @@index([agente, pedidoEm])
+  @@map("pedidos_atualizacao")
+}
