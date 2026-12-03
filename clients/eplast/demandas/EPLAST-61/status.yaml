@@ -1,0 +1,11 @@
+id: EPLAST-61
+client: eplast
+titulo: Configuração integração protheus + testes
+tipo: sustentacao
+status: backlog
+criado_em: '2026-12-03T11:50:31.655Z'
+historico:
+  - de: null
+    em: '2026-12-03T11:50:31.643Z'
+    para: backlog
+    autor: Carlos Sordi
