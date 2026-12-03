@@ -17,6 +17,7 @@ const ROLE_LABEL = ROTULO_PAPEL;
 const ITENS_FINANCEIRO = [
   { href: "/financeiro", rotulo: "Painel financeiro", exato: true },
   { href: "/financeiro/saude", rotulo: "Saúde financeira" },
+  { href: "/financeiro/fila", rotulo: "Fila do Financeiro" },
   { href: "/financeiro/contas", rotulo: "Contas a pagar" },
   { href: "/financeiro/receber", rotulo: "Contas a receber" },
   { href: "/financeiro/recorrentes", rotulo: "Despesas recorrentes" },
