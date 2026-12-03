@@ -1,0 +1,3 @@
+# Configuração integração protheus + testes
+
+
