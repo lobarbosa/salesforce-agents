@@ -10,21 +10,18 @@ import type { EstadoPedido } from "@/lib/atualizar";
 
 const INTERVALO_MS = 6000;
 
-export function AtualizarNotas() {
+/** `inicial` vem do servidor (último pedido), então a tela já abre mostrando o estado certo. */
+export function AtualizarNotas({ inicial }: { inicial: EstadoPedido }) {
   const router = useRouter();
-  const [estado, setEstado] = useState<EstadoPedido>({ estado: "ocioso" });
+  const [estado, setEstado] = useState<EstadoPedido>(inicial);
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
-  const anterior = useRef<EstadoPedido["estado"]>("ocioso");
+  const anterior = useRef<EstadoPedido["estado"]>(inicial.estado);
 
   const ler = useCallback(async () => {
     const r = await fetch("/api/financeiro/receber/atualizar").catch(() => null);
     if (r?.ok) setEstado(await r.json());
   }, []);
-
-  useEffect(() => {
-    ler();
-  }, [ler]);
 
   const emAndamento = estado.estado === "aguardando" || estado.estado === "rodando";
 
