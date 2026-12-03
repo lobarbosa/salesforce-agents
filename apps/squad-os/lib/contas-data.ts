@@ -1,6 +1,18 @@
 import { prisma } from "@/lib/prisma";
 import type { NaturezaCusto, Periodicidade, StatusConta } from "@/lib/generated/prisma/client";
-import { bloqueio, bloqueioValor, formatarReais, PROXIMO_STATUS, type Acao, type QuemAge } from "@/lib/contas";
+import {
+  bloqueio,
+  bloqueioEncargos,
+  bloqueioValor,
+  descreverPagamento,
+  formatarReais,
+  PROXIMO_STATUS,
+  SEM_ENCARGOS,
+  valorPago,
+  type Acao,
+  type Encargos,
+  type QuemAge,
+} from "@/lib/contas";
 import { criarModelo } from "@/lib/recorrencias-data";
 
 // Formato que vai para a tela (serializável: Decimal e Date viram number e string).
@@ -9,7 +21,13 @@ export interface ContaVista {
   fornecedor: string;
   descricao: string;
   categoria: string;
+  /** Valor original do lançamento (o que foi aprovado). */
   valor: number;
+  juros: number;
+  multa: number;
+  desconto: number;
+  /** Valor que conta nos relatórios: paga = valor + juros + multa − desconto; as demais, o valor lançado. */
+  valorEfetivo: number;
   vencimento: string; // YYYY-MM-DD
   status: StatusConta;
   temDocumento: boolean;
@@ -47,12 +65,15 @@ export const INCLUDE_VISTA = {
 } as const;
 
 export function paraVista(c: Linha): ContaVista {
+  const encargos = { juros: Number(c.juros ?? 0), multa: Number(c.multa ?? 0), desconto: Number(c.desconto ?? 0) };
   return {
     id: c.id,
     fornecedor: c.fornecedor,
     descricao: c.descricao,
     categoria: c.categoria,
     valor: Number(c.valor),
+    ...encargos,
+    valorEfetivo: c.status === "paga" ? valorPago(Number(c.valor), encargos) : Number(c.valor),
     vencimento: c.vencimento.toISOString().slice(0, 10),
     status: c.status,
     temDocumento: Boolean(c.documentoCaminho),
@@ -204,7 +225,8 @@ export async function agirNaConta(
   id: string,
   acao: Acao,
   quem: QuemAge,
-  comentario: string
+  comentario: string,
+  encargos: Encargos = SEM_ENCARGOS
 ): Promise<{ conta: ContaVista } | { erro: string; status: number }> {
   return prisma.$transaction(async (tx) => {
     const c = await tx.contaPagar.findUnique({ where: { id }, include: INCLUDE_VISTA });
@@ -212,11 +234,19 @@ export async function agirNaConta(
     const motivo = bloqueio(acao, paraVista(c), quem);
     if (motivo) return { erro: motivo, status: 409 };
     if (acao === "recusar" && !comentario) return { erro: "diga o motivo da recusa", status: 400 };
+    // Juros, multa e desconto só existem no pagamento; o valor original não muda.
+    const comEncargos = acao === "pagar" ? encargos : SEM_ENCARGOS;
+    if (acao === "pagar") {
+      const e = bloqueioEncargos(Number(c.valor), comEncargos);
+      if (e) return { erro: e, status: 400 };
+      const resumo = descreverPagamento(Number(c.valor), comEncargos);
+      if (resumo) comentario = comentario ? `${resumo}. ${comentario}` : resumo;
+    }
 
     const agora = new Date();
     const dados =
       acao === "pagar"
-        ? { status: PROXIMO_STATUS[acao], pagoPorEmail: quem.email, pagoEm: agora }
+        ? { status: PROXIMO_STATUS[acao], pagoPorEmail: quem.email, pagoEm: agora, ...comEncargos }
         : acao === "cancelar"
           ? { status: PROXIMO_STATUS[acao] }
           : { status: PROXIMO_STATUS[acao], decididoPorEmail: quem.email, decididoEm: agora };
