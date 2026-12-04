@@ -402,3 +402,42 @@ As decisões anteriores desta demanda (rodadas 4 e 5) continuam valendo.
 **Verificação na dev:** desta vez o caminho precisa ser exercitado antes do gate. O builder deixa a versão nova ativa na sandbox de dev (ativação como passo separado), e o verificador executa, com contas `TESTE EPLAST-27`, os casos: código de uma conta (ação da conta), código de duas contas (lista com as duas), código de conta de outro dono (`NOT_OWNER`), código inexistente, e Id válido (regressão).
 
 **QA:** repete os 6 casos da decisão de 23/11 mais o de conta de outro dono, e a conversa com o agente passando o código.
+
+---
+
+## Decisão do responsável (2026-12-04, Leonardo Barbosa): acesso ao agente pelo permission set e versão do SFAgent2 sem a EPLAST-29
+
+Esta demanda volta ao build antes da homologação, com duas correções. Elas preparam a subida para produção das demandas EPLAST-27, 34 e 46 num pacote só.
+
+### Achado 1: nenhum permission set dá acesso ao agente
+
+A seção 5 deste design pede que o `PS_Comercial_ProximaAcao` conceda acesso ao agente `SFAgent2`. O permission set construído não tem essa concessão. Ele tem só objeto, campo e Flow. O `PS_Comercial_ResumoReuniao` (EPLAST-34) e o `PS_Marketing_SugestaoCampanha` (EPLAST-46) também não a têm. O QA passou porque rodou com a conta de serviço da Konecta, que enxerga o agente por outro caminho. Um usuário de negócio que recebe só os permission sets da entrega não acessa o agente. Foi o que aconteceu com quem vai homologar.
+
+**Correção:**
+
+1. O `PS_Comercial_ProximaAcao` passa a conceder acesso ao agente `SFAgent2`.
+   - Confirme na documentação da Metadata API (PermissionSet) e numa leitura da org de dev qual elemento representa a concessão de agente. Não invente o nome do elemento.
+   - Se a concessão não existir em permission set na versão de API da org, registre `**Resultado do build:** bloqueado` com o que encontrou, em vez de contornar.
+2. Confirme, na org de dev, qual licença ou permission set license o usuário precisa para conversar com um agente de funcionário. O design da EPLAST-34 registrou `Agentforce Coworker` (0 de 100.000 usadas) e a incerteza I3 desta demanda ficou aberta. Escreva no `04-plano-build.md`, em "Passos manuais", a atribuição exata que um admin faz:
+   - na QAS, para quem homologa;
+   - em produção, para os usuários finais.
+3. Nenhum perfil é alterado.
+
+### Achado 2: todas as versões do agente carregam as ações da EPLAST-29
+
+As versões v8, v9, v15 e v17 do `SFAgent2` têm as ações e instruções `*_EPLAST29_*`. A EPLAST-29 foi reprovada no QA 4 vezes e está no gate de design. Subir qualquer uma dessas versões para produção levaria ações que criam registros e nunca foram aprovadas.
+
+**Correção:**
+
+1. Crie a próxima versão do agente (v19, se a v18 for a mais nova na dev), inativa, a partir da versão mais nova **baixada da org de dev**, não do repositório.
+2. Tire dela tudo o que é da EPLAST-29: ações, instruções e tópicos com `EPLAST29` no nome.
+3. As ações e instruções das EPLAST-27, 34 e 46 ficam idênticas às da v17, a versão ativa na QAS onde as três foram aprovadas. Compare arquivo a arquivo e registre a comparação no plano.
+4. Na seção "Versões e ativação" do plano, escreva: versão ativa antes, versão criada e qual versão o QA ativa.
+5. Daqui em diante, a EPLAST-29 parte desta versão e acrescenta as ações dela numa versão própria, sem reaproveitar número.
+
+### O que a verificação e o QA provam
+
+- **Acesso:** um usuário de teste com só os permission sets da entrega e a licença do passo 2 (sem perfil de admin, sem ser a conta de serviço) abre o agente e recebe resposta. Sem o `PS_Comercial_ProximaAcao`, não acessa.
+- **Versão:** a versão nova não tem nenhum componente `EPLAST29`, por listagem dos componentes do planner. As ações das EPLAST-27, 34 e 46 respondem como na rodada aprovada: próxima ação por código, resumo de reunião e sugestão de campanha, um caso de cada.
+- **Regressão:** o caso de acesso negado da EPLAST-46 continua negando.
+- Tudo que for atribuído ao usuário de teste é desfeito no fim, com contagem antes e depois.
