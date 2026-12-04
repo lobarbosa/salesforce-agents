@@ -182,6 +182,15 @@ jobs:
       - name: Instalar Salesforce CLI e Claude Code CLI
         run: npm install -g @salesforce/cli @anthropic-ai/claude-code
 
+      # Análise estática antes do gate de build (skill dx-code-analyzer-run,
+      # 2026-12-04). Só na etapa de build: é o builder e o verificador que
+      # rodam. O runner já traz Java e Python, que o PMD e o motor de Flow
+      # pedem. Se a instalação falhar, o build segue e registra no plano que a
+      # análise não rodou: não vale travar a esteira por ferramenta auxiliar.
+      - name: Instalar o Code Analyzer (só build)
+        if: needs.decidir.outputs.etapa == 'build'
+        run: sf plugins install @salesforce/plugin-code-analyzer || echo "::warning::Code Analyzer não instalou; a análise estática fica registrada como não rodada."
+
       - name: Instalar dependências Python
         run: pip install -e .
 
