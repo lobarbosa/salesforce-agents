@@ -4,7 +4,7 @@
     <label>Protheus</label>
     <oauthConfig>
         <callbackUrl>https://login.salesforce.com</callbackUrl>
-        <consumerKey>3MVG96WMoUG6yB9IfJryrZnRV.iu3VQqEznKyCSsczNOkRF4hjjemIwkn7g6FCX2BHohTQN9JiPQA0VE2pacB</consumerKey>
+        <consumerKey>3MVG96WMoUG6yB9IfJryrZnRV.vA9FX2UO80o7JkngOeFHzHLjtPi3Xgk9XXm7Io89ncSF58ESrI8gSqKlp3a</consumerKey>
         <isAdminApproved>false</isAdminApproved>
         <isClientCredentialEnabled>false</isClientCredentialEnabled>
         <isCodeCredentialEnabled>false</isCodeCredentialEnabled>
