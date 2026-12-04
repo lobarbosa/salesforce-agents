@@ -337,3 +337,28 @@ Não há mudança de modelo de dados a escalar: nenhum objeto ou campo é criado
 ---
 
 Design pronto. **Gate bloqueante**: preciso do aceite do arquiteto humano para liberar o build.
+
+---
+
+## Decisão do responsável (2026-12-04, Leonardo Barbosa): consolidar o permission set de públicos e os relatórios do Marketing Cloud
+
+**Achado (montagem do pacote de produção, 04/12):** esta demanda foi a última a levar à QAS o `PS_Marketing_Publicos` e 15 relatórios da pasta `MARKETINGCLOUD`. As versões dela não têm o que outras demandas tinham acrescentado:
+
+| Componente | Demanda que perdeu | O que falta na versão desta demanda |
+|---|---|---|
+| `permissionsets/PS_Marketing_Publicos` | EPLAST-36 | leitura do objeto `OrderItem` |
+| `permissionsets/PS_Marketing_Publicos` | EPLAST-45 | leitura de `Lead.MKT_Nutricao_Elegivel__c`, `Lead.MKT_Nutricao_ProntoAbordagem__c`, `Lead.MKT_MC_Engajamento__c` e `Lead.MKT_MC_EngajamentoData__c` |
+| 15 relatórios `MARKETINGCLOUD/LEADS_*` (segmento e região), incluindo `Cpia_de_LEADS_GERAL_D2D` e `Cpia_de_LEADS_SP_fWa` | EPLAST-42 | a coluna `Lead.et4ae5__HasOptedOutOfMobile__c` (opt-out de celular, usada para respeitar o descadastro) |
+
+**Correção:**
+
+1. O permission set e os 15 relatórios passam a ser a união do que esta demanda acrescentou com o que as outras acrescentaram.
+2. A fonte das outras versões são os commits testados no QA de `feature/EPLAST-36`, `feature/EPLAST-42` e `feature/EPLAST-45` (`git show`), conferidos por leitura na org de dev.
+3. A lista exata dos 15 relatórios sai da comparação entre os arquivos desta branch e os da `feature/EPLAST-42`. Registre-a no plano.
+4. Nenhum relatório ou permissão além desses muda.
+5. Regra 2 da conta: nada é feito no Marketing Cloud. São só relatórios e permissões do Sales Cloud.
+
+**A verificação e o QA provam**, por leitura da metadata:
+- o `PS_Marketing_Publicos` tem `OrderItem` e os quatro campos de Lead, além do que esta demanda acrescentou;
+- os 15 relatórios têm a coluna de opt-out de celular e as colunas desta demanda;
+- um relatório de cada grupo (segmento, região) roda na QAS sem erro (contagem agregada, sem ler registro).
