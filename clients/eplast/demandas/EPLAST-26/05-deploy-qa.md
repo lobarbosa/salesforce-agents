@@ -1,9 +1,9 @@
 # Deploy na sandbox de QA
 
 - **Org:** `sbx-eplast-qa`
-- **Deploy:** `0AfHa00000EJGqdKAH` (Succeeded)
-- **Quando:** 2026-11-17T15:47Z
-- **Commit:** `b2695652`
+- **Deploy:** `0AfHa00000EViRNKA1` (Succeeded)
+- **Quando:** 2026-12-04T20:16Z
+- **Commit:** `a2623227`
 
 ## Componentes
 - `force-app/main/default/customMetadata/PriorityScoreSetting.Default.md-meta.xml`

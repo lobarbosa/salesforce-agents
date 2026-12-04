@@ -44,6 +44,8 @@ Leia também, só quando a demanda pedir (abra com Read):
   (fila com membro, Custom Metadata, tabela de apoio) ou altera registros que já existem.
 - `.claude/skills/integracao/SKILL.md`: a demanda usa ação externa ou chamada a outro
   sistema.
+- `.claude/skills/platform-permission-set-generate/SKILL.md`: a demanda cria ou altera permission set. Se o usuário precisa conversar com um agente Agentforce, o acesso vai no permission set (`<agentAccesses>`), senão ninguém vê o agente.
+- `.claude/skills/dx-code-analyzer-run/SKILL.md`: análise estática (PMD, regras de Flow) dos arquivos que a demanda criou ou alterou. **Rode antes de escrever "concluído"** e registre no plano o resultado: violação crítica ou alta em arquivo da demanda é corrigida ou justificada.
 
 ## Quando o QA devolve
 Depois de você, ainda nesta etapa, o `verificador` testa na sandbox de dev o que você

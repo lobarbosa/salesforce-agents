@@ -33,6 +33,7 @@ cliente. Antes de qualquer comando, confirme a org com `sf org list` e cite-a pe
    que ela pede: tudo o que roda no mesmo evento (inclusive no objeto pai), quem referencia
    o que será alterado, as diferenças entre dev e QA e as outras demandas abertas nos
    mesmos componentes. É o que o arquiteto mais usa e o que mais reprova QA quando falta.
+7. **Agente Agentforce.** Se a demanda toca um agente, abra com Read `.claude/skills/agentforce-architecture-analyze/SKILL.md` e gere o mapa da versão mais nova na dev (tópicos, ações, Flows, Apex). No `02-recon.md` vai o resumo: versões, ações por demanda e quem tem acesso ao agente.
 
 ## Formato de `02-recon.md`
 Tabelas curtas, uma por seção acima, com o comando que provou cada linha. Termine com

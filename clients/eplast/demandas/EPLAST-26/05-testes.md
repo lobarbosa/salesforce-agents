@@ -1,74 +1,53 @@
 **Veredito:** aprovado
 **Org de teste:** `sbx-eplast-qa`
 
-# EPLAST-26 — Testes na sandbox de QA (rodada 2 de QA: critérios e faixas AA/A/B/C/D)
+# EPLAST-26 — Testes na sandbox de QA (rodada 3 de QA: consolidação de layout, página e permission set + regressão do score)
 
-Esta é a segunda rodada de QA da versão com critérios e faixas AA/A/B/C/D. A rodada 1 (`05-testes-rodada-1.md`) foi reprovada sem defeito no build: só a FALHA 1 (usuário do job sem acesso ao campo `Lead.MKT_MC_Engajamento__c`). Nenhum defeito de build foi encontrado agora.
+Terceira rodada de QA. Desde a rodada anterior (aprovada, commit `b2695652`) o build só consolidou três componentes compartilhados com EPLAST-30, 41 e 45 (commits `c65d641f` e `b8e89578`): o deploy anterior sobrescrevia o que essas demandas tinham acrescentado. Fórmulas, campos e list views não mudaram.
 
-- Org conferida com `sf org list`: `sbx-eplast-qa` (Sandbox, Connected, QAS da Eplast, org `00DHa000006vZtmMAE`). Deploy `0AfHa00000EJGqdKAH` (Succeeded, commit `b2695652`) conferido em `05-deploy-qa.md`.
-- Componentes do deploy conferidos na org: tipo `PriorityScoreSetting__mdt` e registro `Default` (1 registro), campos `PriorityScore__c` e `PriorityBand__c` em Lead e Opportunity, `MKT_Nutricao_ProntoAbordagem__c`, list views (retrieve) e `PS_Comercial_ScorePrioridade`. Nenhum ausente.
-- Casos derivados da seção 8 do `03-design.md` e dos critérios das respostas do cliente de 17/11. Só registros sintéticos `TESTE EPLAST-26`, uma transação por coisa. Nenhum registro existente da QAS foi lido ou alterado (só contagens e registros que criei).
-- Preflight sem bloqueios. Outras demandas (EPLAST-30, 35, 38, 40, 41, 45) tocam os mesmos arquivos; não afetou os testes e não alterei esses componentes.
+- Org conferida com `sf org list`: `sbx-eplast-qa` (Sandbox, Connected, QAS da Eplast, org `00DHa000006vZtmMAE`). Deploy `0AfHa00000EViRNKA1` (Succeeded, commit `a2623227`, 28 componentes) conferido em `05-deploy-qa.md`.
+- Casos derivados do `03-design.md` (seção 8 e consolidação) e do `04-plano-build.md`. Só registros `TESTE EPLAST-26`, uma transação por coisa. Nenhum registro existente da QAS foi lido ou alterado.
 
 ## Retestes da rodada anterior
-
-| Falha | Situação |
-|---|---|
-| FALHA 1 (crítica) — casos de Lead com engajamento e caso 11 não executáveis | **Corrigida (do lado do ambiente de teste).** Seguindo a decisão do responsável de 17/11 (`03-design.md`, final), atribuí `PS_Marketing_RetornoMC` ao usuário de execução durante o teste e removi ao final. Casos 1, 2, 4b e 11 executados e passaram. Build sem alteração. |
+Não havia falha aberta (rodada anterior aprovada). A pendência da verificação na dev (I-2 e visibilidade da aba em tela) foi repassada ao QA: ver "Não testável nesta sandbox".
 
 ## Falhas
-
 Nenhuma.
 
 ## Resultado por caso
 
-| Caso | Critério (design, seção 8) | Passos | Esperado | Obtido (evidência) | Status |
+| Caso | Critério | Passos | Esperado | Obtido (evidência) | Status |
 |---|---|---|---|---|---|
-| 1 | Lead engajamento Alto | Insert Lead L1 (`MKT_MC_Engajamento__c`='Alto', Status Contatado, Sector e LeadSource preenchidos); SOQL score e faixa | 15, D | 15, D. Tela: seção Prioridade com 15 e D (`evidencias/04-lead-de-teste-l1-engajamento-alto-secao-.jpg`) | passou |
-| 2 | Lead "Sem engajamento" | Lead L2 | 0, D | 0, D | passou |
-| 3 | Lead engajamento vazio | Lead L5 sem engajamento | 0, Não classificado | 0, Não classificado | passou |
-| 4 | Critérios antigos saíram | L1 a L5 têm Status Contatado, Setor Alimentos e Origem Campanha; só o engajamento muda o score (L5 = 0) | 0 sem engajamento | L5: 0, Não classificado | passou |
-| 4b | Médio e Baixo | Leads L3 (Médio) e L4 (Baixo) | 10 D e 5 D | L3: 10 D; L4: 5 D | passou |
-| 5 | Opp com descoberta, orçamento, Negociação Comercial, atividade há 5 dias, próximo passo | Opp O5 + Task concluída há 5 dias | 45, C | `LastActivityDate`=2026-11-12, 45, C. Tela: Prioridade 45 e C (`evidencias/05-opp-de-teste-o5-secao-prioridade-mostra-.jpg`) | passou |
-| 6 | Opp "Qualificação" sem nada | Opps O9 e O10 (antes de alterar) | 0, D | 0, D | passou |
-| 6b | Sem atividade, o resto do cenário 5 | Opp O6 (Negociação, descoberta, orçamento, próximo passo, sem Task) | 35, D | 35, D | passou |
-| 7 | Atividade há 31 e há 30 dias | O7 (31 dias) e O8 (30 dias) | 35 D / 45 C | O7: 35 D; O8: 45 C | passou |
-| 8 | Opp encerrada | O9 passada a "Fechado/Perdido" | 0, Não classificado | 0, Não classificado (`IsClosed`=true) | passou ("Fechado/Ganho" não executado: exige filial e pagamento; mesma ramificação `IsClosed`) |
-| 9 | Campos somente leitura | Apex: `put` de `PriorityScore__c` e `PriorityBand__c` em Opportunity e em Lead | recusado | 4 de 4: "Field ... is not editable" | passou (API; na tela os campos aparecem sem lápis de edição) |
-| 10 | List view `Oportunidades_Prioridade_Alta` filtra AA e A | Retrieve do metadata da QA; contagem das Opps de teste em AA/A | Filtro `CLOSED=0` e `PriorityBand__c equals "AA,A"`; nenhuma Opp de teste em AA/A (máx. 45) | Filtro confere; 0 Opps de teste em AA/A | passou. Lista não aberta na tela: mostraria Opps reais da QAS |
-| 10b | Colunas novas | Retrieve do metadata da QA | `NEXT_STEP` e `LAST_ACTIVITY` em `Oportunidades_Abertas_Prioridade`; `MKT_MC_Engajamento__c` em `Leads_Abertos_Prioridade` | as três presentes | passou |
-| 11 | `MKT_Nutricao_ProntoAbordagem__c` falso para os leads de teste | SOQL do campo nos 5 Leads; retrieve da fórmula | falso; fórmula `OR(AA, A)` | falso nos 5; fórmula `AND(MKT_Nutricao_Elegivel__c, OR(PriorityBand__c = "AA", PriorityBand__c = "A"))` | passou |
-| 12 | Regressão em Opportunity (criar e alterar) | Insert de 6 Opps, 3 Tasks, fechamento de uma, update de `NextStep`, `Amount` e `CloseDate` na O10 | sem erro de automação | Todas as execuções "Executed successfully"; O10 foi de 0 D para 10 D ao preencher o próximo passo | passou |
-| 13 | Diff sem Apex, Flow, e-mail, callout, Named Credential | Lista do deploy (`05-deploy-qa.md`, 28 componentes); sem mudança de build desde a rodada 1 | nada desses tipos | Só campos, custom metadata, list views, layouts, páginas e permission set. Nenhum Apex, Flow ou e-mail | passou |
-| 14 | Valores iniciais do `Default` | SOQL em `PriorityScoreSetting__mdt` | 15/10/5; 10/10/5/10/30/10; cortes 90/75/60/40 | idênticos; 1 único registro | passou |
+| C1 | Componentes do deploy existem na org | Retrieve de `Layout:Opportunity-Opportunity Layout`, `FlexiPage:Opportunity_Record_Page`, `PermissionSet:PS_Comercial_ScorePrioridade`; SOQL do Flow e da permissão personalizada | presentes | Os 3 recuperados; Flow `Opportunity_Screen_RascunhoComercial` com versão ativa `301Ha000016VihDIAS`; permissão personalizada `IA_Rascunho_Comercial` existe | passou |
+| C2 | Layout de Oportunidade: ação de EPLAST-41 mantida e seção Prioridade mantida | grep no layout recuperado da QA | `Opportunity.Rascunho_Texto_IA` e campos de score/faixa | ação: 1 ocorrência; campos `PriorityScore__c`/`PriorityBand__c`: 2 ocorrências | passou |
+| C3 | Página de Oportunidade: aba "Rascunho IA" (EPLAST-30) com visibilidade por permissão, Flow referenciado, e score na página | grep na flexipage recuperada | `flexipage_tab_rascunhoIA`, `Facet-EPLAST30-RascunhoIA`, `IA_Rascunho_Comercial`, `Opportunity_Screen_RascunhoComercial`, `Record.PriorityScore__c` | todos presentes (linhas 368, 588, 595, 598, 621, 627 do XML recuperado) | passou (metadata). Tela: ver "Não testável" |
+| C4 | `PS_Comercial_ScorePrioridade` com os 4 campos de score e os 4 de nutrição (EPLAST-45), todos só leitura | leitura do XML recuperado | 8 campos, `readable=true`, `editable=false` | 8 de 8: Lead.PriorityScore/Band, Opportunity.PriorityScore/Band, Lead.MKT_Nutricao_Elegivel, MKT_Nutricao_ProntoAbordagem, MKT_MC_Engajamento, MKT_MC_EngajamentoData | passou |
+| R1 | Regressão Lead engajamento Alto/Médio/Baixo/vazio | Insert de 4 Leads de teste (com permission sets atribuídos a mim); SOQL | 15 D / 10 D / 5 D / 0 Não classificado | 15 D; 10 D; 5 D; 0 Não classificado | passou |
+| R2 | Regressão `MKT_Nutricao_ProntoAbordagem__c` falso para leads D | mesma consulta | falso | falso nos 4 | passou |
+| R3 | Regressão Opportunity: criar e atualizar | Conta de teste (bypass de trigger), Opp Indústria "Qualificação"; update de `NextStep`; SOQL | 0 D, depois 10 D; sem erro de automação | 0 D; após `NextStep`: 10 D; ambas as execuções "Executed successfully" | passou |
+| R4 | Casos 5 a 10 e 14 da rodada anterior (45 C, atividade 30/31 dias, encerrada, list views, `Default`) | Sem mudança de fórmula, campo, list view ou custom metadata no diff desta rodada (`git log b2695652..HEAD -- force-app`: só os 3 arquivos consolidados) | inalterado | Não reexecutados; cobertos pela aprovação anterior (`05-testes` do commit `7f7abbfd`) | passou por ausência de mudança |
 
 ## Evidências de tela
-- `evidencias/04-lead-de-teste-l1-engajamento-alto-secao-.jpg`: Lead de teste, seção Prioridade com Score 15 e Faixa D.
-- `evidencias/05-opp-de-teste-o5-secao-prioridade-mostra-.jpg`: Opp de teste O5, seção Prioridade com Score 45 e Faixa C.
-Os demais valores foram provados por consulta (tabela acima). Três capturas anteriores desta sessão (página carregando ou sem a seção visível) foram descartadas.
+Nenhuma. A tentativa de abrir a Oportunidade de teste no navegador (`qa_browser_*`) devolveu a página sem renderizar (só o esqueleto da Lightning; cliques em "Rascunho IA" e "Detalhes" expiraram). A captura em branco foi descartada. Não é reprovação: a prova é pela metadata recuperada da QA (C1 a C4) e o roteiro do cliente cobre a tela.
 
 ## Mudanças no usuário de execução (`005bJ00000piKAaQAM`, desfeitas)
 
 | Item | Antes | Durante | Depois (consulta) |
 |---|---|---|---|
-| `PS_Marketing_RetornoMC` (decisão do responsável, 17/11) | não atribuído (0 na consulta) | atribuído (`0PaHa00000EM7PsKAL`) | removido; 0 atribuições dos dois permission sets |
-| `PS_Comercial_ScorePrioridade` (da demanda) | não atribuído | atribuído (`0PaHa00000ELybXKAT`) | removido |
-| Total de atribuições do usuário | 11 | 13 | 11 |
-| `ProtheusSellerId__c` (validation exige no proprietário) | vazio | `TESTE26` | vazio, conferido |
-| Marketing User | não necessário | — | — |
+| `PS_Comercial_ScorePrioridade` (da demanda) | não atribuído | atribuído (`0PaHa00000Eo1iRKAR`) | removido |
+| `PS_Marketing_RetornoMC` (decisão do responsável, 17/11) | não atribuído | atribuído (`0PaHa00000Eo0XqKAJ`) | removido |
+| Total de atribuições | 11 | 13 | 11 |
+| `ProtheusSellerId__c` | vazio | `TESTE26` | vazio, conferido |
 
-Perfil, papel, outros permission sets e outros usuários não foram tocados. Usuário de teste (conta de serviço Konecta, identificado só pelo Id) ativo, perfil Administrador do sistema (Id `005bJ00000piKAaQAM`, o mesmo do job).
+Perfil, papel e outros permission sets intactos. O Id `005bJ00000hBJmYQAW` (mesma conta de serviço) está inativo; o ativo é o `005bJ00000piKAaQAM`, Administrador do sistema.
 
 ## O que pode ter saído da org
-- Criados e apagados ao final: 1 Conta, 6 Opportunities, 3 Tasks, 5 Leads (`TESTE EPLAST-26`). Contagens finais por consulta: 0 em cada. Conta criada com `TriggerUtility.bypassTrigger` (sem BrasilAPI nem Protheus), com permissão de duplicata na inserção.
-- Nenhum callout, e-mail ou envio relacionado ao score. Os Flows existentes de Opportunity rodaram sem erro. Nada de Marketing Cloud.
+- Criados e apagados: 1 Conta, 1 Opportunity, 4 Leads (`TESTE EPLAST-26`); contagens finais por consulta: 0 em cada. Conta criada com `TriggerUtility.bypassTrigger` (sem BrasilAPI nem Protheus). Nenhum e-mail, callout ou Marketing Cloud.
 
 ## Premissas assumidas
-Do design (seção 9). Não foram motivo de reprovação (regra 4 da conta). Repetidas no roteiro do cliente.
+Do design (seção 9). Não motivaram reprovação. Repetidas no roteiro do cliente.
 
 ## Não testável nesta sandbox
-- Taxa de ganho por faixa (métrica de negócio pós go-live).
-- Faixas AA, A e B na QA: com os valores do `Default` e os campos de hoje o máximo é 15 no Lead e 45 na Opportunity. A leitura dos cortes pela fórmula foi provada na dev (`04-verificacao.md`, caso 15); na QA o `Default` não é alterado.
-- Usuário sem "Personalizar aplicativo" com o permission set, na tela (I-2): provado na dev por `runAs` (caso 16 da verificação); o usuário do job na QA é administrador.
-- "Fechado/Ganho": exige filial e pagamento.
-- Cálculo sobre os registros existentes da QAS: não lido, por ser dado real.
+- Aba "Rascunho IA" visível com `IA_Rascunho_Comercial` e oculta sem ela, na tela: o navegador não renderizou a página; a regra está provada no XML. Fica para o roteiro (Teste 7).
+- I-2: usuário comercial sem "Personalizar aplicativo" lendo score e faixa. O usuário do job é administrador e `runAs` não roda em Apex anônimo. Fica para o roteiro (Testes 1 e 2, feitos por perfil comercial).
+- Faixas AA, A e B (máximo atual 15 no Lead e 45 na Opportunity com o `Default`); taxa de ganho por faixa; "Fechado/Ganho" (exige filial e pagamento); cálculo sobre registros reais da QAS.
