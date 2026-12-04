@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Permite permissões personalizadas para o Agente do Agentforce: usuário do agente do AgentSF: agentsf@00dha000006vztm1398915579.ext.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>AgentSF1946796217 permissões</label>
+    <license>Einstein Agent</license>
+</PermissionSet>

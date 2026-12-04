@@ -3,6 +3,7 @@
     <hasActivationRequired>false</hasActivationRequired>
     <label>MarketingUsers</label>
     <permissionSets>force__AISearchUser</permissionSets>
+    <permissionSets>force__EinsteinGPTPromptTemplateUser</permissionSets>
     <permissionSets>force__StarterMarketingApp</permissionSets>
     <permissionSets>force__UnifiedMarketingStarterUserPermSet</permissionSets>
     <permissionSets>force__UnifiedMarketingUserPermSet</permissionSets>
