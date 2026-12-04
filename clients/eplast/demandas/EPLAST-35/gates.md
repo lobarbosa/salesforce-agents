@@ -57,3 +57,13 @@ no repositório hoje não é o que aquela pessoa aprovou.
 - **Commit:** `061718df`
 - **Artefatos revisados:**
   - `04-plano-build.md` — sha256 `e8f4b25634f6e625` (18355 bytes)
+
+## aguardando_gate_design
+
+- **Aprovado por:** Leonardo Barbosa (via Claude)
+- **Quando:** 2026-12-04T19:44:37.535383+00:00
+- **Commit:** `114f8c02`
+- **Artefatos revisados:**
+  - `02-recon.md` — sha256 `e643ded37f5b672b` (21969 bytes)
+  - `03-documento-tecnico.md` — **AUSENTE em disco no momento da aprovação**
+  - `03-design.md` — sha256 `71e71dd579b84e4c` (51870 bytes)
