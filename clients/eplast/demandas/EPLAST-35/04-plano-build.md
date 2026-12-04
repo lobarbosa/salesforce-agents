@@ -141,3 +141,41 @@ O rodízio não foi exercitado com sucesso em nenhuma org; a correção do `Get_
 - Estado da DEV em que o teste rodou (o mesmo que vai à QA): Flow `Lead_AfterSave_DistribuiDonoRodizio` v3 Active, regra v2 ativa, `DistribuicaoAtiva__c = true` (conferidos por query).
 - Risco registrado: o teste do caminho feliz espera a fila como dono; se uma fila `Leads_*` tiver membro direto ativo no momento do deploy, o rodízio dá dono usuário e o teste falha. Hoje as filas têm 0 membros diretos (QA e verificação); membros de teste do verificador/QA devem ser removidos ao fim.
 - Sem prova em runtime ainda: rodízio e lote de 200 (T1 a T18) seguem para o verificador, com o estado acima.
+
+---
+
+## Correções da decisão do responsável (2026-12-04): layout e filas não sobrescrevem EPLAST-26 e EPLAST-38
+
+**Org:** `sbx-eplast-dev` (única conectada em `sf org list`). Nada tocado em QA, QAS, produção ou Marketing Cloud. Nenhum Flow, classe ou agente novo; nenhuma versão nova a ativar.
+
+| Item da decisão | Correção | Estado |
+|---|---|---|
+| `layouts/Lead-Lead Layout` sem a seção "Prioridade" (EPLAST-26) | Arquivo refeito a partir do commit de `origin/feature/EPLAST-26` (seção "Prioridade", `customLabel` true, com `PriorityScore__c` e `PriorityBand__c`, readonly). Diferença para a `main`: essa seção, mais `runAssignmentRulesDefault` = true, que já está nos commits testados de 26 e 38. Esta demanda não acrescenta nada ao layout | Deploy na DEV: Changed (o layout da DEV não tinha a seção) |
+| 8 filas `Leads_*` sem `doesIncludeBosses` (EPLAST-38) | Arquivos refeitos a partir de `origin/feature/EPLAST-38` (CO, ES, MG, NO_NE, RJ, SP, Sul, Triagem): `doesIncludeBosses` = true | Deploy na DEV: Unchanged (a org já estava assim) |
+| `Leads_RJ_ES` (fila desta demanda) | `doesIncludeBosses` = true acrescentado (o design não diz outra coisa) | Org conferida por retrieve: true. Deploy: Unchanged |
+
+Conferência de leitura na DEV: `Leads_CO` e `Leads_RJ_ES` retornam `doesIncludeBosses` true; as 9 filas `Leads_*` existem (query em `Group`).
+
+### Lista final de arquivos do pacote desta demanda e o motivo
+(Base: `git diff origin/main...HEAD` em `force-app/` e `fixtures/`, com esta correção.)
+
+| Arquivo | Motivo |
+|---|---|
+| `assignmentRules/Lead.assignmentRules-meta.xml` | Regra v2 (RJ e ES na `Leads_RJ_ES`); v1 mantida |
+| `queues/Leads_RJ_ES.queue-meta.xml` | Fila nova da v2, `doesIncludeBosses` true |
+| `queues/Leads_CO, ES, MG, NO_NE, RJ, SP, Sul, Triagem` | **Só no pacote com a definição idêntica à da EPLAST-38** (`doesIncludeBosses` true); não são mudança desta demanda. Se o pacote puder omitir arquivo sem mudança em relação à `main`+38, podem sair; incluí-los não altera a org (Unchanged) |
+| `layouts/Lead-Lead Layout` | Idêntico ao da EPLAST-26 (com "Prioridade"); não é mudança desta demanda. Só vai se a esteira exigir; nunca a versão da rodada 1 |
+| `flows/Lead_AfterSave_DistribuiDonoRodizio` | Flow do rodízio e dono da conta (núcleo da demanda) |
+| `objects/DistribuicaoLeadSetting__mdt` (objeto + 5 campos) e `customMetadata/DistribuicaoLeadSetting.Padrao` | Interruptores e parâmetros do Flow |
+| `objects/Lead/fields/DIST_SequenciaRodizio__c`, `Lead.object-meta.xml` | Campo Auto Number técnico do rodízio (fora do layout) |
+| `objects/Lead/fields/OwnerId`, `Status` | Base de rodadas anteriores (herdado da linha base; não alterado nesta correção) |
+| `classes/LeadAssignmentServiceTest` (+ meta) | Decisão de 2026-11-17: teste ajustado à regra v2 e ao Flow; mantido como está |
+| `classes/LeadAssignmentService` (+ meta), `customPermissions/Lead_DistribuicaoAutomaticaViaApi`, `permissionsets/PS_Integracao_DistribuicaoLead`, `flows/Lead_AfterInsert_AplicaRegraAtribuicao` | Constam no diff contra a `main` porque a EPLAST-38 ainda não entrou na `main`; não alterados por esta demanda. Origem: EPLAST-38 |
+| `reports/General/Aprovacoes_Pendentes_Por_Processo` | Aparece no diff contra a `main`; não faz parte desta correção nem do design desta rodada. Fica para a revisão do PR decidir se sai |
+| `fixtures/lead_rodizio_dono_conta.apex` | Fixture de teste (não vai à org) |
+
+### Para o verificador provar (por leitura de metadata e regressão)
+- `Lead-Lead Layout` na QAS (após deploy) tem a seção "Prioridade" com `PriorityScore__c` e `PriorityBand__c`.
+- Todas as filas `Leads_*`, inclusive `Leads_RJ_ES`, com `doesIncludeBosses` true.
+- Regressão da distribuição: um Lead de cada caminho (UF com fila e rodízio, dono da conta, Triagem, UF RJ/ES) segue como na rodada aprovada. Não provado neste build.
+- Limitação: `03-documento-tecnico.md` está ausente em disco (aviso do gate de design); não o criei por não ser tarefa do build.
