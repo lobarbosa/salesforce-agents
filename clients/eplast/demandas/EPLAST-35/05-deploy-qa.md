@@ -1,9 +1,9 @@
 # Deploy na sandbox de QA
 
 - **Org:** `sbx-eplast-qa`
-- **Deploy:** `0AfHa00000EM4o6KAD` (Succeeded)
-- **Quando:** 2026-11-21T00:46Z
-- **Commit:** `061718df`
+- **Deploy:** `0AfHa00000EVlFXKA1` (Succeeded)
+- **Quando:** 2026-12-04T20:25Z
+- **Commit:** `280e6f40`
 
 ## Componentes
 - `force-app/main/default/assignmentRules/Lead.assignmentRules-meta.xml`
