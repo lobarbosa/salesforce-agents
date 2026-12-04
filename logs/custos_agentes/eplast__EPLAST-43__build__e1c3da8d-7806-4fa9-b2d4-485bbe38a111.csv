@@ -1,0 +1,3 @@
+timestamp,client,demand_id,etapa,session_id,model,input_tokens,output_tokens,cache_read_tokens,cache_creation_tokens,cost_usd,duration_ms,num_turns,is_error
+2026-12-04T20:05:10.758699+00:00,eplast,EPLAST-43,build,e1c3da8d-7806-4fa9-b2d4-485bbe38a111,claude-haiku-5-5,3501,9198,466045,43428,0.01503805,11803,4,False
+2026-12-04T20:05:10.758699+00:00,eplast,EPLAST-43,build,e1c3da8d-7806-4fa9-b2d4-485bbe38a111,claude-sonnet-5-5,100,31168,2176758,117154,0.8224408000000002,11803,4,False

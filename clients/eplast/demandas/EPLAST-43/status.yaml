@@ -2,7 +2,7 @@ id: EPLAST-43
 client: eplast
 titulo: Personalização de conteúdos, e-mails e mensagens
 tipo: projeto
-status: aguardando_gate_design
+status: build
 criado_em: '2026-11-10T00:22:17.398Z'
 historico:
 - de: null
@@ -65,3 +65,7 @@ historico:
   para: aguardando_gate_design
   autor: Leonardo Barbosa (via Claude)
   em: '2026-12-04T19:26:53.984575+00:00'
+- de: aguardando_gate_design
+  para: build
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-04T19:58:10.732206+00:00'
