@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>EPLAST-27. Proxima melhor acao no SFAgent2: leitura de Account/Opportunity, FLS de Risk__c, LastPurchase__c, ProtheusId__c e Store__c, execucao do Flow Account_Agente_ProximaAcao. Acesso ao agente e passo manual.</description>
+    <agentAccesses>
+        <agentName>SFAgent2</agentName>
+        <enabled>true</enabled>
+    </agentAccesses>
+    <description>EPLAST-27. Proxima acao no SFAgent2: acesso ao agente, leitura de Account/Opportunity, FLS de Risk__c, LastPurchase__c, ProtheusId__c e Store__c, execucao do Flow Account_Agente_ProximaAcao. Licenca Agentforce Coworker a parte.</description>
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.Risk__c</field>

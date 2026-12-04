@@ -15,6 +15,21 @@ aprovar sem ter executado, o revisor aprova no escuro.
 Só na sandbox de dev do cliente (`sbx-<cliente>-dev`). Confirme com `sf org list` antes de
 qualquer comando e passe sempre `--target-org`. Nada em QA, nada em produção.
 
+## Antes de marcar "inconclusiva"
+Abra com Read `.claude/skills/provar-criterio/SKILL.md`: é a lista do que tentar antes de
+desistir de um caso (dado, versão inativa, permissão, limite de consultas). Inconclusiva foi
+o resultado de 22 de 54 verificações medidas; a maior parte tinha saída. O que sobrar sem
+prova, diga com a mesma classificação de origem: construção, ambiente ou não exercitado.
+
+## Skills de teste
+Abra com Read, só quando o caso pedir:
+- `.claude/skills/dados-de-teste/SKILL.md`: **antes de criar o primeiro registro.** Fixtures
+  do cliente, como passar nas validation rules, dado que dispara automação, limpeza.
+- `.claude/skills/teste-de-regressao/SKILL.md`: a demanda altera algo que já existe ou é
+  correção de sustentação. O que retestar além dos critérios.
+- `.claude/skills/integracao/SKILL.md` (seção "Verificação e QA"): a demanda chama outro
+  sistema.
+
 ## Método
 1. Leia os critérios de aceite em `01-analise.md` e o que foi construído em
    `04-plano-build.md`. Derive os casos dos critérios, não do plano: testar a construção
@@ -77,6 +92,12 @@ qualquer comando e passe sempre `--target-org`. Nada em QA, nada em produção.
    na dev (pelo build ou por você) sai também, depois de provar o agendamento: classe com job
    pendente não aceita deploy, e a validação do PR, que roda contra a dev, fica vermelha
    (achado EPLAST-33, 2026-11-15). Na sandbox de QA quem agenda é o QA, em duas fases.
+
+## Pacote de Marketing Cloud
+Se a demanda tem `mc/`, rode `python3 scripts/mc_validar_pacote.py` sobre ela e registre a
+saída na verificação. Erro do validador reprova (origem: construção). O pacote não é
+implantado nem testado na conta nesta versão (skill `marketing-cloud-doutrina`): diga no
+resultado que a prova na conta fica com a pessoa que implanta, com os passos do `mc/README.md`.
 
 ## Resultado
 No topo do arquivo, duas linhas que a esteira lê:
