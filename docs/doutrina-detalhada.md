@@ -848,6 +848,29 @@ Regras que mudaram:
 - Skill nova `health-check-seguranca`: o assessment lê a nota e os riscos do Security Health
   Check pela Tooling API, só leitura.
 
+## Skills de terceiros: forcedotcom/sf-skills (2026-12-04)
+
+Quatro skills do repositório oficial da Salesforce (Apache 2.0) entraram em `.claude/skills/`,
+copiadas num commit fixo e adaptadas. A origem e a lista de mudanças estão em
+`third_party/forcedotcom-sf-skills/`.
+
+- `agentforce-test`: suíte de teste do agente (`sf agent test`) no verificador e no QA. É a
+  resposta ao ponto fraco das demandas de Agentforce, em que a conversa pela pré-visualização
+  falhava em CI.
+- `agentforce-architecture-analyze`: mapa de tópicos, ações, Flows e Apex de uma versão do
+  agente, no recon. O caso EPLAST-27/29/34/46 (todas as versões carregando ações de uma
+  demanda reprovada) teria aparecido no recon.
+- `dx-code-analyzer-run`: análise estática dos arquivos da demanda antes do gate de build. O
+  `run-demand.yml` instala o plugin só na etapa de build e não trava a esteira se a
+  instalação falhar.
+- `platform-permission-set-generate`: geração de permission set, com o acesso a agente por
+  `<agentAccesses>`, que faltou na EPLAST-27 e deixou quem homologa sem ver o agente.
+
+Por que copiar em vez de `npx skills add`: a esteira roda no CI a partir do repositório, então
+a skill tem de estar nele; e a origem tem trechos que seguem em produção com confirmação, o que
+aqui é proibido. Cada `SKILL.md` abre com o bloco que diz isso. Atualizar é comparar com um
+commit novo e reaplicar as mudanças listadas.
+
 ## Escopo duplo: projeto e sustentação
 
 - **Projeto (greenfield):** fluxo completo, etapas 1→7.

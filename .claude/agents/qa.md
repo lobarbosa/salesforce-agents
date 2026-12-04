@@ -63,7 +63,7 @@ desistir de um caso e a linha `**Origem:** construção | ambiente | não exerci
 logo abaixo de cada título `### FALHA`, e a linha `**Repete:** FALHA <n> da rodada <m>`
 quando a falha de construção já estava na rodada anterior. Falha de ambiente não é defeito
 do builder: diga o que falta e quem resolve. Se a demanda toca agente Agentforce, leia também
-`.claude/skills/agentforce/SKILL.md` (seção "Teste").
+`.claude/skills/agentforce/SKILL.md` (seção "Teste") e, para montar e rodar a suíte (`sf agent test`, casos de segurança do agente), `.claude/skills/agentforce-test/SKILL.md`.
 
 ## Método
 1. Derive os casos de teste **dos critérios de aceite de `01-analise.md`**, não do que foi

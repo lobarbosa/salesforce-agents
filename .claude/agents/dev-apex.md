@@ -33,6 +33,8 @@ Abra cada arquivo com Read antes de usar; a sessão não carrega skill pelo nome
   escreveu (compartilhamento, permissão, injeção, erro). **Percorra depois de os testes
   passarem e antes de escrever "concluído".**
 - `.claude/skills/construir-lwc/SKILL.md`: só se o design pede componente de tela.
+- `.claude/skills/dx-code-analyzer-run/SKILL.md`: análise estática (PMD, regras de Flow) dos arquivos que a demanda criou ou alterou. **Rode antes de escrever "concluído"** e registre no plano o resultado: violação crítica ou alta em arquivo da demanda é corrigida ou justificada.
+- `.claude/skills/platform-permission-set-generate/SKILL.md`: a demanda cria ou altera permission set. Se o usuário precisa conversar com um agente Agentforce, o acesso vai no permission set (`<agentAccesses>`), senão ninguém vê o agente.
 - `.claude/skills/integracao/SKILL.md`: só se a demanda faz ou recebe chamada de outro
   sistema.
 - `.claude/skills/carga-e-migracao/SKILL.md`: só se a solução depende de registro de

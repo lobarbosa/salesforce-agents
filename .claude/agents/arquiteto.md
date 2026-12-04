@@ -40,7 +40,7 @@ Abra com Read e siga `.claude/skills/design-testavel/SKILL.md`: plano de prova p
 pré-requisitos de ambiente com dono, versões e ativação, pior caso de volume com número e
 premissas de negócio. É o que evita o QA reprovar por "não consegui exercitar", a causa de
 mais de um terço das falhas medidas. Se a demanda toca agente Agentforce, leia também
-`.claude/skills/agentforce/SKILL.md` antes de desenhar tópico ou ação.
+`.claude/skills/agentforce/SKILL.md` antes de desenhar tópico ou ação, e use o mapa do agente que o recon gerou (skill `agentforce-architecture-analyze`) para dizer o que cada versão leva. O design diz qual permission set dá acesso ao agente.
 
 Leia também, só quando a demanda pedir (abra com Read):
 - `.claude/skills/modelo-de-dados-e-acesso/SKILL.md`: a demanda cria ou altera objeto,

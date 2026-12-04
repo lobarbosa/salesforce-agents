@@ -3,6 +3,8 @@ name: agentforce
 description: Como desenhar, construir e testar ação e tópico de agente Agentforce sem que o agente afirme o que não fez — regra no Flow e não na instrução, versões acumuladas, e teste pelo efeito. Use em design, build e QA de toda demanda que toca um agente Agentforce (Bot, BotVersion, GenAiPlannerBundle, tópico ou ação).
 ---
 
+> Skills de apoio, trazidas da Salesforce (`third_party/forcedotcom-sf-skills/`): `agentforce-test` (suíte de teste com `sf agent test`), `agentforce-architecture-analyze` (mapa de uma versão do agente) e `platform-permission-set-generate` (acesso ao agente por `<agentAccesses>`). Esta skill vale acima delas.
+
 # Agentforce: o que já deu errado e como evitar
 
 Agente Agentforce foi a maior fonte de retrabalho da esteira: duas demandas somaram 12
