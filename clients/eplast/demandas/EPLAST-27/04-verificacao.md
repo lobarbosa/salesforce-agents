@@ -1,46 +1,44 @@
-**Verificação:** aprovada
-**Org de teste:** `sbx-eplast-dev`
+**Verificação:** inconclusiva
+**Org de teste:** `sbx-eplast-dev` (org 00DHa000006vfMLMAY, `sf org list`: única conectada)
 
-# Verificação — EPLAST-27 (rodada 3: correção do laço do código da conta)
+# Verificação — EPLAST-27 (rodada de 2026-12-04: acesso ao agente e SFAgent2 v19 sem a EPLAST-29)
 
-`sf org list`: única org conectada, `sbx-eplast-dev` (Sandbox, Connected, usuário de execução da conta de serviço da Konecta, identificado pelo alias). QA e produção não tocadas. Cada caso rodou em Apex anônimo próprio (`Flow.Interview`, uma chamada por execução), com a massa criada em execuções separadas.
-
-## Reteste da rodada anterior
-- **FALHA 1 (código que casa uma conta devolvia AMBIGUOUS com lista vazia): CORRIGIDA.** K2 devolve a ação da conta; K3 devolve a lista com nome e loja. Flow v4 (laço `LoopCodes`) ativado na dev só para testar.
+QA e produção não tocadas. Tudo o que foi possível exercitar na dev passou. Ficou sem prova o critério principal do Achado 1 (usuário de negócio abrir o agente só com os permission sets da entrega), por falta de licença na dev (origem: ambiente), e a conversa com o agente v19 (não scriptável aqui). Nenhuma falha de construção encontrada.
 
 ## Casos
 | Caso | Critério | O que foi feito | Esperado | Obtido | Status |
 |---|---|---|---|---|---|
-| K1 | Id válido (regressão) | `recordId` = Id da C1 | A1 | A1, "Tratar risco da conta: ... risco E ..." | passou |
-| K2 | Código que casa uma conta | `recordId='927001'` | A1 | A1 (mesma mensagem do K1) | passou |
-| K3 | Código que casa duas contas | `recordId='927002'` | AMBIGUOUS com nome e loja | AMBIGUOUS: "C2 A2 parada (loja 001); C3 A3 inativo (loja 002)" | passou |
-| K4 | Código de conta sem pendência | `recordId='927004'` | NONE | NONE, "Nenhuma ação prioritária no momento." | passou |
-| K5 | Código inexistente | `recordId='999999'` | NOT_FOUND de código | NOT_FOUND, "Não encontrei conta com esse código que você possa ver." | passou |
-| K6 | Texto que não é Id nem código | `recordId='abcxyz'` | NOT_FOUND | NOT_FOUND (mensagem de código) | passou |
-| K7 | Conta de outro dono por código (carteira) | `recordId='927006'` (C6, outro dono) | NOT_OWNER sem dado da conta | NOT_OWNER, "Esta conta não está na sua carteira." | passou |
-| K8 | Nome, uma conta (regressão) | `accountName='C2 A2'` | A2 | A2, "oportunidade em Qualificação sem atividade há 31 dias" | passou |
-| K9 | Nome, várias (regressão) | `accountName='TESTE EPLAST-27'` | AMBIGUOUS, até 5 nomes | AMBIGUOUS com 5 nomes e "e outras" | passou |
-| K10 | Nome, nenhuma (regressão) | `accountName='ZZZNAOEXISTE27'` | NOT_FOUND | NOT_FOUND "...com esse nome..." | passou |
-| K11 | Carteira por Id (regressão) | Id da C6 | NOT_OWNER | NOT_OWNER | passou |
-| K12 | A3 (91 dias), NODATA, precedência | Id da C3, C5, C7 | A3, NODATA, A2 (risco A fora da lista, oportunidade parada) | A3, NODATA, A2 | passou |
-| K13 | Não grava nada | `MAX(LastModifiedDate)` e contagem das 7 contas antes e depois dos casos | iguais | `2026-11-24T12:44:26Z`, 7 contas, igual antes e depois | passou |
-| K14 | Sem envio ao Protheus | `COUNT(IntegrationLog__c)` com CreatedDate=TODAY | 0 | 0 | passou |
-| K15 | Conversa pelo `SFAgent2` v15 | não executado: o agente v15 não foi ativado (v13 segue ativa; não mexi no agente, compartilhado com EPLAST-29, 34 e 46). Só o Flow direto | n/a | n/a | não executado |
+| V1 | Achado 1: PS concede acesso ao agente | Retrieve do `PS_Comercial_ProximaAcao` da dev e consulta de `SetupEntityAccess` | Bloco `agentAccesses` com `SFAgent2`, enabled | `agentAccesses` / `agentName` SFAgent2 / `enabled` true. `SetupEntityAccess` do PS: 1 `BotDefinition` (`0XxHa0000001xIzKAI` = `BotDefinition` `SFAgent2`) e 1 `FlowDefinition` | passou |
+| V2 | Achado 1: nenhum perfil alterado, 0 atribuições do PS | Consulta de `PermissionSetAssignment` do PS | 0 | 0 | passou |
+| V3 | Achado 1: usuário não admin só com os PS da entrega abre o agente; sem o PS não acessa | Tentei criar usuário sintético (perfil `Minimum Access - Salesforce`) | Usuário criado, atribuições, conversa | `Limite de licenças excedido - Salesforce`. `UserLicense` Salesforce 14 de 14 usadas; as licenças com folga (Chatter Free, Identity, External Apps Login, Einstein Agent) não servem para usuário interno com Account e Opportunity. Não desativei nem alterei outro usuário. | não executado (ambiente) |
+| V4 | Achado 2: v19 sem componente EPLAST29 | Retrieve de `GenAiPlannerBundle:SFAgent2_v19` da org e busca por `eplast29` (nomes de arquivo e conteúdo) | 0 | 0 arquivos e 0 ocorrências. 4 `localTopicLinks` (`agent_router`, `ambiguous_question`, `insights_comerciais`, `off_topic`); 6 ações locais (`AgregacaoPedidos`, `ConsultarPedidos`, `IdentificarConta`, `ProximaAcaoCliente_EPLAST27`, `ResumoReuniao_EPLAST34`, `SugestaoCampanha_EPLAST46`). `agentScript` sem `acoes_comerciais` | passou |
+| V5 | Achado 2: v19 inativa; ativa na dev segue v13 | Consulta `BotVersion` do `SFAgent2` | v19 Inactive, v13 Active | v19 Inactive; única ativa v13 (antes e depois dos testes). Nada ativado. | passou |
+| V6 | Achado 2: ações das EPLAST-27, 34 e 46 idênticas às da v17 | Retrieve da v17 e comparação com a v19 (sufixo de versão normalizado) | Iguais | 12 de 12 `input/output schema.json` idênticos. Bundle: 0 linhas só na v19; as únicas diferenças são linhas só da v17 (tópico e ações EPLAST-29). `agentScript`: 0 linhas só na v19 | passou |
+| V7 | Regressão do Flow: Id válido | `Flow.Interview` `Account_Agente_ProximaAcao`, `recordId` = Id da conta C1 | A1 | A1, "Tratar risco da conta ... risco E ..." | passou |
+| V8 | Próxima ação por código, uma conta | `recordId`=`927001` (C1) | A1 | A1, mesma mensagem | passou |
+| V9 | Código de duas contas | `recordId`=`927002` | AMBIGUOUS com nome e loja | AMBIGUOUS, "TESTE EPLAST-27 C2 A2 parada (loja 001); TESTE EPLAST-27 C3 A3 inativo (loja 002)" | passou |
+| V10 | Código de conta de outro dono | `recordId`=`927006` | NOT_OWNER | NOT_OWNER, "Esta conta não está na sua carteira." | passou |
+| V11 | Código inexistente | `recordId`=`999999` | NOT_FOUND | NOT_FOUND, "Não encontrei conta com esse código que você possa ver." | passou |
+| V12 | Regressão: nome da conta | `accountName`="C2 A2" | A2 | A2, "Retomar oportunidade parada ... Qualificação sem atividade há 31 dias" | passou |
+| V13 | Conversa com a v19: próxima ação por código, resumo de reunião, sugestão de campanha | Não feito | Resposta do agente | Exige ativar a v19 na dev e conversar (o `sf agent preview` é interativo, sem modo scriptável aqui). A parte determinística foi provada em V6 (ações idênticas à v17 aprovada na QAS) e V7 a V12 (Flow). | não executado (não exercitado) |
+| V14 | Regressão: acesso negado da EPLAST-46 continua negando | Depende de usuário sem o PS (V3) | Nega | Não feito, mesma causa de V3 | não executado (ambiente) |
 
-Passaram 14, nenhum falhou, 1 não executado (K15). A assinatura da ação não mudou, então a conversa depende só do Flow, já provado.
+Os V7 a V12 usaram o Flow v4, ativado na dev só para o teste (ver abaixo). O Flow não foi alterado por esta rodada; a aprovação dele é a da rodada 8 de QA na QAS (v8).
 
-## Premissas assumidas
-- **Campo do código = `Account.ProtheusId__c`:** funciona como campo de busca (K2 a K7). **Não confirmado:** o formato de 6 dígitos com dado real; a dev não tem conta com o campo preenchido, usei códigos sintéticos de 6 dígitos (927001 a 927006).
-- **Igualdade exata:** não exercitei zeros à esquerda. Não confirmada.
-- **Mesmo código em lojas diferentes devolve lista com a loja para escolha:** confirmada (K3).
-- **`recordId` sem forma de Id vale como código mesmo se vier um nome:** confirmada (K6).
-- **Recorte por dono (`RestrictToOwner__c`) por código:** confirmada (K7).
+## Sem prova, origem e o que uma pessoa precisa fazer
+### SEM PROVA 1 — Acesso do usuário de negócio ao agente (V3, V14)
+**Origem:** ambiente
+- Tentado: criar usuário sintético não administrador (perfil `Minimum Access - Salesforce`). Parou na licença: Salesforce 14 de 14 usadas na dev.
+- O que destravaria: liberar uma licença Salesforce na dev (ou aprovar desativar um usuário que não seja a conta de serviço), ou fazer a prova na QAS com um usuário real de homologação (atribuir `Agentforce Coworker`, `AISearchUser` e `PS_Comercial_ProximaAcao`, abrir o agente; repetir sem o `PS_Comercial_ProximaAcao`). A prova estrutural está em V1: o PS concede `BotDefinition` `SFAgent2`. A premissa da licença `Agentforce Coworker` (I3) segue sem confirmação por teste.
+### SEM PROVA 2 — Conversa com a v19 (V13)
+**Origem:** não exercitado
+- Tentado: avaliar `sf agent preview` (interativo) e comparar a v19 com a v17 aprovada. Não ativei a v19 na dev para não trocar a v13 ativa sem poder conversar. O QA ativa a v19 na QAS e conversa lá.
 
 ## Mudanças feitas na dev e o que foi desfeito
-- Massa: fixtures `conta-oportunidade-proxima-acao.apex` (blocos SELLER e MASSA) e `conta-codigo-protheus.apex`, 7 contas `TESTE EPLAST-27 C1..C7` com `TriggerUtility.bypassTrigger`; `ProtheusId__c` em 5 delas. Proprietário: usuário de teste `005bJ00000piKAaQAM` (ativo, Administrador do sistema); a C6 tem outro dono Standard escolhido pelo script, sem leitura nem alteração de registro dele. O outro usuário de serviço da Konecta (`005bJ00000hBJmYQAW`) está inativo e não foi usado.
-- `User.ProtheusSellerId__c` do usuário de execução: antes `null`, durante `TESTE27`, depois `null` (conferido).
-- **Flow `Account_Agente_ProximaAcao`:** antes v1 Obsoleta, v2 Ativa, v3 Obsoleta, v4 Draft. Ativei a v4 por Tooling API (`FlowDefinition.Metadata.activeVersionNumber=4`) para testar e **reativei a v2 ao final**. Estado final conferido: v1, v3 e **v4 Obsoletas**, v2 Ativa. A v4 passou de Draft a Obsoleta, efeito da ativação seguida de troca; nenhuma metadata foi alterada. Para a ativação definitiva da v4 será preciso reativá-la (passo da esteira) ou reimplantá-la. Agente `SFAgent2` não tocado.
-- Dados apagados (Case, Task, Opportunity, Account, Branch__c, PaymentTerms__c `TESTE EPLAST-27%`); contas `TESTE EPLAST-27%` depois: 0. Nada ficou.
+- **Flow `Account_Agente_ProximaAcao`:** antes v2 Ativa (v1, v3, v4 Obsoletas). Ativei a v4 por Tooling API só para V7 a V12. Depois: v2 Ativa de novo, v4 Obsoleta (conferido por consulta). Nenhuma metadata do Flow alterada.
+- **`User.ProtheusSellerId__c` do usuário de execução `005bJ00000piKAaQAM`** (exigido pela fixture): antes `null`, durante `TESTE27`, depois `null` (conferido).
+- Perfil, papel e permission sets desse usuário intocados. `PS_Comercial_ProximaAcao` não foi atribuído a ninguém. O usuário sintético não foi criado (licença).
+- Dados: fixtures `conta-oportunidade-proxima-acao.apex` e `conta-codigo-protheus.apex` (7 contas `TESTE EPLAST-27`, oportunidades, tasks; `ProtheusId__c` em 5). Apagados (Case, Task, Opportunity, Account, `Branch__c`, `PaymentTerms__c`); contagem depois: 0 contas e 0 oportunidades `TESTE EPLAST-27%`. Nada ficou. Arquivos baixados da org ficaram só em `/tmp`, fora do repositório.
 
 ## O que pode ter saído da org
-Nada. Contas criadas com o desvio de trigger (sem Protheus nem BrasilAPI); `IntegrationLog__c` do dia: 0; o Flow não faz DML nem envia e-mail. As oportunidades ganhas geraram Cases de pós-vendas por automação interna, apagados.
+Nada. Contas criadas com `TriggerUtility.bypassTrigger` (sem Protheus nem BrasilAPI); o Flow não faz DML nem envio. As oportunidades ganhas geraram Cases internos de pós-vendas, apagados.
