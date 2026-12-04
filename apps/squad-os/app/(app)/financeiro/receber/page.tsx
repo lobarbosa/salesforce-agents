@@ -5,6 +5,9 @@ import { chaveDia } from "@/lib/horas";
 import { totais, type NotaVista } from "@/lib/receber";
 import { listarNotas } from "@/lib/receber-data";
 import { ContasReceber } from "@/components/ContasReceber";
+import { AtualizarNotas } from "@/components/AtualizarNotas";
+import { estadoAtual } from "@/lib/atualizar-data";
+import type { EstadoPedido } from "@/lib/atualizar";
 
 // Contas a receber: as NFS-e emitidas (lidas pela conciliação contábil dos
 // documentos que a contabilidade anexa) e o registro de que cada uma foi
@@ -29,12 +32,17 @@ export default async function ContasReceberPage({
   const { ver, nota, cliente } = await searchParams;
   const filtro: Filtro = ver && ver in FILTROS ? (ver as Filtro) : "abertas";
   const hoje = chaveDia(new Date());
-  const lista = await listarNotas(hoje);
+  const [lista, pedido] = await Promise.all([
+    listarNotas(hoje),
+    // Antes da migration ou com o banco fora, o botão só abre sem estado (nunca derruba a página).
+    estadoAtual().catch((): EstadoPedido => ({ estado: "ocioso" })),
+  ]);
 
   const cabecalho = (
     <div className="overview-header">
       <h1>Contas a receber</h1>
       <p>As notas fiscais emitidas e o registro de cada recebimento. Abra a nota para marcar que ela foi paga.</p>
+      <AtualizarNotas inicial={pedido} />
     </div>
   );
   if (!lista) {

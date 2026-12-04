@@ -680,6 +680,15 @@ model ContaPagar {
   pagoPorEmail     String?   @map("pago_por_email")
   pagoEm           DateTime? @map("pago_em")
 
+  // Encargos do pagamento (03/12/2026): `valor` continua sendo o valor original
+  // do lançamento (o que foi aprovado); o que saiu do caixa é
+  // valor + juros + multa − desconto. Preenchidos só ao marcar como paga.
+  // Contrato de colunas com integrations/contas_pagar.py (konecta-agents): as
+  // contas pagas entram em DRE, CFO e fluxo de caixa por este total.
+  juros    Decimal @default(0) @db.Decimal(14, 2)
+  multa    Decimal @default(0) @db.Decimal(14, 2)
+  desconto Decimal @default(0) @db.Decimal(14, 2)
+
   atualizadoEm DateTime @updatedAt @map("atualizado_em")
 
   // Recorrência (16/10/2026). Tudo nulo = conta avulsa lançada antes da
@@ -926,4 +935,65 @@ model RelatorioPublicado {
 
   @@unique([clientId, mes])
   @@map("relatorios_publicados")
+}
+
+// Pedido de "Atualizar agora" (03/12/2026): o Squad OS não roda agente, então quem
+// aperta o botão grava uma linha aqui e o runner da VM (integrations/pedidos.py,
+// konecta-agents) atende a cada minuto, roda o agente e fecha o pedido.
+// Contrato de colunas com a VM: só ela preenche iniciado_em, atendido_em, resultado, detalhe.
+model PedidoAtualizacao {
+  id             String    @id @default(cuid())
+  agente         String
+  pedidoPorEmail String    @map("pedido_por_email")
+  pedidoEm       DateTime  @default(now()) @map("pedido_em")
+  iniciadoEm     DateTime? @map("iniciado_em")
+  atendidoEm     DateTime? @map("atendido_em")
+  resultado      String?
+  detalhe        String    @default("")
+
+  @@index([agente, pedidoEm])
+  @@map("pedidos_atualizacao")
+}
+
+// Fila de tarefas das áreas (03/12/2026). Substitui as tasks que os agentes criavam no ClickUp
+// (começa pelo Financeiro: contrato por venda fechada e revisão mensal de faturamento). Os agentes
+// escrevem pela service key (integrations/filas.py, konecta-agents) com a mesma regra: uma tarefa por
+// (tipo, ref_externa). Contrato de colunas com o agente: area, tipo, titulo, descricao, status,
+// prioridade, ref_externa, campos, vencimento, criado_por.
+model FilaTarefa {
+  id                String    @id @default(dbgenerated("gen_random_uuid()::text"))
+  area              String
+  tipo              String
+  titulo            String
+  descricao         String    @default("")
+  status            String    @default("aberta")
+  prioridade        String    @default("normal")
+  refExterna        String?   @map("ref_externa")
+  campos            Json      @default("{}")
+  responsavelEmail  String?   @map("responsavel_email")
+  vencimento        DateTime? @db.Date
+  criadoPor         String    @default("") @map("criado_por")
+  criadoEm          DateTime  @default(now()) @map("criado_em")
+  atualizadoEm      DateTime  @default(now()) @map("atualizado_em")
+  concluidoEm       DateTime? @map("concluido_em")
+  concluidoPorEmail String?   @map("concluido_por_email")
+
+  eventos FilaEvento[]
+
+  @@index([area, status])
+  @@map("fila_tarefas")
+}
+
+// Trilha da tarefa: só inserção (um trigger no banco recusa UPDATE e DELETE).
+model FilaEvento {
+  id         String     @id @default(dbgenerated("gen_random_uuid()::text"))
+  tarefaId   String     @map("tarefa_id")
+  tarefa     FilaTarefa @relation(fields: [tarefaId], references: [id], onDelete: Restrict)
+  acao       String
+  por        String
+  comentario String     @default("")
+  em         DateTime   @default(now())
+
+  @@index([tarefaId, em])
+  @@map("fila_eventos")
 }
