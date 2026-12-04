@@ -13,6 +13,22 @@
         <members>Task</members>
         <members>Event</members>
         <members>User</members>
+        <members>Quote</members>
+        <members>QuoteLineItem</members>
+        <members>Product2</members>
+        <members>Pricebook2</members>
+        <members>PricebookEntry</members>
+        <members>Order</members>
+        <members>OrderItem</members>
+        <members>Contract</members>
+        <members>SBQQ__Quote__c</members>
+        <members>SBQQ__QuoteLine__c</members>
+        <members>SBQQ__QuoteLineGroup__c</members>
+        <members>SBQQ__PriceRule__c</members>
+        <members>SBQQ__PriceCondition__c</members>
+        <members>SBQQ__PriceAction__c</members>
+        <members>SBQQ__LookupQuery__c</members>
+        <members>SBQQ__SummaryVariable__c</members>
         <name>CustomObject</name>
     </types>
     <types><members>*</members><name>ApexClass</name></types>
