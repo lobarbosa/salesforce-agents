@@ -19,7 +19,7 @@
         <field>Lead.Sector__c</field>
     </columns>
     <currency>BRL</currency>
-    <description>EPLAST-43. Público de e-mail para prospecção, por origem e faixa de prioridade: leads abertos ou contatados, não convertidos, sem opt-out de e-mail, com faixa calculada. Complementa LEADS_PROSPECCAO_PRIORIDADE (EPLAST-42), que agrupa só por faixa.</description>
+    <description>EPLAST-43. Público de e-mail para prospecção por origem e faixa de prioridade: leads abertos ou contatados, não convertidos, sem opt-out de e-mail e fora da faixa Não classificado. Complementa LEADS_PROSPECCAO_PRIORIDADE (EPLAST-42).</description>
     <filter>
         <criteriaItems>
             <column>EMAIL_OPT_OUT</column>
@@ -47,7 +47,7 @@
             <columnToColumn>false</columnToColumn>
             <isUnlocked>true</isUnlocked>
             <operator>notEqual</operator>
-            <value>Sem dados suficientes</value>
+            <value>Não classificado</value>
         </criteriaItems>
         <language>pt_BR</language>
     </filter>

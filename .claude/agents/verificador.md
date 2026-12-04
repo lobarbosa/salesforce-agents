@@ -29,6 +29,8 @@ Abra com Read, só quando o caso pedir:
   correção de sustentação. O que retestar além dos critérios.
 - `.claude/skills/integracao/SKILL.md` (seção "Verificação e QA"): a demanda chama outro
   sistema.
+- `.claude/skills/agentforce-test/SKILL.md`: a demanda toca agente Agentforce. Suíte de teste estruturada (`sf agent test`) com os critérios como casos, na sandbox de dev; vale abaixo da skill `agentforce`.
+- `.claude/skills/dx-code-analyzer-run/SKILL.md`: o plano não traz o resultado da análise estática dos arquivos da demanda; rode e registre.
 
 ## Método
 1. Leia os critérios de aceite em `01-analise.md` e o que foi construído em

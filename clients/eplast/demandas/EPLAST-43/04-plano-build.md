@@ -166,3 +166,8 @@ Org: `sbx-eplast-dev` (única em `sf org list`). Só configuração do Sales Clo
 - Nenhum outro relatório ou permissão mudou. `LEADS_OlB` e os demais ficaram como estavam.
 
 **Para o verificador:** conferir o PS por leitura do arquivo (OrderItem e 4 campos de Lead) e FLS na org (25); conferir os 15 relatórios por leitura (filtros de opt-out de celular e `CONVERTED`); rodar um de segmento e um de região na QAS por contagem agregada, sem ler registro.
+
+## Correções da verificação 2
+
+- **FALHA 1 (Q5, origem ambiente): `LEADS_PROSPECCAO_ORIGEM_PRIORIDADE` incluía lead sem dados.** Confirmado na dev (Tooling, `CustomField` `Lead.PriorityBand__c`): a fórmula atual devolve `Não classificado` (sem `MKT_MC_Engajamento__c`) ou AA, A, B, C, D, nunca "Sem dados suficientes". O filtro do design deixou de excluir qualquer lead. **Divergência do design, premissa assumida:** o critério passou a `Lead.PriorityBand__c notEqual Não classificado`, que mantém a intenção do design (excluir lead sem dados para a faixa). Evidência: a fórmula acima. Como mudar: trocar o valor do filtro na tela. Description reduzida para caber em 255 caracteres. Deploy na dev: Changed. Análise estática (code-analyzer): 0 violações. **Para o arquiteto:** atualizar o Q5 do design (lead 6 sai pela faixa `Não classificado`). Não revalidado por execução do relatório nesta sessão (cabe ao verificador).
+- Q6c, Q6d, Q11, Q12 e `OrderItem` na org: não são falhas de construção (não exercitados ou não demonstráveis na dev); nada a alterar. A leitura de `OrderItem` segue no arquivo da branch.
