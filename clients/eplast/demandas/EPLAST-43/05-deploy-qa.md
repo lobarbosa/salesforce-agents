@@ -1,9 +1,9 @@
 # Deploy na sandbox de QA
 
 - **Org:** `sbx-eplast-qa`
-- **Deploy:** `0AfHa00000EI9snKAD` (Succeeded)
-- **Quando:** 2026-11-16T03:43Z
-- **Commit:** `816a055a`
+- **Deploy:** `0AfHa00000EVsiQKAT` (Succeeded)
+- **Quando:** 2026-12-04T21:37Z
+- **Commit:** `2b80b780`
 
 ## Componentes
 - `force-app/main/default/groups/Marketing_Publicos.group-meta.xml`

@@ -51,3 +51,11 @@ no repositório hoje não é o que aquela pessoa aprovou.
   - `02-recon.md` — sha256 `efcd879a262aeb34` (13023 bytes)
   - `03-documento-tecnico.md` — **AUSENTE em disco no momento da aprovação**
   - `03-design.md` — sha256 `f558a04221435fd4` (41790 bytes)
+
+## aguardando_gate_build
+
+- **Aprovado por:** Leonardo Barbosa (via Claude)
+- **Quando:** 2026-12-04T21:37:21.029228+00:00
+- **Commit:** `2b80b780`
+- **Artefatos revisados:**
+  - `04-plano-build.md` — sha256 `a2d55fb2692b1910` (22871 bytes)
