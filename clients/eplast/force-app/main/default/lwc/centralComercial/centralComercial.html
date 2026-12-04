@@ -10,51 +10,30 @@
     <section class="analyses" aria-label="Análises comerciais">
       <div class="analysis-heading">
         <h2>Análises</h2>
-        <p class="muted">
-          Cada análise usa seus próprios filtros.
-        </p>
+        <p class="muted">Cada análise usa seus próprios filtros.</p>
       </div>
       <div class="analysis-cards">
-        <button
-          type="button"
-          class="analysis-card"
-          onclick={openTicketMedio}
-          disabled={analysisOpening}
-        >
-          <lightning-icon
-            icon-name="utility:chart"
-            size="small"
-            alternative-text=""
-          ></lightning-icon>
-          <span class="analysis-content">
-            <span class="analysis-title">Ticket Médio</span>
-            <span class="analysis-description"
-              >Oportunidades ganhas por data de fechamento. Escolha o período na
-              análise.</span
-            >
-            <span class="analysis-action">Abrir análise</span>
-          </span>
-        </button>
-        <a
-          class="analysis-card"
-          href={dashboardUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <lightning-icon
-            icon-name="standard:dashboard"
-            size="small"
-            alternative-text=""
-          ></lightning-icon>
-          <span class="analysis-content">
-            <span class="analysis-title">Leads &amp; Oportunidades</span>
-            <span class="analysis-description"
-              >Painel original do Salesforce, com seus próprios filtros. Abre em
-              uma nova aba.</span
-            >
-            <span class="analysis-action">Abrir painel ↗</span>
-          </span>
-        </a>
+        <template for:each={dashboardCards} for:item="dashboard">
+          <a
+            key={dashboard.id}
+            class="analysis-card"
+            href={dashboard.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Abre o painel em uma nova aba"
+          >
+            <lightning-icon
+              icon-name="standard:dashboard"
+              size="small"
+              alternative-text=""
+            ></lightning-icon>
+            <span class="analysis-content">
+              <span class="analysis-title">{dashboard.title}</span>
+              <span class="analysis-description">{dashboard.description}</span>
+              <span class="analysis-action">Abrir painel ↗</span>
+            </span>
+          </a>
+        </template>
       </div>
     </section>
     <section class="filters" aria-label="Segmentação da carteira">

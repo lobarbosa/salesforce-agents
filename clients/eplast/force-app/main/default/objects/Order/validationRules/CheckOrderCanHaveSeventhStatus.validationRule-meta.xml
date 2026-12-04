@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CheckOrderCanHaveSeventhStatus</fullName>
+    <active>false</active>
+    <description>Impede de marcar o Pedido com o Status “Logística e Transporte” caso o Status anterior não tenha sido &quot;Expedição”</description>
+    <errorConditionFormula>AND(
+    ISCHANGED(Status),
+    ISPICKVAL(Status, &apos;Logística e Transporte&apos;),
+    !ISPICKVAL(PRIORVALUE(Status), &apos;Expedição&apos;)
+)</errorConditionFormula>
+    <errorMessage>Pedido não pode ir para para o Status &quot;Logística e Transporte&quot; caso não tenha vindo do Status &quot;Expedição&quot;</errorMessage>
+</ValidationRule>

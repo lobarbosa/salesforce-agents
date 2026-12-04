@@ -4,5 +4,6 @@
     <formula>IF((today() -  LastPurchase__c) &gt; 90, true, false)</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
     <label>Inativo</label>
+    <trackHistory>false</trackHistory>
     <type>Checkbox</type>
 </CustomField>

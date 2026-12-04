@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ReasonCancellation__c</fullName>
+    <label>Motivo do Cancelamento</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <controllingField>Status</controllingField>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>À Vista (Sem Pagamento)</fullName>
+                <default>false</default>
+                <label>À Vista (Sem Pagamento)</label>
+            </value>
+            <value>
+                <fullName>Cliente Estocado</fullName>
+                <default>false</default>
+                <label>Cliente Estocado</label>
+            </value>
+            <value>
+                <fullName>Disponibilidade de Produto</fullName>
+                <default>false</default>
+                <label>Disponibilidade de Produto</label>
+            </value>
+            <value>
+                <fullName>Falta homologar</fullName>
+                <default>false</default>
+                <label>Falta homologar</label>
+            </value>
+            <value>
+                <fullName>Inadimplência</fullName>
+                <default>false</default>
+                <label>Inadimplência</label>
+            </value>
+            <value>
+                <fullName>Informalidade</fullName>
+                <default>false</default>
+                <label>Informalidade</label>
+            </value>
+            <value>
+                <fullName>Limite de Crédito</fullName>
+                <default>false</default>
+                <label>Limite de Crédito</label>
+            </value>
+            <value>
+                <fullName>Orçamento BPM</fullName>
+                <default>false</default>
+                <label>Orçamento BPM</label>
+            </value>
+            <value>
+                <fullName>Pedido Mínimo</fullName>
+                <default>false</default>
+                <label>Pedido Mínimo</label>
+            </value>
+            <value>
+                <fullName>Prazo de Entrega</fullName>
+                <default>false</default>
+                <label>Prazo de Entrega</label>
+            </value>
+            <value>
+                <fullName>Preço</fullName>
+                <default>false</default>
+                <label>Preço</label>
+            </value>
+            <value>
+                <fullName>Produto Não Comercializado</fullName>
+                <default>false</default>
+                <label>Produto Não Comercializado</label>
+            </value>
+            <value>
+                <fullName>Transporte</fullName>
+                <default>false</default>
+                <label>Transporte</label>
+            </value>
+            <value>
+                <fullName>Alteração de pedido</fullName>
+                <default>false</default>
+                <label>Alteração de pedido</label>
+            </value>
+            <value>
+                <fullName>Prazo de pagamento</fullName>
+                <default>false</default>
+                <label>Prazo de pagamento</label>
+            </value>
+            <value>
+                <fullName>Sem resposta</fullName>
+                <default>false</default>
+                <label>Sem resposta</label>
+            </value>
+            <value>
+                <fullName>OTIF</fullName>
+                <default>false</default>
+                <label>OTIF</label>
+            </value>
+            <value>
+                <fullName>Não liberado pelo financeiro</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Não liberado pelo financeiro</label>
+            </value>
+            <value>
+                <fullName>Orçamento Não Aprovado</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Orçamento Não Aprovado</label>
+            </value>
+            <value>
+                <fullName>Pedido rejeitado</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Pedido rejeitado</label>
+            </value>
+        </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>Cancelado</controllingFieldValue>
+            <valueName>À Vista (Sem Pagamento)</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancelado</controllingFieldValue>
+            <valueName>Cliente Estocado</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancelado</controllingFieldValue>
+            <valueName>Disponibilidade de Produto</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancelado</controllingFieldValue>
+            <valueName>Falta homologar</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancelado</controllingFieldValue>
+            <valueName>Inadimplência</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancelado</controllingFieldValue>
+            <valueName>Informalidade</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancelado</controllingFieldValue>
+            <valueName>Limite de Crédito</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancelado</controllingFieldValue>
+            <valueName>Orçamento BPM</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancelado</controllingFieldValue>
+            <valueName>Pedido Mínimo</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancelado</controllingFieldValue>
+            <valueName>Prazo de Entrega</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancelado</controllingFieldValue>
+            <valueName>Preço</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancelado</controllingFieldValue>
+            <valueName>Produto Não Comercializado</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancelado</controllingFieldValue>
+            <valueName>Transporte</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancelado</controllingFieldValue>
+            <valueName>Alteração de pedido</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancelado</controllingFieldValue>
+            <valueName>Prazo de pagamento</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancelado</controllingFieldValue>
+            <valueName>Sem resposta</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancelado</controllingFieldValue>
+            <valueName>OTIF</valueName>
+        </valueSettings>
+    </valueSet>
+</CustomField>

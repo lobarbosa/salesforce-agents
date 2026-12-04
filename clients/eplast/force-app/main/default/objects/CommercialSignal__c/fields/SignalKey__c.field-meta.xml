@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SignalKey__c</fullName>
+    <caseSensitive>true</caseSensitive>
+    <description>Chave de upsert: AccountId-Type-Product2Id ou familia. Garante idempotencia (uma linha por conta, tipo e produto ou familia).</description>
+    <externalId>true</externalId>
+    <label>Chave do sinal</label>
+    <length>120</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>true</unique>
+</CustomField>

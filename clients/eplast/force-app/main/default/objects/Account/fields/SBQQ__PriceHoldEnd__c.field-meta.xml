@@ -3,9 +3,10 @@
     <fullName>SBQQ__PriceHoldEnd__c</fullName>
     <deprecated>false</deprecated>
     <description>End date for any price hold that may be in effect.</description>
-    <inlineHelpText>Insira a data até a qual os preços devem ser retidos.</inlineHelpText>
+    <inlineHelpText>Enter date until which the prices must be held.</inlineHelpText>
     <label>Price Hold End</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
     <type>Date</type>
 </CustomField>

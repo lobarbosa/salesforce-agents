@@ -3,7 +3,7 @@
     <fullName>SBQQ__DefaultProductLookupTab__c</fullName>
     <deprecated>false</deprecated>
     <description>Default tab for this user in Product Lookup page.</description>
-    <inlineHelpText>Personalize a guia padrão na página Pesquisa de produto.</inlineHelpText>
+    <inlineHelpText>Customize default tab in Product Lookup page.</inlineHelpText>
     <label>Default Product Lookup Tab</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>

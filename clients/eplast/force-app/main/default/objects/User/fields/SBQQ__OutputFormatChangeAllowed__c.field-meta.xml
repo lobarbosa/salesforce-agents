@@ -4,7 +4,7 @@
     <defaultValue>false</defaultValue>
     <deprecated>false</deprecated>
     <description>Flag that indicates whether this user is allowed to change output format of quote documents.</description>
-    <inlineHelpText>Marque para permitir que esse usuário altere o formato de saída dos documentos de cotação.</inlineHelpText>
+    <inlineHelpText>Check to allow this user to change output format of quote documents.</inlineHelpText>
     <label>Allow Output Format Change</label>
     <trackFeedHistory>false</trackFeedHistory>
     <trackHistory>false</trackHistory>

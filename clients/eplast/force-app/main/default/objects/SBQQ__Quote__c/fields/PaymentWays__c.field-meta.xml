@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PaymentWays__c</fullName>
+    <externalId>false</externalId>
+    <formula>IF(INCLUDES( SBQQ__Opportunity2__r.Formas_de_Pagamento__c , &apos;AV&apos;),&apos;A VISTA;&apos;, &apos;&apos;) &amp; 
+IF(INCLUDES( SBQQ__Opportunity2__r.Formas_de_Pagamento__c , &apos;FA&apos;),&apos;A FATURAR;&apos;, &apos;&apos;) &amp; 
+IF(INCLUDES( SBQQ__Opportunity2__r.Formas_de_Pagamento__c , &apos;BOL&apos;),&apos;BOLETO BANCARIO;&apos;, &apos;&apos;) &amp; 
+IF(INCLUDES( SBQQ__Opportunity2__r.Formas_de_Pagamento__c , &apos;CH&apos;),&apos;CHEQUE;&apos;, &apos;&apos;) &amp; 
+IF(INCLUDES( SBQQ__Opportunity2__r.Formas_de_Pagamento__c , &apos;CI&apos;),&apos;CONSUMO INTERNO;&apos;, &apos;&apos;) &amp; 
+IF(INCLUDES( SBQQ__Opportunity2__r.Formas_de_Pagamento__c , &apos;CQ&apos;),&apos;CREDITO AO QUARTO;&apos;, &apos;&apos;) &amp; 
+IF(INCLUDES( SBQQ__Opportunity2__r.Formas_de_Pagamento__c , &apos;DB&apos;),&apos;DEPOSITO BANCARIO;&apos;, &apos;&apos;) &amp; 
+IF(INCLUDES( SBQQ__Opportunity2__r.Formas_de_Pagamento__c , &apos;R$&apos;),&apos;DINHEIRO;&apos;, &apos;&apos;) &amp; 
+IF(INCLUDES( SBQQ__Opportunity2__r.Formas_de_Pagamento__c , &apos;PD&apos;),&apos;PAGTO DIGITAL;&apos;, &apos;&apos;) &amp; 
+IF(INCLUDES( SBQQ__Opportunity2__r.Formas_de_Pagamento__c , &apos;RA&apos;),&apos;RECEBIMENTO ANTECIPADO;&apos;, &apos;&apos;) &amp; 
+IF(INCLUDES( SBQQ__Opportunity2__r.Formas_de_Pagamento__c , &apos;SPG&apos;),&apos;SEM PAGAMENTO;&apos;, &apos;&apos;)</formula>
+    <label>Formas de Pagamento</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

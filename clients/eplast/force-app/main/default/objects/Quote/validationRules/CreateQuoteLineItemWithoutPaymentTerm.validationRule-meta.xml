@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CreateQuoteLineItemWithoutPaymentTerm</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND( 
+  CountQuoteLineItems__c &gt; 0,
+  ISBLANK(Opportunity.Formas_de_Pagamento__c)
+)</errorConditionFormula>
+    <errorMessage>Necessário inserir Forma de Pagamento na Oportunidade.</errorMessage>
+</ValidationRule>

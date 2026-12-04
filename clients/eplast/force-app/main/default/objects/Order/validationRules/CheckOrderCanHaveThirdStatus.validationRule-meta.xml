@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CheckOrderCanHaveThirdStatus</fullName>
+    <active>false</active>
+    <description>Impede de marcar o Pedido com o Status “Liberação Estoque” caso o Status anterior não tenha sido “Liberação Financeiro”</description>
+    <errorConditionFormula>AND(
+    ISCHANGED(Status),
+    ISPICKVAL(Status, &apos;Liberação Estoque&apos;),
+    !ISPICKVAL(PRIORVALUE(Status), &apos;Liberação Financeiro&apos;),
+    Opportunity.RecordType.DeveloperName != &apos;Bonus&apos;,
+    Opportunity.RecordType.DeveloperName != &apos;Sample&apos;
+)</errorConditionFormula>
+    <errorMessage>Pedido não pode ir para para o Status &quot;Liberação Estoque&quot; caso não tenha vindo do Status &quot;Liberação Financeiro&quot; ou caso a Oportunidade não seja do tipo Bonificação ou Amostra</errorMessage>
+</ValidationRule>

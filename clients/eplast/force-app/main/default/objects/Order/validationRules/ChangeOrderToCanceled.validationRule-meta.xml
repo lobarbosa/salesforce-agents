@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ChangeOrderToCanceled</fullName>
+    <active>true</active>
+    <description>Regra de validação impede que um usuário de perfil diferente do Administrador mova um Pedido para o Status &quot;Cancelado&quot;.</description>
+    <errorConditionFormula>AND(
+  NOT(CONTAINS($Profile.Name, &quot;Admin&quot;)),
+  ISCHANGED(Status),
+  TEXT(Status) = &apos;Cancelado&apos;
+)</errorConditionFormula>
+    <errorDisplayField>Status</errorDisplayField>
+    <errorMessage>Usuário não tem permissão para cancelar um Pedido.</errorMessage>
+</ValidationRule>

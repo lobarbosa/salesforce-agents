@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>MotivoPerda</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+ISPICKVAL(  Status , &apos;Cancelado&apos;),
+ISPICKVAL(  ReasonCancellation__c  ,&quot;&quot;)
+)</errorConditionFormula>
+    <errorMessage>O campo Motivo de Cancelamento deve ser preenchido!</errorMessage>
+</ValidationRule>

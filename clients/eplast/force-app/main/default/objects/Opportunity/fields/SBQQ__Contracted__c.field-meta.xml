@@ -4,7 +4,7 @@
     <defaultValue>false</defaultValue>
     <deprecated>false</deprecated>
     <description>Internal flag used to kick off automatic asset and subscription conversion.</description>
-    <inlineHelpText>O Salesforce CPQ usa esse campo para converter automaticamente ativos e assinaturas.</inlineHelpText>
+    <inlineHelpText>Salesforce CPQ uses this field to automatically convert assets and subscriptions.</inlineHelpText>
     <label>Contracted</label>
     <trackFeedHistory>false</trackFeedHistory>
     <type>Checkbox</type>

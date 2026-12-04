@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CheckOrderHasExpectedSaleDate</fullName>
+    <active>true</active>
+    <description>Impede o Pedido de sair da fase “Revisão de Pedido” caso o campo Data Previsão de Vendas não esteja preenchido</description>
+    <errorConditionFormula>AND(
+    !ISPICKVAL(Status, &apos;Revisao de Pedido&apos;),
+    ISBLANK(ExpectedSaleDate__c)
+)</errorConditionFormula>
+    <errorDisplayField>ExpectedSaleDate__c</errorDisplayField>
+    <errorMessage>Este campo precisa ser preenchido</errorMessage>
+</ValidationRule>

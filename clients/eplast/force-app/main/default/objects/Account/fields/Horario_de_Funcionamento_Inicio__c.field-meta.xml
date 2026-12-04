@@ -4,5 +4,6 @@
     <label>Horário de Funcionamento (Início)</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
     <type>Time</type>
 </CustomField>

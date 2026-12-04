@@ -4,7 +4,6 @@ import getFilterMetadata from "@salesforce/apex/CentralComercialV1Controller.get
 import getDirectory from "@salesforce/apex/CentralComercialV1Controller.getDirectory";
 import getRelatedRecords from "@salesforce/apex/CentralComercialV1Controller.getRelatedRecords";
 import getSegmentRelatedRecords from "@salesforce/apex/CentralComercialV1Controller.getSegmentRelatedRecords";
-import TicketMedioModal from "c/centralComercialTicketMedio";
 
 const NUMBER = new Intl.NumberFormat("pt-BR");
 const MONEY = new Intl.NumberFormat("pt-BR", {
@@ -38,6 +37,46 @@ const RELATED = {
   },
   Contact: { title: "Contatos" }
 };
+const DASHBOARDS = [
+  {
+    id: "01ZHa0000024t6RMAQ",
+    title: "Ticket Médio",
+    description: "Oportunidades ganhas. Filtros por fechamento e criação."
+  },
+  {
+    id: "01ZHa0000024t6SMAQ",
+    title: "Ticket Médio por Vendedor",
+    description:
+      "Ticket médio por proprietário da oportunidade e mês de fechamento."
+  },
+  {
+    id: "01ZHa0000024t6PMAQ",
+    title: "Novas Contas",
+    description: "Total e evolução das contas por data de criação."
+  },
+  {
+    id: "01ZHa0000024t6QMAQ",
+    title: "Taxa de Conversão de Leads",
+    description: "Percentual de leads convertidos, por data de criação."
+  },
+  {
+    id: "01ZHa0000024wh0MAA",
+    title: "Cross-sell por Cliente e Produto",
+    description:
+      "Mix comprado em pedidos concluídos, como apoio à ampliação de compras."
+  },
+  {
+    id: "01ZHa0000024wgzMAA",
+    title: "Evolução de Volume",
+    description: "Quantidades por cliente e mês, separadas em UN e KG."
+  },
+  {
+    id: "01ZHa0000024wh1MAA",
+    title: "Recuperação de Clientes",
+    description:
+      "Contas com histórico de compra e sem novo pedido concluído há mais de 90 dias."
+  }
+];
 function valueLabel(value, state, empty = "Sem valor") {
   if (state === "no_access") return "Sem acesso";
   if (state === "missing") return "Indisponível";
@@ -89,8 +128,10 @@ export default class CentralComercial extends NavigationMixin(
   LightningElement
 ) {
   metadata;
-  dashboardUrl = "/lightning/r/Dashboard/01ZbJ000000OFifUAG/view";
-  analysisOpening = false;
+  dashboardCards = DASHBOARDS.map((dashboard) => ({
+    ...dashboard,
+    url: `/lightning/r/Dashboard/${dashboard.id}/view`
+  }));
   priorityExplanation =
     "Score indica a prioridade de atendimento: quanto maior, maior a prioridade.";
   leadScoreHelp =
@@ -137,36 +178,27 @@ export default class CentralComercial extends NavigationMixin(
 
   connectedCallback() {
     this.loadMetadata();
-    this.prepareDashboardLink();
+    this.prepareDashboardLinks();
   }
-  async prepareDashboardLink() {
-    try {
-      const url = await this[NavigationMixin.GenerateUrl]({
-        type: "standard__recordPage",
-        attributes: {
-          recordId: "01ZbJ000000OFifUAG",
-          objectApiName: "Dashboard",
-          actionName: "view"
+  async prepareDashboardLinks() {
+    this.dashboardCards = await Promise.all(
+      this.dashboardCards.map(async (dashboard) => {
+        try {
+          const url = await this[NavigationMixin.GenerateUrl]({
+            type: "standard__recordPage",
+            attributes: {
+              recordId: dashboard.id,
+              objectApiName: "Dashboard",
+              actionName: "view"
+            }
+          });
+          return { ...dashboard, url: url || dashboard.url };
+        } catch {
+          // Preserve a working same-org record link if URL generation fails.
+          return dashboard;
         }
-      });
-      if (url) this.dashboardUrl = url;
-    } catch {
-      // The same-org record link remains usable if URL generation is unavailable.
-    }
-  }
-  async openTicketMedio() {
-    if (this.analysisOpening) return;
-    this.analysisOpening = true;
-    try {
-      await TicketMedioModal.open({
-        size: "large",
-        description:
-          "Análise de Ticket Médio de oportunidades ganhas por fechamento",
-        referenceDate: this.metadata?.today
-      });
-    } finally {
-      this.analysisOpening = false;
-    }
+      })
+    );
   }
   async loadMetadata() {
     this.metadataLoading = true;

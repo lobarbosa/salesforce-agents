@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ConverterRequiredIfHasQuantity</fullName>
+    <active>true</active>
+    <errorConditionFormula>IF( 
+   OR(
+    NOT(ISNULL( MainUnitBalance__c )), 
+    NOT(ISNULL( SecondUnitBalance__c ))
+  ) , 
+   ISNULL( QuantityConverter__c ), FALSE
+)</errorConditionFormula>
+    <errorDisplayField>QuantityConverter__c</errorDisplayField>
+    <errorMessage>Conversor é obrigatório ao preencher o saldo.</errorMessage>
+</ValidationRule>

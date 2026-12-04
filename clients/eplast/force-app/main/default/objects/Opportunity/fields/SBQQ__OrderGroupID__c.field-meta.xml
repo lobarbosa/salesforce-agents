@@ -4,7 +4,7 @@
     <deprecated>false</deprecated>
     <description>The unique identifier for the Amend:Re-Quote transaction, which is the original primary quote&apos;s ID. This is not a reference.</description>
     <externalId>false</externalId>
-    <inlineHelpText>O identificador exclusivo para a transação Alteração: nova cotação, que é o ID da cotação primária original.</inlineHelpText>
+    <inlineHelpText>The unique identifier for the Amend:Re-Quote transaction, which is the original primary quote&apos;s ID.</inlineHelpText>
     <label>Order Group ID</label>
     <length>255</length>
     <required>false</required>

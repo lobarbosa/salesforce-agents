@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CheckOrderCanHaveFifthStatus</fullName>
+    <active>false</active>
+    <description>Impede de marcar o Pedido com o Status “Faturamento” caso o Status anterior não tenha sido “Verificação Financeira”</description>
+    <errorConditionFormula>AND(
+    ISCHANGED(Status),
+    ISPICKVAL(Status, &apos;Faturamento&apos;),
+    !ISPICKVAL(PRIORVALUE(Status), &apos;Verificação Financeira&apos;)
+)</errorConditionFormula>
+    <errorMessage>Pedido não pode ir para para o Status &quot;Faturamento&quot; caso não tenha vindo do Status &quot;Verificação Financeira&quot;</errorMessage>
+</ValidationRule>

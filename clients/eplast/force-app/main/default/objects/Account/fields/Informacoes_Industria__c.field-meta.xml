@@ -4,6 +4,7 @@
     <label>Informações Indústria</label>
     <length>32768</length>
     <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
     <type>LongTextArea</type>
     <visibleLines>5</visibleLines>
 </CustomField>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CheckDeliveryCustomerHasProtheusId</fullName>
+    <active>true</active>
+    <description>Impede o Pedido de sair do Status &quot;Revisão de Pedido&quot; o mesmo tenha um Cliente de Entrega com o campo ProtheusId__c vazio</description>
+    <errorConditionFormula>AND(
+    !ISPICKVAL(Status, &apos;Revisao de Pedido&apos;),
+    !ISBLANK(Account.DeliveryCustomer__c),
+    ISBLANK(Account.DeliveryCustomer__r.ProtheusId__c)
+)</errorConditionFormula>
+    <errorDisplayField>DeliveryCustomer__c</errorDisplayField>
+    <errorMessage>Cliente de Entrega não possui o campo &quot;ID da Conta no Protheus&quot; configurado</errorMessage>
+</ValidationRule>

@@ -4,7 +4,7 @@
     <defaultValue>false</defaultValue>
     <deprecated>false</deprecated>
     <description>Select this checkbox to create Contracted Prices without creating a Contract.</description>
-    <inlineHelpText>Selecione essa caixa de seleção para criar Preços contratados sem criar um Contrato.</inlineHelpText>
+    <inlineHelpText>Select this checkbox to create Contracted Prices without creating a Contract.</inlineHelpText>
     <label>Create Contracted Prices</label>
     <trackFeedHistory>false</trackFeedHistory>
     <type>Checkbox</type>

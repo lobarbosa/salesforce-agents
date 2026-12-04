@@ -3,10 +3,11 @@
     <fullName>SBQQ__ContractCoTermination__c</fullName>
     <deprecated>false</deprecated>
     <description>Determines how service and subscription contracts for this customer are co-terminated.</description>
-    <inlineHelpText>Determina como os contratos de serviço e as assinaturas para esse cliente são encerrados de modo combinado.</inlineHelpText>
+    <inlineHelpText>Determines how service and subscription contracts for this customer are co-terminated.</inlineHelpText>
     <label>Contract Co-Termination</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
     <type>Picklist</type>
     <valueSet>
         <valueSetDefinition>

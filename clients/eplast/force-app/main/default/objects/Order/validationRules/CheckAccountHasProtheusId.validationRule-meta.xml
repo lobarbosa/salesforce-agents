@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CheckAccountHasProtheusId</fullName>
+    <active>true</active>
+    <description>Impede o Pedido de sair do Status &quot;Revisão de Pedido&quot; o mesmo tenha um Cliente de Entrega com o campo ProtheusId__c vazio</description>
+    <errorConditionFormula>AND(
+    !ISPICKVAL(Status, &apos;Revisao de Pedido&apos;),
+    ISBLANK(Account.ProtheusId__c)
+)</errorConditionFormula>
+    <errorDisplayField>AccountId</errorDisplayField>
+    <errorMessage>Conta não possui o campo &quot;ID da Conta no Protheus&quot; configurado</errorMessage>
+</ValidationRule>

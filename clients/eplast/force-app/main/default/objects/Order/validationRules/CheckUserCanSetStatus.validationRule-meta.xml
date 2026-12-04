@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CheckUserCanSetStatus</fullName>
+    <active>true</active>
+    <description>Impede o usuário de atualizar o status do Pedido caso o mesmo não seja &quot;Liberação Financeiro&quot; ou &quot;Cancelado&quot;</description>
+    <errorConditionFormula>AND(
+    ISCHANGED(Status),
+    NOT(ISPICKVAL(Status, &apos;Liberacao Financeiro&apos;) || ISPICKVAL(Status, &apos;Cancelado&apos;)),
+    $Profile.Name != &apos;Salesforce API Only System Integrations&apos;,
+    $Profile.Name != &apos;Administrador do sistema&apos;
+)</errorConditionFormula>
+    <errorMessage>Os status permitidos são &quot;Liberação Financeiro&quot; e &quot;Cancelado&quot;</errorMessage>
+</ValidationRule>

@@ -4,7 +4,7 @@
     <defaultValue>false</defaultValue>
     <deprecated>false</deprecated>
     <description>Indicates this opportunity is a renewal opportunity.</description>
-    <inlineHelpText>Indica se essa oportunidade é uma oportunidade de renovação.</inlineHelpText>
+    <inlineHelpText>Indicates this opportunity is a renewal opportunity.</inlineHelpText>
     <label>Renewal</label>
     <trackFeedHistory>false</trackFeedHistory>
     <type>Checkbox</type>

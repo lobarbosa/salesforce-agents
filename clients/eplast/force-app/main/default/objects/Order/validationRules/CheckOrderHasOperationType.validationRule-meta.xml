@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CheckOrderHasOperationType</fullName>
+    <active>true</active>
+    <description>Impede o Pedido de sair da fase “Revisão de Pedido” caso o campo Tipo de Operação não esteja preenchido</description>
+    <errorConditionFormula>AND(
+    !ISPICKVAL(Status, &apos;Revisao de Pedido&apos;),
+    ISBLANK(TypeOperation__c)
+)</errorConditionFormula>
+    <errorDisplayField>TypeOperation__c</errorDisplayField>
+    <errorMessage>Este campo precisa ser preenchido e o Tipo de Operação selecionado deve ter o campo Código preenchido</errorMessage>
+</ValidationRule>

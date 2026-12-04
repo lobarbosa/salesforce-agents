@@ -12,15 +12,5 @@
     <columns>OPPORTUNITY.CREATED_DATE</columns>
     <columns>Previs_o_Eintein__c</columns>
     <filterScope>Everything</filterScope>
-    <filters>
-        <field>OPPORTUNITY.CREATED_DATE</field>
-        <operation>greaterOrEqual</operation>
-        <value>7/1/2026 12:00 AM</value>
-    </filters>
-    <filters>
-        <field>OPPORTUNITY.CREATED_DATE</field>
-        <operation>lessOrEqual</operation>
-        <value>7/31/2026 12:00 AM</value>
-    </filters>
     <label>Todas as oportunidades</label>
 </ListView>

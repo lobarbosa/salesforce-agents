@@ -3,10 +3,11 @@
     <fullName>SBQQ__RenewalModel__c</fullName>
     <deprecated>false</deprecated>
     <description>The option to distinguish between Subscription or Asset based renewal.</description>
-    <inlineHelpText>Escolha Baseado em ativo para tornar as renovações baseadas nos ativos da conta, ou escolha Baseado em contrato para tornar as renovações baseadas em contratos criados com base em uma cotação.</inlineHelpText>
+    <inlineHelpText>Choose Asset Based to make renewals based off of an account&apos;s assets, or choose Contract Based to make renewals based off of contracts created from a quote.</inlineHelpText>
     <label>Renewal Model</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
     <type>Picklist</type>
     <valueSet>
         <valueSetDefinition>

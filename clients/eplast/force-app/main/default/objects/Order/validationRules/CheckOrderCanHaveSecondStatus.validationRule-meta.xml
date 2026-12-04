@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CheckOrderCanHaveSecondStatus</fullName>
+    <active>false</active>
+    <description>Impede de marcar o Pedido com o Status “Liberação Financeiro” caso o Status anterior não tenha sido “Revisão do Pedido”</description>
+    <errorConditionFormula>AND(
+    ISCHANGED(Status),
+    ISPICKVAL(Status, &apos;Liberação Financeiro&apos;),
+    !ISPICKVAL(PRIORVALUE(Status), &apos;Revisão de Pedido&apos;)
+)</errorConditionFormula>
+    <errorMessage>Pedido não pode ir para para o Status &quot;Liberação Financeiro&quot; caso não tenha vindo do Status &quot;Revisão de Pedido&quot;</errorMessage>
+</ValidationRule>

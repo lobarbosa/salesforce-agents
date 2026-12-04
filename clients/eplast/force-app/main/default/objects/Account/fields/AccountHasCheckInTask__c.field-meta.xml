@@ -4,5 +4,6 @@
     <defaultValue>false</defaultValue>
     <label>Conta possui tarefa de Check-In?</label>
     <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
     <type>Checkbox</type>
 </CustomField>

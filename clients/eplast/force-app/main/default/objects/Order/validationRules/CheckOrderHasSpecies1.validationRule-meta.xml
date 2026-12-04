@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CheckOrderHasSpecies1</fullName>
+    <active>true</active>
+    <description>Impede o Pedido de sair da fase “Revisão de Pedido” caso o campo Espécie 1 não esteja preenchido</description>
+    <errorConditionFormula>AND(
+    !ISPICKVAL(Status, &apos;Revisao de Pedido&apos;),
+    ISBLANK(Species1__c)
+)</errorConditionFormula>
+    <errorDisplayField>Species1__c</errorDisplayField>
+    <errorMessage>Este campo precisa ser preenchido</errorMessage>
+</ValidationRule>

@@ -4,7 +4,7 @@
     <deleteConstraint>SetNull</deleteConstraint>
     <deprecated>false</deprecated>
     <description>Indicates the relationship to your Amended Contract.</description>
-    <inlineHelpText>Pesquisar seu contrato alterado.</inlineHelpText>
+    <inlineHelpText>Lookup to your Amended Contract.</inlineHelpText>
     <label>Amended Contract</label>
     <referenceTo>Contract</referenceTo>
     <relationshipLabel>Amendment Opportunities</relationshipLabel>

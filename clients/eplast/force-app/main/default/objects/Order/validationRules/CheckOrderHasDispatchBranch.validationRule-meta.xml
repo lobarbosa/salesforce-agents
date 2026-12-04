@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CheckOrderHasDispatchBranch</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+  !ISPICKVAL(Status, &apos;Revisao de Pedido&apos;),
+  ISBLANK( DispatchBranch__c )
+)</errorConditionFormula>
+    <errorDisplayField>DispatchBranch__c</errorDisplayField>
+    <errorMessage>O campo Filial de Despacho precisa ser preenchido.</errorMessage>
+</ValidationRule>
