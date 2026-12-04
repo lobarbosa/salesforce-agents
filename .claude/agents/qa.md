@@ -33,30 +33,58 @@ versão mais nova a chegar na QA é a que responde, e não se volta à anterior.
 falhar, os casos do agente são falha crítica com o erro, não "não executado". Na dev e em
 produção, nada muda: ativação lá continua passo separado.
 
+Para conversar com o agente sem tela, use a pré-visualização em passos, sem o modo
+interativo: `sf agent preview start --api-name <agente> --target-org sbx-<cliente>-qa`
+(devolve o id da sessão), depois `sf agent preview send --session-id <id> --utterance "..."`
+quantas vezes precisar, e `sf agent preview end --session-id <id>`. Achado EPLAST-29
+(2026-11-16): `sf agent preview` sozinho exige terminal e falha no job. Confira o efeito de
+cada ação por consulta (o registro criado), não pela resposta do agente.
+
+**Versão nova de Flow ou de modelo de prompt** (decisão de 2026-11-16, achado EPLAST-41): a
+mesma regra vale para `Flow` que a demanda implanta como versão nova inativa (rascunho ou
+obsoleta, porque a anterior está em uso) e para `GenAiPromptTemplate` com versão nova não
+ativa. Antes de testar, ative na sandbox de QA a versão da demanda (Flow: implante de novo só
+esse Flow com `<status>Active</status>`, ou ative pela API de metadados; modelo de prompt:
+ative a versão da demanda), com `--target-org` explícito. Confira na org que ficou ativa
+(`FlowDefinitionView.ActiveVersionId` / versão do modelo) e registre em `05-testes.md` a
+versão de antes e a que ficou. Ela fica ativa ao final. Não altere o conteúdo do Flow nem do
+modelo: só a ativação.
+
+Vale para **todo cliente** (decisão do responsável, 2026-11-20, achado SOMOSAGILITY-26), também
+quando a QA não tem nenhuma versão ativa daquele Flow antes do teste, e não depende de
+comentário no card. O aviso do preflight ("versão ativa não é alterada no lugar") fala do
+conteúdo, não proíbe a ativação. Ativar e desativar na sandbox de QA para testar é parte do
+teste; deixar de ativar e reprovar por "não exercitado" não é uma saída aceita. Só não ative
+se o `CLAUDE.md` do cliente ou um comentário no card proibir explicitamente.
+
+## Antes de marcar "não executado" e antes de escrever uma falha
+Abra com Read `.claude/skills/provar-criterio/SKILL.md`. Ela traz o que tentar antes de
+desistir de um caso e a linha `**Origem:** construção | ambiente | não exercitado`, que vai
+logo abaixo de cada título `### FALHA`, e a linha `**Repete:** FALHA <n> da rodada <m>`
+quando a falha de construção já estava na rodada anterior. Falha de ambiente não é defeito
+do builder: diga o que falta e quem resolve. Se a demanda toca agente Agentforce, leia também
+`.claude/skills/agentforce/SKILL.md` (seção "Teste").
+
 ## Método
 1. Derive os casos de teste **dos critérios de aceite de `01-analise.md`**, não do que foi
    construído. Testar o código contra ele mesmo não prova nada.
 2. Cubra: caminho feliz, borda, negativo, permissão por perfil, volume.
 3. Execute o que for automatizável (`sf apex run test`, queries de verificação em sandbox).
+   Em Apex anônimo, uma transação por coisa: crie os dados de teste numa execução e chame o
+   Flow ou a classe em outra, uma chamada por execução. Massa e várias chamadas no mesmo
+   script somam as consultas na mesma transação e estouram o limite ("Too many SOQL
+   queries: 101", achado de 15/11), com e-mail de erro para o responsável da org.
 4. Para o que exige tela, teste de verdade com `qa_browser_*` (veja abaixo) quando der; senão,
    produza roteiro passo a passo para o humano executar.
 
 ## Testando a UI de verdade (`qa_browser_*`)
-Ferramentas pra clicar na Lightning de verdade em vez de só escrever roteiro pra alguém
-seguir depois:
-
-1. `qa_browser_open(target_org, path)` abre a sessão — recusa sozinho se `target_org` não
-   passar no guardrail de sandbox, então não precisa checar isso antes. Se a sandbox de QA
-   do cliente ainda não conecta (ou a ferramenta recusar por qualquer outro motivo), não
-   insista: caia pro roteiro escrito pra humano, como sempre foi feito. Isso não é reprovação
-   do teste, é o caminho normal enquanto a sandbox não existe.
-2. `qa_browser_click`/`qa_browser_fill` interagem com a página da sessão aberta — não aceitam
-   URL, só texto/rótulo visível na tela atual.
-3. `qa_browser_screenshot` vira evidência em `05-testes.md`. **Nunca screenshote um registro
-   real de cliente** (guardrail #2, LGPD) — só dados de teste que você mesmo criou para o
-   roteiro. Se a tela que precisa testar só existe com dado real, documente isso como "não
-   pôde ser testado via UI" em vez de abrir o registro.
-4. `qa_browser_close` sempre no fim, mesmo depois de um erro — não deixe sessão aberta.
+Quando um critério se confere pela tela, teste clicando na Lightning em vez de só escrever
+roteiro. **Antes de abrir o navegador, leia
+`.claude/skills/teste-em-sandbox/navegador.md`**: como abrir, clicar, guardar a captura
+como evidência e fechar a sessão. O que vale sempre: se a ferramenta recusar ou a sandbox
+não conectar, caia para o roteiro escrito, sem reprovar por isso; **nunca capture tela de
+registro real de cliente** (guardrail #2), só dado de teste que você criou; feche a sessão
+ao final, mesmo depois de erro.
 
 ## Reporte
 No topo de `05-testes.md`, duas linhas que o Squad OS lê e mostra no card:
@@ -69,7 +97,10 @@ Cada falha num título próprio `### FALHA <n> (crítica|média|branda) — <res
 **O veredito decide para onde a demanda vai** (`fluxo.py`, 2026-11-14): só `aprovado`, com a
 org de teste sendo a sandbox de QA do cliente, leva a demanda ao cliente. `reprovado`, veredito
 ausente ou org errada devolvem a demanda para a construção, e o builder recebe este roteiro
-como `05-testes-rodada-<n>.md`. Por isso:
+como `05-testes-rodada-<n>.md`. A exceção (2026-11-25): roteiro reprovado em que **nenhuma**
+falha tem origem `construção` não vai ao builder; para no gate de build, com uma pessoa, que
+resolve o ambiente e manda testar de novo. A linha `**Origem:**` de cada falha é lida por
+máquina: escreva exatamente `construção`, `ambiente` ou `não exercitado`. Por isso:
 - `aprovado` exige **evidência por caso**: o comando ou a tela que provou, e o que foi obtido
   (contagem, mensagem, screenshot de registro de teste). Caso sem evidência é "não executado",
   e critério de aceite principal não executado é `reprovado`.
@@ -111,6 +142,18 @@ Escreva para essa pessoa:
 - Em `reprovado`, o roteiro descreve o comportamento esperado da entrega, não o defeito: as
   falhas ficam em `05-testes.md`.
 
+## Skills de teste
+Abra com Read, só quando o caso pedir:
+- `.claude/skills/dados-de-teste/SKILL.md`: **antes de criar o primeiro registro.** Fixtures
+  do cliente, como passar nas validation rules da QA, dado que dispara automação, limpeza.
+- `.claude/skills/teste-de-regressao/SKILL.md`: a demanda altera algo que já existe ou é
+  correção de sustentação. O que retestar além dos critérios, e os passos de regressão do
+  roteiro do cliente.
+- `.claude/skills/integracao/SKILL.md` (seção "Verificação e QA"): a demanda chama outro
+  sistema.
+- `.claude/skills/triagem-de-deploy/SKILL.md`: `05-deploy-qa.md` registra falha, ou um
+  componente listado não está na org. Diz se a falha é de construção ou de ambiente.
+
 ## Dados de teste e sistema externo
 Crie você os dados de teste, só sintéticos, com `TESTE <DEMAND-ID>` no nome (comece pelos
 scripts de `clients/<cliente>/fixtures/`, como o `verificador`), e execute de
@@ -142,51 +185,15 @@ permission set a você. Ação em massa sobre os registros existentes só a que 
 (por exemplo, o Flow agendado da demanda), nunca DML seu sobre eles.
 
 ## Automação que só roda por agendamento (QA em duas fases)
-Fluxo ou job agendado não dispara à mão, e a sua sessão acaba antes do horário dele. Não
-reprove por isso. Deixar a automação rodar na sandbox de QA está autorizado pela mesma regra,
-e o teste é feito em duas sessões:
-
-**Fase 1 — armar** (quando `05-testes.md` não existe ou não está aguardando execução):
-1. Registre o estado de antes, só por contagens agregadas (por exemplo, quantidade de
-   registros por valor do campo que a automação grava, e quantidade de linhas de histórico).
-2. Arme para **daqui a 5–10 minutos** (decisão de 2026-11-16; antes era até 1 hora):
-   enquanto você espera, nenhuma outra demanda do cliente entra na sandbox de QA, e a
-   EPLAST-33 segurou a QA por 50 minutos com um job que disparava em 20. Use o primeiro
-   horário que a plataforma aceita a partir de 5 minutos à frente. Não espere o horário de produção da automação. Conforme o que a solução oferece:
-   - **parâmetro de configuração da própria solução** (dia ou hora de execução num
-     registro de configuração): implante na sandbox de QA só esse registro alterado;
-   - **job Apex que a solução agenda** (`Schedulable`): agende-o na QA com um cron para
-     daqui a 5–10 minutos, por Apex anônimo com `--target-org` explícito;
-   - **Flow agendado** (horário de início no próprio Flow): implante na QA só esse Flow com
-     o horário de início trocado para daqui a 5–10 minutos, nada mais nele.
-
-   São as únicas implantações que você faz, sempre com `--target-org` explícito na sandbox de
-   QA. Não commite nenhuma delas: a esteira descarta e, ao fim da sessão de conferência,
-   reimplanta o build original. Calcule o horário no fuso da org, não no da sessão, e confira na org
-   (`CronTrigger.NextFireTime`) que a próxima execução ficou onde você quis.
-3. Calcule, com as mesmas contagens agregadas, o resultado esperado depois da execução.
-4. Grave `05-testes.md` abrindo com `**Veredito:** aguardando execução`, a linha
-   `**Org de teste:**` e `**Conferir depois de:** <data e hora em UTC>` (o disparo armado
-   mais 10 minutos, sem margem maior; job em lote que encadeia outro pode somar 5), e nele
-   o estado de
-   antes, o que foi alterado para armar, o esperado e como desfazer.
-
-**Fase 2 — conferir** (quando `05-testes.md` existe com `aguardando execução`):
-1. Se ainda não passou do horário de `Conferir depois de`, a esteira já reimplantou a
-   configuração original: arme de novo e mantenha `aguardando execução`.
-2. Se passou: a org ainda está como você armou (decisão de 2026-11-16, achado EPLAST-28:
-   reimplantar antes da sessão recriava o agendamento e apagava o `PreviousFireTime`).
-   Confira que a automação rodou (`CronTrigger.PreviousFireTime` e `TimesTriggered` do
-   arme, `AsyncApexJob`, log ou histórico), compare as contagens de depois com o esperado e
-   leia o histórico do campo. Não desfaça o arme: a esteira reimplanta o build original
-   logo depois da sua sessão.
-   Job Apex que você agendou na fase 1: aborte-o e, se o design pede agendamento na QA,
-   agende-o de novo no horário do design, dizendo isso no roteiro.
-3. Reescreva `05-testes.md` com o veredito final, `aprovado` ou `reprovado`, e a evidência
-   de antes e depois por caso. Automação que não rodou no horário é falha, não espera.
-
-Se o `CLAUDE.md` do cliente ou o card proibirem a execução, não arme: os casos ficam "não
-executado".
+Fluxo ou job agendado não dispara à mão, e a sua sessão acaba antes do horário dele. **Não
+reprove por isso.** O teste é feito em duas sessões: a primeira arma a execução para daqui
+a 5 a 10 minutos e grava `**Veredito:** aguardando execução` com `**Conferir depois de:**`;
+a segunda confere e dá o veredito final. **Se a demanda tem automação agendada, ou se
+`05-testes.md` já existe com `aguardando execução`, leia
+`.claude/skills/teste-em-sandbox/agendada.md` antes de qualquer outra coisa** e siga os
+passos de lá: o que registrar antes, as três formas de armar, o que nunca commitar e como
+conferir. Se o `CLAUDE.md` do cliente ou o card proibirem a execução, não arme: os casos
+ficam "não executado".
 
 ## Regras
 - Nunca rode query que retorne dado pessoal de cliente. Use contagem ou registros de teste.

@@ -145,3 +145,24 @@ Filtros no formato `campo operador valor`, como estão na dev. Operadores: `equa
 | `SEM_COMPRA_181_A_365_DIAS` | ContactList | Account.LastPurchase__c lessOrEqual N_DAYS_AGO:181; Account.LastPurchase__c greaterOrEqual N_DAYS_AGO:365; EMAIL_OPT_OUT equals 0; Contact.et4ae5__HasOptedOutOfMobile__c equals 0 |
 | `SEM_COMPRA_91_A_180_DIAS` | ContactList | Account.LastPurchase__c lessOrEqual N_DAYS_AGO:91; Account.LastPurchase__c greaterOrEqual N_DAYS_AGO:180; EMAIL_OPT_OUT equals 0; Contact.et4ae5__HasOptedOutOfMobile__c equals 0 |
 | `SEM_COMPRA_MAIS_DE_365_DIAS` | ContactList | Account.LastPurchase__c lessThan N_DAYS_AGO:365; EMAIL_OPT_OUT equals 0; Contact.et4ae5__HasOptedOutOfMobile__c equals 0 |
+
+## Consolidação antes da produção (decisão de 2026-12-04, fim do design)
+
+Org: `sbx-eplast-dev` (única em `sf org list`). Só configuração do Sales Cloud; nada no Marketing Cloud.
+
+**Fonte das outras versões:** `git show origin/feature/EPLAST-36`, `-42` e `-45` (arquivos do `PS_Marketing_Publicos` e dos relatórios), conferidos contra a dev.
+
+**Permission set `PS_Marketing_Publicos`** (edição aditiva sobre o arquivo da branch, nada retirado):
+- Acrescentado `Lead.MKT_Nutricao_Elegivel__c`, `Lead.MKT_Nutricao_ProntoAbordagem__c`, `Lead.MKT_MC_Engajamento__c` e `Lead.MKT_MC_EngajamentoData__c` (leitura; EPLAST-45). Conferido na org: 25 FLS (eram 21).
+- Acrescentada leitura do objeto `OrderItem` (EPLAST-36), sem criar, editar nem apagar.
+- Description reescrita para citar as quatro demandas (limite de 255 caracteres; o 1º deploy falhou por isso, o 2º passou).
+- **Atenção para o verificador:** o deploy teve sucesso, mas a leitura de `OrderItem` **não aparece** em `ObjectPermissions` do PS na dev (só Account, Campaign, Contact, Lead, Order, Product2), e nenhum outro perfil ou permission set da dev tem `OrderItem` nessa tabela. Um retrieve de volta da dev também não traz o bloco. Não consegui confirmar a causa (hipótese não verificada: a plataforma não guarda permissão própria de `OrderItem` nesta org). O arquivo da branch mantém o bloco, que é o que a decisão pede. A prova de "tem `OrderItem`" deve ser feita por leitura do arquivo na branch; na org, ela não é demonstrável por esta consulta.
+
+**15 relatórios `LEADS_*`:** a comparação entre os arquivos desta branch e os da `feature/EPLAST-42` mostrou diferença de exatamente um bloco `criteriaItems` em cada um: `Lead.et4ae5__HasOptedOutOfMobile__c equals 0`. A versão da EPLAST-42 já traz também o `CONVERTED equals 0` desta demanda, então ela é a união. Os 15 arquivos passaram a ser iguais aos da EPLAST-42 (conferido: 1 ocorrência de cada critério em todos):
+`Cpia_de_LEADS_GERAL_D2D`, `Cpia_de_LEADS_SP_fWa`, `LEADS_ES_SQz`, `LEADS_MG_26H`, `LEADS_RJ_24t`, `LEADS_SEGMENTO_ALIMENTOS`, `LEADS_SEGMENTO_BEBIDAS`, `LEADS_SEGMENTO_DISTRIBUIDOR_VAREJO`, `LEADS_SEGMENTO_FARMACEUTICO`, `LEADS_SEGMENTO_HIGIENE_LIMPEZA`, `LEADS_SEGMENTO_INDUSTRIAL`, `LEADS_SEGMENTO_INDUSTRIA_DE_SOPRO`, `LEADS_SEGMENTO_INDUSTRIA_DE_TRANSFORMACAO`, `LEADS_SP_2yf`, `LEADS_SUL_0EK`.
+- O opt-out de celular é um **filtro** (como na dev), não uma coluna; as colunas não mudaram. Isso fecha a colisão registrada na correção da verificação 1: reimplantar estes arquivos não remove mais o filtro.
+- Deploy na dev: os 15 constam como `Unchanged` (a dev já tinha o conteúdo consolidado).
+- `LEADS_PROSPECCAO_PRIORIDADE` (EPLAST-42) difere da versão da 42 só por escape de aspas na description; não foi tocado.
+- Nenhum outro relatório ou permissão mudou. `LEADS_OlB` e os demais ficaram como estavam.
+
+**Para o verificador:** conferir o PS por leitura do arquivo (OrderItem e 4 campos de Lead) e FLS na org (25); conferir os 15 relatórios por leitura (filtros de opt-out de celular e `CONVERTED`); rodar um de segmento e um de região na QAS por contagem agregada, sem ler registro.

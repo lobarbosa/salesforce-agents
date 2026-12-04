@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>EPLAST-36: publicos de marketing (le Account, Contact, Lead, Order, Product2; Campaign; FLS de segmento e opt-out). EPLAST-42: prioridade e origem do Lead. EPLAST-43: FLS de canal e personalizacao (celular, opt-out de e-mail, tipo). Sem valores de compra.</description>
+    <description>EPLAST-36, 42, 43, 45: publicos de marketing (leitura de Account, Contact, Lead, Order, OrderItem, Product2; FLS de segmento, opt-out, canal, prioridade e nutricao do Lead; Campaign). Sem valores de compra.</description>
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.Inactive__c</field>
@@ -106,6 +106,26 @@
         <field>Lead.et4ae5__Mobile_Country_Code__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Lead.MKT_Nutricao_Elegivel__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Lead.MKT_Nutricao_ProntoAbordagem__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Lead.MKT_MC_Engajamento__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Lead.MKT_MC_EngajamentoData__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>PS Marketing Publicos</label>
     <objectPermissions>
@@ -155,6 +175,16 @@
         <allowRead>true</allowRead>
         <modifyAllRecords>false</modifyAllRecords>
         <object>Order</object>
+        <viewAllFields>false</viewAllFields>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>OrderItem</object>
         <viewAllFields>false</viewAllFields>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>

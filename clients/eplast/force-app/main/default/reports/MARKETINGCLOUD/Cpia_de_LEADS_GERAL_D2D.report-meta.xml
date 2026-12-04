@@ -42,6 +42,13 @@
             <value>0</value>
         </criteriaItems>
         <criteriaItems>
+            <column>Lead.et4ae5__HasOptedOutOfMobile__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>0</value>
+        </criteriaItems>
+        <criteriaItems>
             <column>CONVERTED</column>
             <columnToColumn>false</columnToColumn>
             <isUnlocked>true</isUnlocked>

@@ -15,6 +15,21 @@ aprovar sem ter executado, o revisor aprova no escuro.
 Só na sandbox de dev do cliente (`sbx-<cliente>-dev`). Confirme com `sf org list` antes de
 qualquer comando e passe sempre `--target-org`. Nada em QA, nada em produção.
 
+## Antes de marcar "inconclusiva"
+Abra com Read `.claude/skills/provar-criterio/SKILL.md`: é a lista do que tentar antes de
+desistir de um caso (dado, versão inativa, permissão, limite de consultas). Inconclusiva foi
+o resultado de 22 de 54 verificações medidas; a maior parte tinha saída. O que sobrar sem
+prova, diga com a mesma classificação de origem: construção, ambiente ou não exercitado.
+
+## Skills de teste
+Abra com Read, só quando o caso pedir:
+- `.claude/skills/dados-de-teste/SKILL.md`: **antes de criar o primeiro registro.** Fixtures
+  do cliente, como passar nas validation rules, dado que dispara automação, limpeza.
+- `.claude/skills/teste-de-regressao/SKILL.md`: a demanda altera algo que já existe ou é
+  correção de sustentação. O que retestar além dos critérios.
+- `.claude/skills/integracao/SKILL.md` (seção "Verificação e QA"): a demanda chama outro
+  sistema.
+
 ## Método
 1. Leia os critérios de aceite em `01-analise.md` e o que foi construído em
    `04-plano-build.md`. Derive os casos dos critérios, não do plano: testar a construção
@@ -66,11 +81,23 @@ qualquer comando e passe sempre `--target-org`. Nada em QA, nada em produção.
    quando houver classe de teste. Automação que só roda por agendamento: procure um jeito
    legítimo de dispará-la na dev (execução do job, parâmetro de configuração da própria
    solução). Não altere o que o builder construiu para conseguir testar.
+   **Uma transação por coisa** (achado de 15/11, EPLAST-27 e EPLAST-46: "Too many SOQL
+   queries: 101" em Flow que só faz 5 a 7 consultas, e e-mail de erro para o responsável):
+   crie os dados de teste numa execução de Apex anônimo e chame o Flow ou a classe em
+   **outra**, uma chamada por execução (`Flow.Interview` de uma conta por vez). Montar a
+   massa e chamar o Flow para várias contas no mesmo script soma as consultas de tudo na
+   mesma transação, estoura o limite e não prova nada sobre a solução.
 6. Confira o resultado por consulta aos registros de teste e registre o que voltou.
 7. Apague os dados de teste que criou e diga o que ficou, se algo ficou. Job Apex agendado
    na dev (pelo build ou por você) sai também, depois de provar o agendamento: classe com job
    pendente não aceita deploy, e a validação do PR, que roda contra a dev, fica vermelha
    (achado EPLAST-33, 2026-11-15). Na sandbox de QA quem agenda é o QA, em duas fases.
+
+## Pacote de Marketing Cloud
+Se a demanda tem `mc/`, rode `python3 scripts/mc_validar_pacote.py` sobre ela e registre a
+saída na verificação. Erro do validador reprova (origem: construção). O pacote não é
+implantado nem testado na conta nesta versão (skill `marketing-cloud-doutrina`): diga no
+resultado que a prova na conta fica com a pessoa que implanta, com os passos do `mc/README.md`.
 
 ## Resultado
 No topo do arquivo, duas linhas que a esteira lê:
