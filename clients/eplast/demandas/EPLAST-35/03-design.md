@@ -466,3 +466,27 @@ Decisão de Leonardo Barbosa, responsável pela conta. É a única exceção à 
 2. **A classe de produção `LeadAssignmentService` não muda.** Nenhuma classe nova. Nada de lógica nova em Apex.
 3. O teste tem de passar na dev com a regra v2 ativa, o Flow ativo e o interruptor ligado, que é o estado que vai para a QA. O builder roda o teste na dev e registra o resultado no plano; cobertura da classe continua em 85% ou mais.
 4. Registrar no plano de build que esta mudança altera um artefato da EPLAST-38, para quem homologa as duas juntas.
+
+---
+
+## Decisão do responsável (2026-12-04, Leonardo Barbosa): não sobrescrever o que a EPLAST-26 e a EPLAST-38 deixaram no layout e nas filas
+
+**Achado (montagem do pacote de produção, 04/12):** a seção 5 deste design diz que esta rodada **não toca** o `Lead-Lead Layout` (de EPLAST-26 e 38) e trata as filas como componentes já existentes. Mesmo assim, o pacote que chegou à QAS em 21/11 levou versões antigas desses arquivos, da rodada 1. Comparação com os commits testados no QA das outras demandas:
+
+| Componente | Demanda que perdeu | O que falta na versão desta demanda |
+|---|---|---|
+| `layouts/Lead-Lead Layout` | EPLAST-26 | a seção "Prioridade" (`customLabel` true) com `PriorityScore__c` e `PriorityBand__c` |
+| `queues/Leads_*` (as 8 filas: CO, ES, MG, NO_NE, RJ, SP, Sul, Triagem) | EPLAST-38 | `doesIncludeBosses` = true, que o design da EPLAST-38 registra como o estado da org |
+
+A mudança em `LeadAssignmentServiceTest` é a decisão de 17/11 desta demanda e fica como está.
+
+**Correção:**
+
+1. Tire do pacote desta demanda o que ela não muda: layout e filas que esta rodada não altera não vão no pacote. Se algum desses arquivos precisa ir (por exemplo, a fila nova `Leads_RJ_ES` ou uma mudança desta demanda no layout), ele vai na versão mais nova. A fonte é o commit testado no QA de `feature/EPLAST-26` e `feature/EPLAST-38`, conferido por leitura na org de dev, com a mudança desta demanda por cima.
+2. `doesIncludeBosses` fica true em todas as filas de Lead, inclusive na `Leads_RJ_ES`, salvo se o design desta demanda disser outra coisa (não diz).
+3. Registre no plano a lista final de arquivos do pacote e o motivo de cada um.
+
+**A verificação e o QA provam**, por leitura da metadata:
+- o `Lead-Lead Layout` na QAS tem a seção "Prioridade" com os dois campos;
+- todas as filas `Leads_*` têm `doesIncludeBosses` = true;
+- a distribuição de Leads desta demanda segue como na rodada aprovada, com um caso de cada caminho como regressão.
