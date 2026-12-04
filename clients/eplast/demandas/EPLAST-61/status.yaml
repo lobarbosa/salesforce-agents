@@ -2,10 +2,18 @@ id: EPLAST-61
 client: eplast
 titulo: Configuração integração protheus + testes
 tipo: sustentacao
-status: backlog
+status: aguardando_gate_analise
 criado_em: '2026-12-03T11:50:31.655Z'
 historico:
-  - de: null
-    em: '2026-12-03T11:50:31.643Z'
-    para: backlog
-    autor: Carlos Sordi
+- de: null
+  em: '2026-12-03T11:50:31.643Z'
+  para: backlog
+  autor: Carlos Sordi
+- de: backlog
+  para: analise
+  autor: pipeline
+  em: '2026-12-04T20:30:32.033665+00:00'
+- de: analise
+  para: aguardando_gate_analise
+  autor: pipeline
+  em: '2026-12-04T20:32:49.803038+00:00'
