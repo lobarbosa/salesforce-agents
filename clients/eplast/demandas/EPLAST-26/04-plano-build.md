@@ -59,3 +59,19 @@ Conferência feita nesta sessão:
 - `grep` em `force-app`: 0 ocorrências de `PS_Marketing_RetornoMC`; 0 ocorrências de `MKT_MC_Engajamento` em `PS_Comercial_ScorePrioridade`.
 - Org conferida com `sf org list`: `sbx-eplast-dev`, Sandbox, Connected. Nada foi tocado na org nesta sessão. Nada na QA, nada no Marketing Cloud.
 - O resultado do build continua `concluído`. O caso 11 (`MKT_Nutricao_ProntoAbordagem__c`, campo da EPLAST-45) tem a mesma causa de permissão e fica com o QA, que repete os casos depois da atribuição temporária.
+
+## Consolidação dos componentes compartilhados (decisão de 2026-12-04, Leonardo Barbosa)
+
+Resultado: os três arquivos passaram a ser a união do que esta demanda acrescentou com o que as outras acrescentaram. Nada mais mudou (fórmulas, campos, list views e C1 a C3 intactos). Edição aditiva sobre o arquivo do repositório. A decisão de 2026-11-17 sobre `PS_Marketing_RetornoMC` segue valendo: não entrou no pacote e `PS_Comercial_ScorePrioridade` não ganhou nada além do que a tabela abaixo manda.
+
+| Componente | Trecho acrescentado | Origem (commit testado no QA, `git show`) |
+|---|---|---|
+| `layouts/Opportunity-Opportunity Layout` | ação `Opportunity.Rascunho_Texto_IA` (QuickAction, `sortOrder` 10) na `platformActionList`. A seção "Prioridade" desta demanda foi mantida. | EPLAST-41, `26ef641b` |
+| `flexipages/Opportunity_Record_Page` | aba "Rascunho IA" (`flexipage_tab_rascunhoIA`, visibilidade por `$Permission.CustomPermission.IA_Rascunho_Comercial`) e a região `Facet-EPLAST30-RascunhoIA` com o Flow `Opportunity_Screen_RascunhoComercial` (`flowruntime_interview_rascunhoIA`) | EPLAST-30, `313e3572`. Esta demanda não acrescenta nada neste arquivo; o resultado é idêntico à versão da EPLAST-30 (conferido por diff). |
+| `permissionsets/PS_Comercial_ScorePrioridade` | leitura (`editable=false`) de `Lead.MKT_Nutricao_Elegivel__c`, `Lead.MKT_Nutricao_ProntoAbordagem__c`, `Lead.MKT_MC_Engajamento__c`, `Lead.MKT_MC_EngajamentoData__c`. Os 4 campos de score/faixa desta demanda foram mantidos. Descrição reescrita (cita as duas demandas, 198 caracteres; o primeiro texto estourou o limite de 255 no dry-run). | EPLAST-45, `e0253ae4` |
+
+- Fórmula de `Lead.MKT_Nutricao_ProntoAbordagem__c` (faixas AA e A): ajuste intencional desta demanda, não tocada aqui.
+- Versão atual na org de dev, só por leitura: o deploy abaixo foi feito a partir do repositório; não foi baixada cópia separada da org.
+- **Deploy na dev (`sbx-eplast-dev`, conferida com `sf org list`):** dry-run `0AfHa00000EVk05KAD` Succeeded; deploy real `0AfHa00000EVjyUKAT` Succeeded, 3/3 componentes, `NoTestRun` (sem Apex). Um dry-run anterior (`0AfHa00000EVjyTKAT`) falhou só pelo limite de 255 da descrição do permission set; corrigido.
+- Não editei Flow nem versão ativa de outra demanda; o Flow `Opportunity_Screen_RascunhoComercial` é só referenciado pela flexipage e já existe na dev (o deploy resolveu a referência).
+- Para o verificador e o QA: provar por leitura da metadata os elementos da tabela; aba "Rascunho IA" visível com `IA_Rascunho_Comercial` e oculta sem ela; repetir como regressão os casos de score já aprovados.

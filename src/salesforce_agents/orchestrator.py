@@ -22,10 +22,6 @@ from .tools import salesforce_tools_server
 ALLOWED_TOOLS = [
     "Read", "Write", "Edit", "Grep", "Glob", "Bash", "Task",
     "mcp__salesforce-tools__spec_read",
-    "mcp__salesforce-tools__sf_deploy",
-    "mcp__salesforce-tools__sf_retrieve",
-    "mcp__salesforce-tools__sf_query",
-    "mcp__salesforce-tools__sf_org_list",
     "mcp__salesforce-tools__qa_browser_open",
     "mcp__salesforce-tools__qa_browser_click",
     "mcp__salesforce-tools__qa_browser_fill",
@@ -58,6 +54,9 @@ SUBAGENTE_DA_ETAPA = {
         "Esta etapa tem dois subagentes, nesta ordem. Primeiro o construtor: `builder-declarativo` "
         "quando o `03-design.md` decide por configuração/Flow, ou `dev-apex` quando decide por "
         "código — leia só a seção de decisão do design para escolher; ele grava `04-plano-build.md`. "
+        "Se o design também pede peças de Marketing Cloud, acione em seguida "
+        "`builder-marketing-cloud`, que monta o pacote `mc/` e acrescenta a sua seção ao plano; "
+        "se o design só tem Marketing Cloud, ele é o único construtor. "
         "Depois, só se o plano abrir com `**Resultado do build:** concluído`, o `verificador`, que "
         "testa na sandbox de dev o que foi construído e grava `04-verificacao.md`. Build bloqueado "
         "não tem verificação."
@@ -108,6 +107,7 @@ UM_SUBAGENTE_POR_VEZ = (
 
 def _desligar_background() -> None:
     os.environ["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] = "1"
+    sessao.limitar_saida_do_bash()
 
 
 def _verificacao_faltando(etapa: str, pasta: Path) -> list[str]:
