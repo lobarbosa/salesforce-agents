@@ -400,3 +400,29 @@ Decisão de Leonardo Barbosa, responsável pela conta:
 2. **Exceção autorizada só para o teste, só na sandbox de QA:** o agente de QA pode atribuir o permission set `PS_Marketing_RetornoMC` ao **próprio usuário de execução do job** em `sbx-eplast-qa`, pelo tempo do teste, para executar os casos de Lead com engajamento. Deve registrar em `05-testes.md` o estado de antes (atribuição inexistente), a atribuição feita e a remoção ao final, com a consulta que prova que voltou ao estado de antes. Nenhum outro usuário, perfil ou permission set é tocado.
 3. **Vale também para a verificação na dev**, se o verificador precisar do mesmo acesso em `sbx-eplast-dev`, com o mesmo registro de antes e depois.
 4. No roteiro do cliente, dizer em linguagem de usuário que quem homologa os testes de Lead com engajamento precisa ter acesso ao campo de engajamento do Marketing Cloud (perfil de marketing ou o permission set acima).
+
+---
+
+## Decisão do responsável (2026-12-04, Leonardo Barbosa): consolidar os componentes compartilhados antes de subir para produção
+
+**Achado (montagem do pacote de produção, 04/12):** o pacote desta demanda foi o último a chegar à QAS em três componentes que outras demandas também alteram. As versões que ele levou não têm o que essas demandas tinham acrescentado. Ou seja, a QAS hoje já perdeu parte delas, e subir os pacotes em sequência repetiria a perda em produção. Comparação linha a linha entre os commits testados no QA de cada demanda (`05-deploy-qa.md`):
+
+| Componente | Demanda que perdeu | O que falta na versão desta demanda |
+|---|---|---|
+| `layouts/Opportunity-Opportunity Layout` | EPLAST-41 | a ação `Opportunity.Rascunho_Texto_IA` na lista de ações do layout (`sortOrder` 10) |
+| `flexipages/Opportunity_Record_Page` | EPLAST-30 | a aba "Rascunho IA" (`Facet-EPLAST30-RascunhoIA`, `flexipage_tab_rascunhoIA`) com o Flow `Opportunity_Screen_RascunhoComercial` e a visibilidade por `$Permission.CustomPermission.IA_Rascunho_Comercial` |
+| `permissionsets/PS_Comercial_ScorePrioridade` | EPLAST-45 | leitura de `Lead.MKT_Nutricao_Elegivel__c`, `Lead.MKT_Nutricao_ProntoAbordagem__c`, `Lead.MKT_MC_Engajamento__c` e `Lead.MKT_MC_EngajamentoData__c` |
+
+A fórmula de `Lead.MKT_Nutricao_ProntoAbordagem__c` (faixas AA e A) é ajuste intencional desta demanda e fica como está.
+
+**Correção:**
+
+1. Os três arquivos passam a ser a união: o que esta demanda acrescentou mais o que as outras acrescentaram.
+2. A fonte das outras versões são os commits testados no QA: `feature/EPLAST-41` (`05-deploy-qa.md`), `feature/EPLAST-30` e `feature/EPLAST-45`. Use `git show`. Confira também a versão atual na org de dev, só por leitura.
+3. Nada mais muda. Não edite no lugar o que está ativo.
+4. Registre no plano, componente a componente, de onde veio cada trecho.
+
+**A verificação e o QA provam**, por leitura da metadata na org e depois na QAS:
+- os três componentes contêm os elementos da tabela e os desta demanda;
+- a aba "Rascunho IA" aparece para um usuário com `IA_Rascunho_Comercial` e não aparece sem ela;
+- o QA repete os casos de score já aprovados desta demanda como regressão.

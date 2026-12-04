@@ -2,7 +2,7 @@ id: EPLAST-26
 client: eplast
 titulo: Scoring de leads e oportunidades
 tipo: projeto
-status: aguardando_homologacao
+status: aguardando_gate_design
 criado_em: '2026-11-10T00:22:17.398Z'
 historico:
 - de: null
@@ -171,3 +171,7 @@ historico:
   para: aguardando_homologacao
   autor: pipeline
   em: '2026-11-17T15:52:13.052335+00:00'
+- de: aguardando_homologacao
+  para: aguardando_gate_design
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-04T19:26:40.946673+00:00'
