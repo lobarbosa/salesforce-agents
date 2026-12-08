@@ -12,6 +12,9 @@ import {
   type AcaoTarefa,
 } from "@/lib/fila";
 import type { EventoTarefa, TarefaVista } from "@/lib/fila-data";
+import type { ParcelaVista } from "@/lib/faturamento-data";
+import type { ParcelaEntrada } from "@/lib/faturamento";
+import { formatarReais, lerReais } from "@/lib/contas";
 
 // Fila de tarefas: lista e detalhe (dados que o agente anexou, trilha, ações e comentário).
 // Mesmas regras de UX de contas a pagar/receber: situação por texto, erro perto do botão.
@@ -33,8 +36,18 @@ const ROTULO_EVENTO: Record<string, string> = {
   criada: "criou a tarefa",
 };
 
+interface DadosContrato {
+  parcelas: ParcelaVista[];
+  valorVenda: number | null;
+  tomadores: string[];
+  tomadorSugerido: string;
+  sugestao: ParcelaEntrada[];
+  hoje: string;
+}
+
 interface Detalhe {
   tarefa: TarefaVista;
+  contrato: DadosContrato | null;
   eventos: EventoTarefa[];
   acoes: AcaoTarefa[];
   bloqueio: string | null;
@@ -208,6 +221,19 @@ function DetalheTarefa({ id, onClose, onMudou }: { id: string; onClose: () => vo
             </>
           )}
 
+          {t.tipo === "contrato" && d.contrato && !d.bloqueio && (
+            <ContratoAssinado
+              key={`${d.contrato.parcelas.length}-${t.status}`}
+              id={id}
+              status={t.status}
+              contrato={d.contrato}
+              onMudou={async () => {
+                setAviso("Contrato atualizado.");
+                await recarregar();
+              }}
+            />
+          )}
+
           <h3 className="h-trilha">Histórico</h3>
           <ol className="trilha">
             {d.eventos.length ? (
@@ -224,5 +250,210 @@ function DetalheTarefa({ id, onClose, onMudou }: { id: string; onClose: () => vo
         </div>
       )}
     </Modal>
+  );
+}
+
+function valorCampo(v: number) {
+  return v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+/**
+ * Contrato assinado: o financeiro registra a data de assinatura e as parcelas COM OS VENCIMENTOS DO CONTRATO. Só
+ * contrato assinado entra no faturamento previsto do fluxo de caixa (CEO, 08/12/2026); as parcelas sugeridas vêm da
+ * condição de parcelamento do Salesforce e são só um ponto de partida para conferir com o contrato.
+ */
+function ContratoAssinado({
+  id,
+  status,
+  contrato,
+  onMudou,
+}: {
+  id: string;
+  status: TarefaVista["status"];
+  contrato: DadosContrato;
+  onMudou: () => Promise<void>;
+}) {
+  const [aberto, setAberto] = useState(false);
+  const [assinadoEm, setAssinadoEm] = useState(contrato.hoje);
+  const [tomador, setTomador] = useState(contrato.tomadorSugerido);
+  const [linhas, setLinhas] = useState(
+    contrato.sugestao.length
+      ? contrato.sugestao.map((p) => ({ valor: valorCampo(p.valor), vencimento: p.vencimento }))
+      : [{ valor: contrato.valorVenda ? valorCampo(contrato.valorVenda) : "", vencimento: "" }]
+  );
+  const [diferenca, setDiferenca] = useState(false);
+  const [desfazendo, setDesfazendo] = useState(false);
+  const [motivo, setMotivo] = useState("");
+  const [agindo, setAgindo] = useState(false);
+  const [erro, setErro] = useState("");
+
+  const soma = linhas.reduce((s, l) => s + (lerReais(l.valor) ?? 0), 0);
+  const difere = contrato.valorVenda !== null && Math.abs(soma - contrato.valorVenda) > 0.05;
+
+  async function enviar(url: string, corpo: Record<string, unknown>) {
+    setAgindo(true);
+    setErro("");
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) }).catch(() => null);
+    setAgindo(false);
+    if (!res || !res.ok) {
+      const j = res ? await res.json().catch(() => ({})) : {};
+      setErro(j.error ?? "Não foi possível concluir — tente de novo.");
+      return;
+    }
+    await onMudou();
+  }
+
+  if (contrato.parcelas.length) {
+    return (
+      <section className="contrato-assinado" aria-label="Contrato assinado">
+        <h3 className="h-trilha">Contrato assinado — faturamento previsto</h3>
+        <p className="sub">
+          Assinado em {dataBr(contrato.parcelas[0].assinadoEm)} · cliente na nota: {contrato.parcelas[0].tomador}. As parcelas abaixo entram no fluxo de
+          caixa até a nota fiscal sair.
+        </p>
+        <table className="tabela">
+          <caption className="sr-only">Parcelas do contrato</caption>
+          <thead>
+            <tr>
+              <th scope="col">Parcela</th>
+              <th scope="col" className="num">Valor</th>
+              <th scope="col">Vencimento</th>
+            </tr>
+          </thead>
+          <tbody>
+            {contrato.parcelas.map((p) => (
+              <tr key={p.id}>
+                <td>{p.numero}/{p.total}</td>
+                <td className="num">{formatarReais(p.valor)}</td>
+                <td>{dataBr(p.vencimento)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {!desfazendo ? (
+          <div className="form-acoes">
+            <button type="button" className="btn-ghost" onClick={() => setDesfazendo(true)}>
+              Desfazer registro
+            </button>
+          </div>
+        ) : (
+          <div className="confirmar" role="group" aria-label="Desfazer o registro do contrato">
+            <label>
+              Motivo *
+              <textarea value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={2} maxLength={300} />
+            </label>
+            {erro && (
+              <p className="form-erro" role="alert">
+                {erro}
+              </p>
+            )}
+            <div className="form-acoes">
+              <button type="button" className="btn-ghost" onClick={() => setDesfazendo(false)}>
+                Voltar
+              </button>
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={agindo || !motivo.trim()}
+                onClick={() => enviar(`/api/financeiro/fila/${id}/contrato/desfazer`, { motivo })}
+              >
+                {agindo ? "Desfazendo…" : "Desfazer e reabrir a tarefa"}
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  if (status !== "aberta" && status !== "em_andamento") return null;
+
+  return (
+    <section className="contrato-assinado" aria-label="Registrar contrato assinado">
+      {!aberto ? (
+        <div className="form-acoes">
+          <button type="button" className="btn-primary" onClick={() => setAberto(true)}>
+            Registrar contrato assinado
+          </button>
+          <span className="sub">Só contrato assinado entra no faturamento previsto, com os vencimentos do contrato.</span>
+        </div>
+      ) : (
+        <div className="confirmar" role="group" aria-label="Contrato assinado">
+          <h3 className="h-trilha">Contrato assinado</h3>
+          <label>
+            Data da assinatura
+            <input type="date" value={assinadoEm} max={contrato.hoje} onChange={(e) => setAssinadoEm(e.target.value)} />
+          </label>
+          <label>
+            Cliente como aparece na nota fiscal (razão social)
+            <input list={`tomadores-${id}`} value={tomador} onChange={(e) => setTomador(e.target.value)} maxLength={120} />
+            <datalist id={`tomadores-${id}`}>
+              {contrato.tomadores.map((n) => (
+                <option key={n} value={n} />
+              ))}
+            </datalist>
+          </label>
+          <fieldset className="encargos">
+            <legend>Parcelas do contrato (valor e vencimento)</legend>
+            {contrato.sugestao.length > 0 && <p className="sub">Sugestão pela condição do Salesforce: confira com o contrato.</p>}
+            {linhas.map((l, i) => (
+              <div key={i} className="linha-parcela">
+                <label>
+                  Parcela {i + 1} (R$)
+                  <input
+                    inputMode="decimal"
+                    value={l.valor}
+                    onChange={(e) => setLinhas(linhas.map((x, k) => (k === i ? { ...x, valor: e.target.value } : x)))}
+                  />
+                </label>
+                <label>
+                  Vencimento
+                  <input
+                    type="date"
+                    value={l.vencimento}
+                    onChange={(e) => setLinhas(linhas.map((x, k) => (k === i ? { ...x, vencimento: e.target.value } : x)))}
+                  />
+                </label>
+                {linhas.length > 1 && (
+                  <button type="button" className="btn-ghost" onClick={() => setLinhas(linhas.filter((_, k) => k !== i))}>
+                    Remover
+                  </button>
+                )}
+              </div>
+            ))}
+            <button type="button" className="btn-ghost" onClick={() => setLinhas([...linhas, { valor: "", vencimento: "" }])}>
+              Adicionar parcela
+            </button>
+            <p className="sub" aria-live="polite">
+              Soma: <strong className="num">{formatarReais(soma)}</strong>
+              {contrato.valorVenda !== null && ` · valor da venda ${formatarReais(contrato.valorVenda)}`}
+            </p>
+            {difere && (
+              <label className="check">
+                <input type="checkbox" checked={diferenca} onChange={(e) => setDiferenca(e.target.checked)} /> Confirmo: o contrato tem este valor, diferente do da venda
+              </label>
+            )}
+          </fieldset>
+          {erro && (
+            <p className="form-erro" role="alert">
+              {erro}
+            </p>
+          )}
+          <div className="form-acoes">
+            <button type="button" className="btn-ghost" onClick={() => setAberto(false)}>
+              Voltar
+            </button>
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={agindo}
+              onClick={() => enviar(`/api/financeiro/fila/${id}/contrato`, { assinadoEm, tomador, parcelas: linhas, confirmarDiferenca: diferenca })}
+            >
+              {agindo ? "Registrando…" : "Registrar e concluir a tarefa"}
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }

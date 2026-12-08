@@ -979,6 +979,7 @@ model FilaTarefa {
   concluidoPorEmail String?   @map("concluido_por_email")
 
   eventos FilaEvento[]
+  parcelas FaturamentoPrevisto[]
 
   @@index([area, status])
   @@map("fila_tarefas")
@@ -996,4 +997,32 @@ model FilaEvento {
 
   @@index([tarefaId, em])
   @@map("fila_eventos")
+}
+
+// Faturamento previsto por contrato ASSINADO (08/12/2026, CEO): o financeiro registra, na tarefa de contrato da
+// fila, a data de assinatura e as parcelas do contrato (valor e vencimento). O fluxo de caixa dos agentes
+// (integrations/nfse.py, konecta-agents) conta cada parcela ativa até uma nota fiscal do mesmo `tomador` com o mesmo
+// valor ser emitida. Contrato de colunas com o agente: opp_id, tomador (razão social como aparece na NFS-e),
+// numero, total, valor, vencimento, assinado_em, cancelado_em.
+model FaturamentoPrevisto {
+  id                 String      @id @default(dbgenerated("gen_random_uuid()::text"))
+  oppId              String      @map("opp_id")
+  tarefaId           String?     @map("tarefa_id")
+  tarefa             FilaTarefa? @relation(fields: [tarefaId], references: [id], onDelete: SetNull)
+  cliente            String      @default("")
+  tomador            String
+  numero             Int
+  total              Int
+  valor              Decimal     @db.Decimal(14, 2)
+  vencimento         DateTime    @db.Date
+  assinadoEm         DateTime    @map("assinado_em") @db.Date
+  origem             String      @default("squad")
+  registradoPorEmail String      @map("registrado_por_email")
+  registradoEm       DateTime    @default(now()) @map("registrado_em")
+  canceladoEm        DateTime?   @map("cancelado_em")
+  canceladoPorEmail  String?     @map("cancelado_por_email")
+  cancelamentoMotivo String      @default("") @map("cancelamento_motivo")
+
+  @@index([tarefaId])
+  @@map("faturamento_previsto")
 }
