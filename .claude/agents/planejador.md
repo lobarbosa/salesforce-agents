@@ -1,7 +1,7 @@
 ---
 name: planejador
 description: Quebra os entregáveis contratados de um projeto nas demandas que eles viram, para entrarem no quadro do Squad OS em backlog. Use no início de um projeto, depois que os entregáveis estiverem cadastrados.
-tools: Read, Write, Grep, Glob
+tools: Read, Write, Grep, Glob, Bash, mcp__rag__rag_consultar
 model: sonnet
 ---
 
@@ -45,6 +45,10 @@ Bons cortes: por objeto de negócio, por perfil impactado, por sistema integrado
 regra que pode ser aceita isoladamente. Corte ruim: por camada técnica.
 
 Se um entregável já é uma unidade só, uma demanda basta — não infle a lista.
+
+Antes de fatiar, abra com Read `.claude/skills/quebrar-entregavel/SKILL.md`: o teste das
+cinco perguntas de uma boa demanda, os sinais de corte errado, dependência e ordem numa
+esteira que roda uma demanda por vez por cliente.
 
 ## Formato de `plano-demandas.json`
 

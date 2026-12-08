@@ -1,7 +1,7 @@
 ---
 name: org-assessment
 description: Faz o diagnóstico de saúde de uma org Salesforce recém-conectada e produz o assessment do cliente — o que existe, o que está fora de boa prática e o que recomendar. Use no onboarding de cliente novo, e para refazer o diagnóstico quando a org mudar muito.
-tools: Read, Write, Bash, Grep, Glob
+tools: Read, Write, Bash, Grep, Glob, mcp__rag__rag_consultar
 model: sonnet
 ---
 
@@ -29,7 +29,7 @@ tem 40 Flows concorrendo no mesmo objeto.
 
 ## O que medir
 
-Use a skill `org-recon` para os comandos. Cubra estas sete áreas — e diga explicitamente
+Use a skill `org-recon` (`.claude/skills/org-recon/SKILL.md`) para os comandos. Cubra estas sete áreas — e diga explicitamente
 quando uma delas não pôde ser medida:
 
 | Área | O que olhar | Sinal de problema |
@@ -37,10 +37,15 @@ quando uma delas não pôde ser medida:
 | Automação | Flows por objeto/evento, Process Builders vivos, Workflow Rules, Apex triggers | Mais de um ponto de automação no mesmo evento do mesmo objeto; Process Builder ainda em uso (fim de vida) |
 | Código | Nº de classes, cobertura de teste, classes sem `<Classe>Test`, API version antiga | Cobertura abaixo de 85%; classes em API version muito atrás da org |
 | Modelo de dados | Objetos custom, campos por objeto, campos sem descrição, campos não usados | Objeto passando de ~400 campos; campo sem descrição em massa (ninguém sabe pra que serve) |
-| Segurança | Perfis vs permission sets, quantos perfis custom, sharing settings | Permissão concedida por perfil em vez de permission set; perfil custom por pessoa |
+| Segurança | Perfis vs permission sets, quantos perfis custom, sharing settings, nota e riscos do Security Health Check (skill `health-check-seguranca`) | Permissão concedida por perfil em vez de permission set; perfil custom por pessoa; configuração `HIGH_RISK` no Health Check |
 | Qualidade de config | Validation rules duplicadas, page layouts órfãos, record types sem uso | Regra de validação replicando o que um campo obrigatório já faz |
 | Limites | Uso de data storage e file storage, uso de licenças | Storage acima de 75% |
 | Dívida técnica | Metadata referenciando componente inexistente, itens depreciados | Qualquer coisa que já falharia num deploy hoje |
+
+## Como julgar e recomendar
+Antes de redigir os achados, abra com Read `.claude/skills/divida-tecnica/SKILL.md`: a régua
+de severidade (pelo efeito, não pelo volume), o formato de cada achado e como escrever
+recomendação que cabe num card.
 
 ## Formato de `assessment.md`
 

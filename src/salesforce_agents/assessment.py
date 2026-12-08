@@ -5,10 +5,12 @@ cliente, roda uma vez no onboarding (e de novo quando a org mudar muito), e não
 tem `status.yaml` nem gate. Compartilha o resto: mesmo workspace, mesmas
 skills, mesma telemetria de custo.
 
-Read-only por construção, em três camadas: o agente é instruído a não escrever
-na org, a lista de ferramentas abaixo não inclui `sf_deploy`, e o hook
-`guard-prod.sh` continua valendo. A primeira camada é instrução (um modelo pode
-ignorar), a segunda é mecânica.
+Read-only por instrução, não por construção: o agente `org-assessment` é
+instruído a não escrever na org, mas tem Bash, e com Bash o `sf` inteiro. O que
+vale de mecânico é o que vale para toda sessão: o hook `guard-prod.sh` e o alias
+restrito às sandboxes da esteira. Este módulo já afirmou ter uma camada a mais
+("a lista de ferramentas não inclui `sf_deploy`"); ela nunca existiu de fato,
+porque o subagente não usava os wrappers `sf_*`, e eles saíram em 2026-11-25.
 """
 
 from __future__ import annotations
@@ -17,14 +19,7 @@ import json
 from pathlib import Path
 
 
-# Sem `sf_deploy`: o assessment não altera a org, e tirar a ferramenta é mais
-# forte do que pedir por escrito que não use.
-ALLOWED_TOOLS = [
-    "Read", "Write", "Edit", "Grep", "Glob", "Bash", "Task",
-    "mcp__salesforce-tools__sf_retrieve",
-    "mcp__salesforce-tools__sf_query",
-    "mcp__salesforce-tools__sf_org_list",
-]
+ALLOWED_TOOLS = ["Read", "Write", "Edit", "Grep", "Glob", "Bash", "Task"]
 
 # `demand_id` no log de custo — o assessment não tem demanda, e deixar vazio
 # faria a coluna parecer dado faltando em vez de "não se aplica".
@@ -108,6 +103,7 @@ async def run(client: str, target_org: str) -> None:
     from .tools import salesforce_tools_server
 
     workspace = f"clients/{client}"
+    sessao.limitar_saida_do_bash()
 
     options = ClaudeAgentOptions(
         # Ver sessao.MAX_BUFFER_MENSAGEM.
@@ -150,3 +146,36 @@ def run_sync(client: str, target_org: str) -> None:
     import anyio
 
     anyio.run(run, client, target_org)
+
+
+def nota_para_o_prompt(client: str, raiz: Path = Path("clients")) -> str:
+    """Saúde da org no prompt de toda etapa de demanda (2026-11-01).
+
+    O assessment era produzido no onboarding e só aparecia no perfil do
+    cliente no Squad OS: nenhum agente de demanda o lia, a não ser que o RAG
+    trouxesse um trecho por acaso. É o que mais pesa num design ("31
+    automações competem em Oportunidade"), então vai inteiro e explícito —
+    o resumo e as recomendações do JSON, curtos, e o caminho do relatório
+    completo. Vazio quando o cliente ainda não foi avaliado.
+    """
+    caminho = raiz / client / "assessment.json"
+    if not caminho.exists():
+        return ""
+    try:
+        dados = json.loads(caminho.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    recs = [r for r in dados.get("recomendacoes") or [] if isinstance(r, dict) and r.get("titulo")]
+    linhas = [f"  - [{r.get('severidade', '?')}] {r['titulo']} ({r.get('area', '')})" for r in recs]
+    return (
+        "Saúde da org deste cliente (assessment do onboarding — `assessment.md` na raiz do "
+        f"workspace tem o relatório completo). Saúde geral: **{dados.get('saude', '?')}**.\n"
+        f"{dados.get('resumo', '').strip()}\n"
+        + ("Recomendações em aberto:\n" + "\n".join(linhas) + "\n" if linhas else "")
+        + "\nTrate isto como contexto da demanda: a análise registra os riscos do assessment "
+        "que tocam o que foi pedido; o design diz como lida com eles (ou por que não se "
+        "aplicam) nos objetos e automações que vai mexer; o QA testa onde o assessment "
+        "aponta fragilidade. O assessment é uma foto de quando foi feito — o que for "
+        "afirmar como existente na org, confirme com o `sf` (guardrail #3).\n\n"
+    )
+
