@@ -61,3 +61,11 @@ historico:
   para: aguardando_gate_design
   autor: pipeline
   em: '2026-11-24T01:24:14.265809+00:00'
+- de: aguardando_gate_design
+  para: build
+  autor: Leonardo Barbosa
+  em: '2026-12-08T12:40:46.055174+00:00'
+- de: build
+  para: aguardando_gate_design
+  autor: pipeline
+  em: '2026-12-08T12:41:29.153048+00:00'
