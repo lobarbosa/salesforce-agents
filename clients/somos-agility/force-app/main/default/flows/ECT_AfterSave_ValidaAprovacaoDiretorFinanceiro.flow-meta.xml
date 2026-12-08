@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <customErrors>
+        <description>Impede a aprovação da etapa do Diretor Financeiro com campos vazios e desfaz a transação.</description>
+        <name>Erro_Campos_Vazios</name>
+        <label>Erro Campos Vazios</label>
+        <locationX>176</locationX>
+        <locationY>252</locationY>
+        <customErrorMessages>
+            <errorMessage>Antes de aprovar, preencha &quot;Responsável pelo custo&quot; e &quot;Ressalvas do diretor financeiro&quot;.</errorMessage>
+        </customErrorMessages>
+    </customErrors>
+    <description>SOMOSAGILITY-9: bloqueia a aprovação da etapa Qualifica_o_Diretor_Financeiro (status Pendente - Diretor financeiro para Pendente - Diretor comercial) quando Responsável pelo custo ou Ressalvas do diretor financeiro estão vazios. Validation rule não roda em field update de approval process. Sem DML nem SOQL.</description>
+    <interviewLabel>ECT AfterSave ValidaAprovacaoDiretorFinanceiro {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>ECT AfterSave ValidaAprovacaoDiretorFinanceiro</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value><stringValue>LightningFlowBuilder</stringValue></value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value><stringValue>AUTO_LAYOUT_CANVAS</stringValue></value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Erro_Campos_Vazios</targetReference>
+        </connector>
+        <filterFormula>AND(
+  ISCHANGED({!$Record.Status_de_Aprovacao__c}),
+  TEXT({!$Record__Prior.Status_de_Aprovacao__c}) = &quot;Pendente - Diretor financeiro&quot;,
+  TEXT({!$Record.Status_de_Aprovacao__c}) = &quot;Pendente - Diretor comercial&quot;,
+  OR(ISBLANK(TEXT({!$Record.Responsavel_pelo_Custo__c})),
+     ISBLANK({!$Record.Ressalvas_do_Diretor_Financeiro__c}))
+)</filterFormula>
+        <object>Excecao_Comercial_p_Atendimento_Tecnico__c</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Draft</status>
+    <triggerOrder>10</triggerOrder>
+</Flow>

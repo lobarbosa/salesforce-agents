@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ECT_Campos_Diretor_Fin_Obrigatorios</fullName>
+    <active>true</active>
+    <description>SOMOSAGILITY-9: após a etapa do Diretor Financeiro (Pendente - Diretor comercial ou Aprovado), Responsável pelo custo e Ressalvas do diretor financeiro não podem estar vazios.</description>
+    <errorConditionFormula>AND(
+  OR(ISPICKVAL(Status_de_Aprovacao__c, &quot;Pendente - Diretor comercial&quot;),
+     ISPICKVAL(Status_de_Aprovacao__c, &quot;Aprovado&quot;)),
+  OR(ISPICKVAL(Responsavel_pelo_Custo__c, &quot;&quot;),
+     ISBLANK(Ressalvas_do_Diretor_Financeiro__c))
+)</errorConditionFormula>
+    <errorMessage>Preencha &quot;Responsável pelo custo&quot; e &quot;Ressalvas do diretor financeiro&quot; — obrigatórios após a aprovação do Diretor Financeiro.</errorMessage>
+</ValidationRule>

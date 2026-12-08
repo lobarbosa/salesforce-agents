@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ECT_Campos_Diretor_Financeiro_Exclusivos</fullName>
+    <active>true</active>
+    <description>SOMOSAGILITY-9: só quem tem a custom permission ECT_Diretor_Financeiro altera Responsável pelo custo e Ressalvas do diretor financeiro. Substitui as regras por nome de perfil.</description>
+    <errorConditionFormula>AND(
+  NOT($Permission.ECT_Diretor_Financeiro),
+  OR(
+    AND(ISNEW(),
+        OR(NOT(ISPICKVAL(Responsavel_pelo_Custo__c, &quot;&quot;)),
+           NOT(ISBLANK(Ressalvas_do_Diretor_Financeiro__c)))),
+    AND(NOT(ISNEW()),
+        OR(ISCHANGED(Responsavel_pelo_Custo__c),
+           ISCHANGED(Ressalvas_do_Diretor_Financeiro__c)))
+  )
+)</errorConditionFormula>
+    <errorMessage>Os campos &quot;Responsável pelo custo&quot; e &quot;Ressalvas do diretor financeiro&quot; são de preenchimento exclusivo do Diretor Financeiro.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>ECT_Diretor_Financeiro</name>
+    </customPermissions>
+    <description>Diretor Financeiro da ECT: edita Responsável pelo custo e Ressalvas do diretor financeiro (FLS e custom permission ECT_Diretor_Financeiro). Atribuição manual por org.</description>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Excecao_Comercial_p_Atendimento_Tecnico__c.Responsavel_pelo_Custo__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Excecao_Comercial_p_Atendimento_Tecnico__c.Ressalvas_do_Diretor_Financeiro__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>PS ECT - Diretor Financeiro</label>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Excecao_Comercial_p_Atendimento_Tecnico__c</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+</PermissionSet>
