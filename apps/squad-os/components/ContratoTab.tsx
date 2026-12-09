@@ -8,6 +8,7 @@ import type { DemandaDoProgresso, MesDeHoras, LinhaSla } from "@/lib/contrato";
 import { asSla, legendaDoProgresso, progressoDoProjeto } from "@/lib/contrato";
 import { HorasChart } from "@/components/HorasChart";
 import { RelatoriosMensais } from "@/components/RelatoriosMensais";
+import { ProjetosAvulsos, type ProjetoAvulso } from "@/components/ProjetosAvulsos";
 
 type ContratoCompleto = Contrato & { entregaveis: Entregavel[] };
 
@@ -18,6 +19,7 @@ export function ContratoTab({
   horas,
   demandasPorEntregavel,
   demandasDoProgresso,
+  projetos = [],
   canManage,
 }: {
   clientId: string;
@@ -28,6 +30,8 @@ export function ContratoTab({
   demandasPorEntregavel: Record<string, { total: number; entregues: number }>;
   /** Status das demandas de projeto: é delas que o progresso sai. */
   demandasDoProgresso: DemandaDoProgresso[];
+  /** Projetos vendidos à parte do contrato principal (model Projeto). */
+  projetos?: ProjetoAvulso[];
   canManage: boolean;
 }) {
   const router = useRouter();
@@ -503,6 +507,8 @@ export function ContratoTab({
           </section>
         </>
       )}
+
+      <ProjetosAvulsos clientId={clientId} projetos={projetos} canManage={canManage} />
 
       <RelatoriosMensais clientId={clientId} />
     </div>

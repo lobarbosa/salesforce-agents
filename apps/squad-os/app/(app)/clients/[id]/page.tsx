@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getClientById, getDemandasByClient, demandasPorEntregavel, demandasDoProgresso, horasPorMes, fatorDeCalibracao, listarEquipe } from "@/lib/data";
+import { getClientById, getDemandasByClient, demandasPorEntregavel, demandasDoProgresso, projetosDoCliente, horasPorMes, fatorDeCalibracao, listarEquipe } from "@/lib/data";
 import { estimativaCalibrada, sugestaoParaConsultor } from "@/lib/estimativa";
 import { getCurrentUsuario } from "@/lib/current-user";
 import { ClientDetail } from "@/components/ClientDetail";
@@ -28,11 +28,12 @@ export default async function ClientPage({
   // Encerrado: só o admin abre (histórico, reativar, excluir).
   if (!enxergaCliente(usuario.role, client)) notFound();
 
-  const [brutas, horas, porEntregavel, doProgresso, calibracao, historico, equipe] = await Promise.all([
+  const [brutas, horas, porEntregavel, doProgresso, projetos, calibracao, historico, equipe] = await Promise.all([
     getDemandasByClient(id),
     horasPorMes(id),
     demandasPorEntregavel(id),
     demandasDoProgresso(id),
+    projetosDoCliente(id),
     fatorDeCalibracao(id),
     // Só o admin de um cliente encerrado vê o botão de excluir — e o porquê
     // de ele estar bloqueado.
@@ -64,6 +65,7 @@ export default async function ClientPage({
       horas={horas}
       demandasPorEntregavel={porEntregavel}
       demandasDoProgresso={doProgresso}
+      projetos={projetos}
       initialTab={sp.tab as "conhecimento" | "contrato" | "conexao" | "demandas" | undefined}
       openDemandId={sp.demand}
       bloqueiosExclusao={historico ? bloqueiosDeExclusao(historico) : []}

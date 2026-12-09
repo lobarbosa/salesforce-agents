@@ -52,11 +52,42 @@ export async function demandasPorEntregavel(clientId: string) {
   return mapa;
 }
 
+// Projetos avulsos do cliente (model Projeto), com o que a aba Contrato mostra
+// de cada um: as demandas ligadas (código, título e status) e as horas fechadas
+// lançadas nelas. Encerrados vêm por último.
+export async function projetosDoCliente(clientId: string) {
+  const projetos = await prisma.projeto.findMany({
+    where: { clientId },
+    orderBy: [{ encerradoEm: { sort: "asc", nulls: "first" } }, { criadoEm: "asc" }],
+    include: {
+      demandas: { select: { id: true, code: true, titulo: true, status: true }, orderBy: { criadoEm: "asc" } },
+    },
+  });
+  const ids = projetos.flatMap((p) => p.demandas.map((d) => d.id));
+  const tempos = ids.length
+    ? await prisma.registroTempo.groupBy({
+        by: ["demandaId"],
+        where: { demandaId: { in: ids }, fimEm: { not: null } },
+        _sum: { minutos: true },
+      })
+    : [];
+  const minutosPorDemanda = new Map(tempos.map((t) => [t.demandaId, t._sum.minutos ?? 0]));
+  return projetos.map((p) => ({
+    ...p,
+    horasGastas:
+      Math.round((p.demandas.reduce((s, d) => s + (minutosPorDemanda.get(d.id) ?? 0), 0) / 60) * 10) / 10,
+  }));
+}
+
+export type ProjetoDoCliente = Awaited<ReturnType<typeof projetosDoCliente>>[number];
+
 // O que o progresso do projeto precisa de cada demanda — só três colunas, sem
 // o conteúdo do card (lib/contrato.ts, progressoDoProjeto).
 export function demandasDoProgresso(clientId: string) {
   return prisma.demanda.findMany({
-    where: { clientId, tipo: "projeto" },
+    // Demanda de projeto avulso (model Projeto) conta no projeto dela, não no
+    // contrato principal.
+    where: { clientId, tipo: "projeto", projetoId: null },
     select: { status: true, tipo: true, entregavelId: true },
   });
 }

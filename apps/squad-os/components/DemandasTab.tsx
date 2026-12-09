@@ -29,6 +29,7 @@ export function DemandasTab({
   isAdmin,
   visaoCliente = false,
   equipe = [],
+  projetos = [],
 }: {
   client: Client;
   demandas: DemandaCompleta[];
@@ -40,6 +41,8 @@ export function DemandasTab({
   visaoCliente?: boolean;
   /** Quem pode ser dono (lib/dono.ts) — só chega para o time. */
   equipe?: PessoaDoTime[];
+  /** Projetos avulsos do cliente (model Projeto) — só para o time. */
+  projetos?: { id: string; nome: string; encerradoEm: Date | string | null }[];
 }) {
   const router = useRouter();
   const [newOpen, setNewOpen] = useState(false);
@@ -403,6 +406,7 @@ export function DemandasTab({
           usuarioEmail={usuarioEmail}
           isAdmin={isAdmin}
           equipe={equipe}
+          projetos={projetos}
           onClose={() => setOpenId(null)}
         />
       )}
