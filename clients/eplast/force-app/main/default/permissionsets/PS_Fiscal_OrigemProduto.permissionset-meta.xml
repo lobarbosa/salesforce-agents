@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Para quem roda a carga de contingência da origem da mercadoria em Product2 (GoodsOrigin__c). A integração do Protheus usa o conjunto Protheus. EPLAST-62.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Fiscal - Edição da origem do produto</label>
+    <objectPermissions>
+        <allowCreate>0</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>1</allowEdit>
+        <allowRead>1</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Product2</object>
+        <viewAllFields>false</viewAllFields>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Product2.GoodsOrigin__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+</PermissionSet>

@@ -1,0 +1,105 @@
+**Resultado do build:** concluído
+
+# EPLAST-62 · Plano de build: IBS e CBS nas cotações do CPQ (fase 1, informativo)
+
+**Org do build:** `sbx-eplast-dev` (única conectada em `sf org list`; Org Id 00DHa000006vfMLMAY). Branch `feature/EPLAST-62`. Nada foi implantado na QAS.
+**Base:** `03-design.md` e `03-documento-tecnico.md` (aceite do gate de design em `gates.md`). Sem Flow, sem Apex, sem Marketing Cloud.
+
+## Pré-requisitos que o build não resolve (dono e org)
+
+| # | O quê | Dono | Org | Efeito se faltar |
+|---|---|---|---|---|
+| PR-3 | Atribuir `PS_Comercial_ImpostosCotacao` ao usuário da esteira (`005bJ00000piKAaQAM`) | Consultor, ou o responsável autoriza e o agente atribui (design, PR-3) | dev e QAS | **Bloqueia a verificação**: sem a permissão de campo o usuário não enxerga os campos novos (SOQL, Apex e API respondem "No such column"/"Invalid field"), a fixture não compila e o cálculo não pode ser lido. Não atribuí: a regra 6 do briefing proíbe alterar permissão desse usuário e a autorização não está no gate nem no pedido do build |
+| PR-1 | Rodar `carga/cpq-config.apex` e `carga/tabelas-aliquotas.apex`, e alterar o modelo "Eplast" (roteiro do documento técnico 7.2) | Consultor | QAS | QAS sem regras e sem tabelas |
+| PR-2 | TOTVS enviar `GoodsOrigin__c` na API de produtos | Luiz (TOTVS) | QAS | Origem vazia, aviso em toda linha |
+| PR-4 | Usuário não administrador, perfil comercial, ativo (cenário C11) | Consultor | QAS | C11 fica com prova estrutural |
+| PR-5, PR-6, PR-7 | PIS e COFINS de 2026, tabela de ICMS conferida pelo fiscal, arquivo de contingência da origem | Eplast | produção / homologação | Só afetam produção e homologação, não o build |
+
+## O que foi construído (todos implantados na dev, deploy `Succeeded`, conferido na org)
+
+Conferência na org: 25 campos novos por Tooling API (`CustomField`: 16 em `SBQQ__QuoteLine__c`, 9 em `SBQQ__Quote__c`, 1 em `Product2`), objetos `ICMSRate__c` e `IBSCBSRate__c`, 3 permission sets, valores de picklist do CPQ (`SBQQ__PriceAction__c.SBQQ__Field__c` passou a 31 valores) e, por `COUNT()`, 7 regras `IBSCBS%`, 46 ações, 20 condições e 6 consultas. Os campos novos não aparecem em `describe`/SOQL para o usuário da esteira (PR-3), por isso a prova de existência é por Tooling API e retrieve.
+
+| Componente | Tipo | Versão / estado | Descrição preenchida |
+|---|---|---|---|
+| `BrazilianState` | GlobalValueSet (27 UFs, ordenado) | novo | sim |
+| `ICMSRate__c` (8 campos, aba, visão `Current`, validation rule `EndDateAfterStartDate`) | CustomObject, Leitura pública, histórico ligado | novo | sim |
+| `IBSCBSRate__c` (8 campos, aba, validation rule `EndDateAfterStartDate`) | CustomObject, Leitura pública, histórico ligado | novo | sim |
+| `Product2.GoodsOrigin__c` + visão `Active_Without_Origin` | Picklist restrita `0`-`8` | novo | sim |
+| 16 campos em `SBQQ__QuoteLine__c` (15 gravados, `GoodsOrigin__c` fórmula) | CustomField | novos | sim (descrição e texto de ajuda) |
+| 9 campos em `SBQQ__Quote__c` (3 roll-ups, 6 fórmulas) + visão `IBSCBS_Warning` | CustomField, ListView | novos | sim |
+| `PS_Comercial_ImpostosCotacao`, `PS_Fiscal_TabelaImpostos`, `PS_Fiscal_OrigemProduto` | PermissionSet | novos | sim |
+| `Protheus` | PermissionSet | **alterado, aditivo**: só `Product2.GoodsOrigin__c` (leitura e edição) | já tinha |
+| `SBQQ__QuoteLine__c.SBQQ__LineEditor` | FieldSet (CPQ) | alterado: 5 colunas depois de `Total_sem_IPI__c` | já tinha |
+| `SBQQ__Quote__c-SBQQ__Quote Layout` | Layout (único da cotação) | alterado: seção "Impostos (informativo)", 6 campos somente leitura | já tinha |
+| `Product2-Product Layout`, `Product2-SBQQ__CPQ Product Layout` | Layout | alterados: `GoodsOrigin__c` somente leitura (todos os layouts de `Product2`: são 2) | já tinham |
+| 6 picklists do CPQ (`SBQQ__LookupObject__c`, `SBQQ__LookupField__c`, `SBQQ__TestedField__c`, `SBQQ__SourceLookupField__c`, `SBQQ__PriceAction__c.SBQQ__Field__c`, `SBQQ__PriceCondition__c.SBQQ__Field__c`) | CustomField (campos gerenciados, só valores acrescentados) | alterados, aditivo | n/a (campo do pacote) |
+| 7 regras de preço `IBSCBS 01` a `07` | **Registros** do CPQ, evento After Calculate, ordem 10 a 70, ativas na dev | novos | n/a |
+
+## Divergências do design e do documento técnico (e por quê)
+
+1. **Valores de picklist do CPQ (lacuna do design, aditiva).** O CPQ só aceita em regra de preço o que está nos picklists acima (objeto de consulta, campo consultado, campo de origem, campo-alvo, campo de condição). Sem acrescentar os valores, as regras não são montáveis pela tela. Foi o único componente a mais; é metadata aditiva, sem alterar valor existente. Vai no pacote da QAS.
+2. **Carga por Apex anônimo, não por `sf data export tree`.** O `cpq-config.apex` precisa ser idempotente (pelo nome da regra), e uma regra com condição avançada ("Custom") só é aceita depois das condições (a plataforma recusa antes), o que a importação em árvore não resolve. Parâmetro `ATIVO` (produção roda com `false`, passo P7). Os CSV do documento técnico viraram `carga/tabelas-aliquotas.apex` (mesma regra, mesma chave natural, contagem de lidos, gravados e falhas).
+3. **Percentual `(3,2)` do documento = 3 dígitos inteiros e 2 decimais**, ou seja, `precision` 5 e `scale` 2 nos metadados (idem `(3,4)` = 7/4, moeda `(12,6)` = 18/6, `(16,2)` = 18/2). Com `precision` 3 o campo não guardaria 12%.
+4. **Aditivo no campo-fonte:** `IBSCBSRate__c` não tem campo para marcar "valor de teste" (o design não prevê). O PIS e COFINS de 2026 carregado (0,65 e 3,00) é teste, dito no topo do script; na QAS e em produção o consultor usa o valor da Eplast.
+5. **Field set somente leitura:** o field set do CPQ não tem atributo de leitura. Valem as duas proteções do design: permissão de campo e sobrescrita no próximo cálculo pela regra 01.
+6. **Cobertura de teste Apex:** não se aplica, não há classe.
+
+## Fórmulas e regras como gravadas
+
+Seguem a seção 5 do documento técnico, sem mudança de regra de negócio. Fórmulas das ações escritas por inteiro, sem depender de outra ação (`BLANKVALUE` nas alíquotas para não quebrar quando a consulta devolver 0). `PISCOFINSRate__c` na tabela é fórmula e o campo da linha que recebe a cópia é um campo comum; se a consulta do CPQ não copiar campo fórmula, o plano B (copiar `PISRate__c` e `COFINSRate__c`) fica para o verificador, junto dos pontos da seção seguinte.
+
+## Versões e ativação
+
+- Flow, agente, classe, trigger: **nenhum criado nem alterado.** Nenhuma versão nova.
+- Regras de preço: criadas **ativas na dev** pelo script. Na QAS, ativas (PR-1). Em produção, **inativas** (`ATIVO = false`) e ativadas pelo consultor depois de uma cotação de teste (P7 e P8 do documento técnico). Desfazer: `SBQQ__Active__c = false` nas 7.
+- O que a demanda substitui: nada. Não há automação antiga para desativar. Regra "Calculate IPI" e os outros componentes de preço não foram tocados.
+
+## Dado de teste e registros criados à mão na dev (recriar na QAS pelos scripts, exceto o sintético)
+
+| O quê | Script | Estado na dev |
+|---|---|---|
+| 7 regras, 6 consultas, 20 condições, 46 ações | `carga/cpq-config.apex` | carregado e provado idempotente (2ª execução: criadas=0, puladas=7) |
+| 80 registros de `ICMSRate__c` (81 pares menos GO x AC, de propósito) e 1 de `IBSCBSRate__c` (2026, PIS e COFINS de teste) | `carga/tabelas-aliquotas.apex` | carregado e idempotente (2ª execução: gravados=0). **O usuário sem PR-3 não grava `IsBenefit__c` nem `BenefitDescription__c`**: o par ES x ES está com 7% e sem a marca de benefício; o script avisa (`campos opcionais gravados=false`). Rodar de novo depois da atribuição não completa esses dois campos (o par já existe), então o verificador os preenche à mão no registro ES x ES para o C5 |
+| Regra "Calculate IPI (teste EPLAST-62)" e modelo "Eplast (teste EPLAST-62)" (3 seções, 6 colunas) | `carga/dev-sintetico-cpq.apex` | criados. **Só dev**; não levar para QAS nem produção |
+| Fixture de cotações | `fixtures/cotacao-cpq-ibscbs.apex` e `-limpar.apex` | ver abaixo |
+
+Valores de ICMS das alíquotas internas (SP 18, GO 17, ES 17) e PIS/COFINS de 2026 são **teste**; o fiscal confirma (PR-5 e PR-6).
+
+Usuário de teste: `005bJ00000piKAaQAM` (a conta de serviço da Konecta, ativa). Preenchi `ProtheusSellerId__c` nele (`TESTE62`) só para a fixture passar a validation da conta e **devolvi ao valor anterior (vazio)**, conferido por `COUNT()`. Perfil, permissão e papel não foram alterados.
+
+## O que ficou para o verificador provar
+
+A fixture `cotacao-cpq-ibscbs.apex` não pôde ser rodada inteira: o Apex só compila `GoodsOrigin__c` com a permissão de campo (PR-3). Rodei uma cópia **sem** a gravação da origem (em `/tmp`, fora do repositório) para provar o resto: 3 filiais, 8 contas, 3 oportunidades, 12 produtos, 14 cotações, 172 linhas criadas; o script de limpeza apagou tudo (contagens zero). Resultado da etapa de prova que depende de PR-3 (pelo plano da seção 6 do design):
+
+- **Depois de PR-3:** rodar a fixture inteira (`LINHAS_R2 = 150`), calcular as cotações (editor de linhas ou recálculo em segundo plano; o README da fixture registra qual funcionou), conferir os cenários 1 a 11, 13 a 15, R1 a R3 e C7, C8, C11 a C14.
+- **Pontos de configuração do CPQ que o build não conseguiu exercitar e que podem exigir ajuste de registro (sem voltar ao gate):**
+  1. condição "vazio" e "diferente de vazio" feitas com valor em branco (regras 03, 05, 06 e 07). Plano B: fórmula testada (`SBQQ__TestedFormula__c`);
+  2. ações da regra 01 "limpar" com valor em branco. Plano B: uma ação com fórmula que resulte em vazio;
+  3. sentido do operador na consulta de vigência (`StartDate__c` menor ou igual à data da cotação). Plano B: inverter o operador;
+  4. fórmula de ação com `ROUND` e `BLANKVALUE` (R2 do design): o CPQ gravou as 46 ações sem erro, mas só o cálculo confirma a avaliação;
+  5. fórmula cruzada da linha `GoodsOrigin__c` em linha nova (R1 do design);
+  6. o design supõe que o CPQ grave os campos como o usuário que calcula (sem edição de campo, valor não salvo): o verificador deve provar com e sem `PS_Comercial_ImpostosCotacao`.
+- **Estrutural, já provado aqui:** existência dos componentes (acima); `Protheus` alterado só com o bloco novo (conferido por retrieve); layouts, field set e picklists na org (retrieve).
+- **Prova na QA, não no build:** documento gerado com o modelo "Eplast" real (a dev só tem o sintético), aprovação de preço, pedido ao Protheus, medida da maior cotação real.
+
+## Conferência da skill `construir-flow` (checklist)
+
+- [x] Cada critério tem componente nomeado (tabela acima e plano de prova do design, seção 6).
+- [x] Não há Flow; não se aplicam laço, ramo padrão, tela, caminho de falha.
+- [x] Deploy na dev passou (dry-run e real) e os componentes existem na org (Tooling API e `COUNT()`), não suposto.
+- [x] "Versões e ativação" preenchida.
+- [x] Pré-requisitos que o build não resolve estão no topo, com dono.
+- [x] Campo novo em todos os layouts do objeto: `Product2` tem 2 layouts (ambos), `SBQQ__Quote__c` tem 1 (o `SBQQ__Quote Layout` da lista, usado pela página `Cota_o_P_gina_de_registro2`), field set do editor de linhas.
+- [x] Permission set aditivo: `Protheus` só ganhou um bloco; nenhum perfil alterado. Todo campo e objeto criado está em permission set da demanda, **menos os campos obrigatórios das tabelas**, que a plataforma proíbe listar em `fieldPermissions` (vêm com a permissão do objeto).
+- [x] Quem não tem a permissão vê o quê: sem `PS_Comercial_ImpostosCotacao` o vendedor não vê as colunas e o bloco da cotação e o cálculo não grava, sem aviso (R6 do design, passo P5). Mesma regra vale para o próprio usuário da esteira hoje.
+- [x] Descrição preenchida em todo componente criado.
+- [x] `carga-e-migracao`: parâmetros em objeto editável pelo cliente (motivo no design, seção 1); nenhum Id fixo; passos manuais com dono e org acima; carga em registros existentes: nenhuma (campo novo nasce vazio, PA-7).
+- [x] Análise estática (`dx-code-analyzer-run`): **não se aplica**. Plugin presente, mas a demanda não cria `.cls`, `.trigger`, `.flow-meta.xml` nem LWC; os `.apex` são scripts de carga e fixture fora de `force-app/`. Nenhuma violação a registrar.
+
+## Passos manuais (resumo para QAS e produção; detalhe na seção 9 do documento técnico)
+
+Q1 esteira implanta a metadata na QAS, incluindo os picklists do CPQ · Q2 consultor atribui os permission sets (PR-3) e designa o usuário de C11 (PR-4) · Q3 consultor roda `carga/cpq-config.apex` (`ATIVO = true`) e `carga/tabelas-aliquotas.apex`, e altera o modelo "Eplast" · Q4 TOTVS liga o envio da origem (PR-2) · Q5 sessão de QA. Produção: P1 a P9 do documento técnico, com `ATIVO = false` na carga das regras, tabelas só com valores conferidos (`INCLUIR_GO_AC = true`).
+
+## Plano de rollback
+
+Desativar as 7 regras (`SBQQ__Active__c = false`): os campos novos ficam vazios nas próximas cotações e nada mais muda. Campos, objetos e layouts ficam sem uso (remoção é demanda própria). Dados da dev: scripts de limpeza e os `DELETE` anotados no topo de cada script de carga.

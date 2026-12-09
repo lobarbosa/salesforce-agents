@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>TaxWarningMessage__c</fullName>
+    <description>Mensagem para o vendedor quando há linha sem cálculo de IBS e CBS.</description>
+    <externalId>false</externalId>
+    <formula>IF(TaxWarningLines__c &gt; 0, TEXT(TaxWarningLines__c) &amp; " linha(s) sem cálculo de IBS e CBS: confira a origem do produto, a UF de cobrança do cliente e as tabelas de alíquotas.", "")</formula>
+    <inlineHelpText>Quantas linhas estão sem cálculo e o que conferir.</inlineHelpText>
+    <label>Mensagem de aviso de IBS e CBS</label>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+</CustomField>

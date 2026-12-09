@@ -23,6 +23,7 @@ Regras:
 | `opportunity.apex` | Conta + Oportunidade (tipo Industria), aberta | `ProtheusSellerId__c` no proprietário | EPLAST-26 |
 | `conta-oportunidade-ganha.apex` | Filial, condição de pagamento, 5 contas com contato e oportunidades Fechado/Ganho (alimenta `LastPurchase__c`) | `ProtheusSellerId__c` no proprietário | EPLAST-36 |
 | `pedido-com-produto.apex` | Produto, entrada de catálogo, Pedido com item | a conta de `conta-oportunidade-ganha.apex` | EPLAST-36 |
+| `cotacao-cpq-ibscbs.apex` (+ `cotacao-cpq-ibscbs-limpar.apex`) | Filiais SP/GO/ES, 8 contas, 3 oportunidades, 12 produtos `TESTE62-*` (origens 0 a 8, sem origem, IPI 5 e 9,75), cotações C1 a C9 e R2 (150 linhas, parâmetro `LINHAS_R2`) | `PS_Comercial_ImpostosCotacao` atribuído a quem roda (o Apex só enxerga `GoodsOrigin__c` com a permissão de campo), `ProtheusSellerId__c` no executor, tabelas e regras da EPLAST-62 carregadas | EPLAST-62: estrutura provada na dev (14 cotações, 172 linhas, limpeza zerou); a gravação da origem e o cálculo ficam para a verificação, depois da atribuição do permission set |
 
 Cada script diz no topo como apagar o que criou. Os nomes trazem o ID da demanda que o
 provou; ao reutilizar, troque pelo ID da sua demanda.

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>TaxWarning__c</fullName>
+    <description>Aviso gravado pela regra IBSCBS 07 quando falta origem, UF de cobrança ou alíquota. Vazio quando o cálculo foi feito.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Texto de aviso quando IBS e CBS não puderam ser calculados.</inlineHelpText>
+    <label>Aviso de IBS e CBS</label>
+    <length>255</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+</CustomField>

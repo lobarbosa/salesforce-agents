@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>NetPriceExICMS__c</fullName>
+    <description>Preço de lista sem ICMS (6 casas), gravado pelas regras IBSCBS 05 e 06.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Preço de lista menos o ICMS.</inlineHelpText>
+    <label>Preço sem ICMS</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>6</scale>
+    <trackHistory>false</trackHistory>
+    <type>Currency</type>
+</CustomField>

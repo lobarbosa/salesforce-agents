@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ICMSRate__c</fullName>
+    <description>Alíquota de ICMS aplicada à linha, gravada pelas regras IBSCBS 02 e 03. Informativo.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Alíquota de ICMS do par de UFs (ou 4% do importado).</inlineHelpText>
+    <label>Alíquota de ICMS (%)</label>
+    <precision>5</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <type>Percent</type>
+</CustomField>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PISCOFINSRate__c</fullName>
+    <description>PIS e COFINS (%) da vigência da data de referência da cotação, copiada pela regra IBSCBS 04.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Copiada da tabela de alíquotas de IBS e CBS.</inlineHelpText>
+    <label>PIS e COFINS (%)</label>
+    <precision>7</precision>
+    <required>false</required>
+    <scale>4</scale>
+    <trackHistory>false</trackHistory>
+    <type>Percent</type>
+</CustomField>

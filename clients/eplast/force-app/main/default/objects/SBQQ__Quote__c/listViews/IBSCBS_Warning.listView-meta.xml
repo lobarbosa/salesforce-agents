@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IBSCBS_Warning</fullName>
+    <columns>NAME</columns>
+    <columns>SBQQ__Account__c</columns>
+    <columns>TaxWarningLines__c</columns>
+    <columns>TaxWarningMessage__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>TaxWarningLines__c</field>
+        <operation>greaterThan</operation>
+        <value>0</value>
+    </filters>
+    <label>Cotações com aviso de IBS e CBS</label>
+</ListView>

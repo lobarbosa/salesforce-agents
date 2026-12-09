@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PISCOFINSIncludesICMS__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Desmarcado (padrão): PIS e COFINS incidem sobre o preço sem ICMS. Marcado: sobre o preço com ICMS. Premissa PD-1 da EPLAST-62.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Desmarcado = base sem ICMS (padrão). Marque só se o fiscal confirmar a base com ICMS.</inlineHelpText>
+    <label>PIS e COFINS sobre preço com ICMS</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

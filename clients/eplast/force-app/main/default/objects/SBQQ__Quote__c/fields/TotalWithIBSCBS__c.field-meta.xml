@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>TotalWithIBSCBS__c</fullName>
+    <description>Total de hoje (SBQQ__NetAmount__c, com IPI) mais total de IBS e CBS. Vazio se houver linha com aviso ou nenhuma linha (PD-4).</description>
+    <externalId>false</externalId>
+    <formula>IF(OR(TaxWarningLines__c &gt; 0, SBQQ__LineItemCount__c = 0), NULL, SBQQ__NetAmount__c + TotalIBS__c + TotalCBS__c)</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+    <inlineHelpText>Total com IPI mais IBS e CBS. Vazio quando alguma linha não foi calculada.</inlineHelpText>
+    <label>Total com IBS e CBS</label>
+    <precision>18</precision>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <type>Currency</type>
+</CustomField>

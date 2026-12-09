@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>GoodsOrigin__c</fullName>
+    <description>Origem do produto (0 a 8), lida do cadastro do produto. Usada pela regra IBSCBS 03 (importado a 4%).</description>
+    <externalId>false</externalId>
+    <formula>TEXT(SBQQ__Product__r.GoodsOrigin__c)</formula>
+    <inlineHelpText>Origem da mercadoria do produto. Vazia: a linha fica com aviso.</inlineHelpText>
+    <label>Origem da mercadoria</label>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+</CustomField>

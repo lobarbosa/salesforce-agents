@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>GoodsOrigin__c</fullName>
+    <description>Origem da mercadoria (0 a 8, tabela fiscal do Protheus). Enviada pela TOTVS ou por carga de contingência. Lida pela regra de preço IBSCBS 03. Lista restrita: valor fora de 0-8 é recusado (EPLAST-62).</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Origem fiscal do produto: o dígito de 0 a 8. Vazio: a cotação mostra aviso de IBS e CBS.</inlineHelpText>
+    <label>Origem da mercadoria</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>0</fullName>
+                <default>false</default>
+                <label>0 - Nacional</label>
+            </value>
+            <value>
+                <fullName>1</fullName>
+                <default>false</default>
+                <label>1 - Estrangeira, importação direta</label>
+            </value>
+            <value>
+                <fullName>2</fullName>
+                <default>false</default>
+                <label>2 - Estrangeira, adquirida no mercado interno</label>
+            </value>
+            <value>
+                <fullName>3</fullName>
+                <default>false</default>
+                <label>3 - Nacional, conteúdo de importação acima de 40% e até 70%</label>
+            </value>
+            <value>
+                <fullName>4</fullName>
+                <default>false</default>
+                <label>4 - Nacional, processo produtivo básico</label>
+            </value>
+            <value>
+                <fullName>5</fullName>
+                <default>false</default>
+                <label>5 - Nacional, conteúdo de importação até 40%</label>
+            </value>
+            <value>
+                <fullName>6</fullName>
+                <default>false</default>
+                <label>6 - Estrangeira, importação direta, sem similar nacional</label>
+            </value>
+            <value>
+                <fullName>7</fullName>
+                <default>false</default>
+                <label>7 - Estrangeira, mercado interno, sem similar nacional</label>
+            </value>
+            <value>
+                <fullName>8</fullName>
+                <default>false</default>
+                <label>8 - Nacional, conteúdo de importação acima de 70%</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
