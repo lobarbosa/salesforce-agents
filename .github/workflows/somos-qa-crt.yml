@@ -19,6 +19,8 @@ jobs:
           openssl rsa -in server.key -check -noout
           openssl req -new -x509 -sha256 -days 730 -key server.key -out server.crt -subj "/CN=sbx-somos-agility-qa"
           openssl x509 -in server.crt -noout -subject -enddate -fingerprint -sha256
+          echo "----- CERTIFICADO PUBLICO -----"
+          cat server.crt
           rm -f server.key
       - uses: actions/upload-artifact@v4
         with:
