@@ -1,0 +1,27 @@
+# Temporário: deriva o certificado público (server.crt) da chave JWT já guardada no
+# Environment somos-agility-qa, para recriar a Connected App da QA depois do refresh.
+# Só o certificado sai do runner; a chave privada é apagada no fim. Não vai para a main.
+name: Certificado JWT da QA da Somos
+on:
+  push:
+    branches: [claude/somos-qa-crt-*]
+permissions:
+  contents: read
+jobs:
+  crt:
+    runs-on: ubuntu-latest
+    environment: somos-agility-qa
+    steps:
+      - name: Derivar o certificado da chave guardada
+        run: |
+          umask 077
+          echo "${{ secrets.SF_JWT_KEY }}" > server.key
+          openssl rsa -in server.key -check -noout
+          openssl req -new -x509 -sha256 -days 730 -key server.key -out server.crt -subj "/CN=sbx-somos-agility-qa"
+          openssl x509 -in server.crt -noout -subject -enddate -fingerprint -sha256
+          rm -f server.key
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-crt-somos-agility-qa
+          path: server.crt
+          retention-days: 3
