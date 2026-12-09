@@ -262,3 +262,24 @@ Não há entrega parecida no histórico do RAG com estimativa de CPQ fiscal: a f
 ---
 
 Análise pronta. Preciso da sua validação antes de acionar o arquiteto. A demanda não deve ir ao design sem as respostas de P-B1 a P-B4, porque o cálculo de PIS e COFINS de 2026 e a lista de origens com 4% mudam a arquitetura da tabela de alíquotas e a regra de preço.
+
+## Decisão do responsável (09/12/2026, Leonardo Barbosa): escopo é a versão final do documento técnico
+
+**Achado:** esta análise partiu do texto da demanda, que transcreve uma versão anterior do documento técnico (04/12, revista em 09/12). O escopo aprovado pela Eplast, com a proposta de 180 horas, é a **versão final de 07/12**, transcrita em `insumo-documento-tecnico-versao-final.md` nesta pasta, com as respostas da Eplast de 09/12 na seção 11. As respostas 1 a 12 da Eplast são as pendências P1 a P12 dessa versão.
+
+**Decisão:** o recon, o design e o documento técnico da demanda seguem `insumo-documento-tecnico-versao-final.md`. Onde ele diverge do texto da demanda, vale ele. As divergências que mudam o desenho:
+
+- **Valores gravados pelas regras de preço**, não por fórmula (seção 6.4): 4 regras novas depois das 3 atuais (conversão de unidades e IPI), na ordem da seção 6.6.
+- **Total com IBS e CBS = total de hoje, que já inclui o IPI, + IBS + CBS**; o preço sem ICMS parte do preço de lista, sem IPI; IBS e CBS não entram no preço líquido (seção 2.1).
+- **Sem espelho na cotação padrão:** os Flows de sincronização com a cotação padrão não mudam (seções 1 e 6.8).
+- **Telas e documento:** colunas na edição de linhas, bloco "Impostos (informativo)" na página da cotação e documento "Eplast" com IBS, CBS, os dois totais e a nota informativa de 2026 (seção 6.7).
+- **Duas fases:** esta demanda é a fase 1 (produção até 22/12). A fase 2 (origem automática pela integração e segurança da integração) é a EPLAST-63.
+
+**Perguntas bloqueantes desta análise:**
+
+- **P-B1 (item 3):** é a pendência P3, o arredondamento do Protheus. Enviada ao Luiz em 09/12, prazo 11/12. Até a resposta, vale a premissa PA-2 (por linha, 2 casas), e o cenário 12 confere em janeiro.
+- **P-B2 (PIS e COFINS de 2026):** continua aberta. Enviada à Eplast e ao Luiz em 09/12, prazo 11/12.
+- **P-B3 (origens com 4%):** resolvida pela resposta 6: todos os códigos da tabela 5.2 configurados; 4% para as origens 1, 2, 3 e 8; 0, 4, 5, 6 e 7 seguem a tabela.
+- **P-B4 (DIFAL):** resolvida: fora do escopo na versão final (seção 1).
+
+**O que a verificação e o QA provam:** os 15 cenários da seção 8 do insumo. O cenário 12 (comparação com o Protheus de QA) fica para janeiro, pela resposta 10.
