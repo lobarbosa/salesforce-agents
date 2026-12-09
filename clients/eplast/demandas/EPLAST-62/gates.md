@@ -15,3 +15,13 @@ no repositório hoje não é o que aquela pessoa aprovou.
 - **Commit:** `9b762762`
 - **Artefatos revisados:**
   - `01-analise.md` — sha256 `03657b42d1738470` (29478 bytes)
+
+## aguardando_gate_design
+
+- **Aprovado por:** Leonardo Barbosa (via Claude)
+- **Quando:** 2026-12-09T19:56:06.620258+00:00
+- **Commit:** `8f82f0b4`
+- **Artefatos revisados:**
+  - `02-recon.md` — sha256 `29c31fc3bb55c4cd` (16992 bytes)
+  - `03-documento-tecnico.md` — sha256 `f7a23be0f01160cd` (29520 bytes)
+  - `03-design.md` — sha256 `ae6f4ee6300080e8` (36975 bytes)
