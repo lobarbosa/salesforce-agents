@@ -283,3 +283,17 @@ Análise pronta. Preciso da sua validação antes de acionar o arquiteto. A dema
 - **P-B4 (DIFAL):** resolvida: fora do escopo na versão final (seção 1).
 
 **O que a verificação e o QA provam:** os 15 cenários da seção 8 do insumo. O cenário 12 (comparação com o Protheus de QA) fica para janeiro, pela resposta 10.
+
+## Respostas do Luiz (TOTVS), 09/12/2026
+
+- **Item 3 (arredondamento):** manter a regra atual do Protheus, 2 casas decimais. Fecha **P-B1** e confirma a premissa PA-2 (por linha, 2 casas). O cenário 12, em janeiro, confere se o Protheus arredonda por item ou no total; se divergir, o ajuste fica só no cálculo da linha.
+- **Item 8 (origem pela API de produtos):** a TOTVS grava o produto pela API REST padrão do Salesforce: `POST /services/data/v60.0/sobjects/Product2/` para criar e `PATCH /services/data/v60.0/sobjects/Product2/ProtheusId__c/<código>` para alterar (upsert pela chave externa). Não há código do Salesforce no meio: basta o campo novo existir em `Product2` e o usuário da integração ter permissão de edição nele. A TOTVS leva **4 horas** para passar a enviar o campo, já com os testes de integração, depois que o campo existir.
+
+**Efeito no desenho:**
+
+1. A origem pela integração **cabe na fase 1**: o campo e a permissão do usuário da integração saem no build desta demanda, e a TOTVS liga o envio na QAS antes do QA. A carga por arquivo vira contingência e serve só para os produtos que já existem, se a TOTVS não reenviar todos.
+2. **Formato do campo:** a TOTVS sugeriu texto de 20 posições. O design decide entre lista de opções restrita com os valores `0` a `8` (rejeita valor fora da tabela 5.2) e texto. Nos dois casos a TOTVS envia só o dígito do código, sem a descrição. O formato fechado vai para a TOTVS junto com o nome da API do campo.
+3. **Usuário da integração:** o recon identifica qual usuário grava `Product2` e qual permission set dá a ele a edição do campo novo. Nenhum perfil é alterado.
+4. A EPLAST-63 (fase 2) fica com a segurança da integração (Named Credential e https) e os ajustes de janeiro.
+
+**Ainda em aberto:** P-B2 (alíquotas de PIS e COFINS de 2026 e se incidem sobre o preço com ou sem ICMS), com a Eplast e o Luiz, prazo 11/12.
