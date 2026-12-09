@@ -9,6 +9,7 @@ import type { CurrentUsuario } from "@/lib/current-user";
 import { ConhecimentoTab } from "@/components/ConhecimentoTab";
 import { ConexaoTab } from "@/components/ConexaoTab";
 import { ContratoTab } from "@/components/ContratoTab";
+import type { ProjetoAvulso } from "@/components/ProjetosAvulsos";
 import type { DemandaDoProgresso } from "@/lib/contrato";
 import { DemandasTab } from "@/components/DemandasTab";
 import type { PessoaDoTime } from "@/lib/dono";
@@ -26,6 +27,7 @@ export function ClientDetail({
   horas,
   demandasPorEntregavel,
   demandasDoProgresso,
+  projetos = [],
   initialTab,
   openDemandId,
   bloqueiosExclusao = [],
@@ -38,6 +40,8 @@ export function ClientDetail({
   horas: MesDeHoras[];
   demandasPorEntregavel: Record<string, { total: number; entregues: number }>;
   demandasDoProgresso: DemandaDoProgresso[];
+  /** Projetos vendidos à parte do contrato principal (model Projeto). */
+  projetos?: ProjetoAvulso[];
   demandas: DemandaCompleta[];
   usuario: CurrentUsuario;
   initialTab?: Tab;
@@ -156,6 +160,7 @@ export function ClientDetail({
               horas={horas}
               demandasPorEntregavel={demandasPorEntregavel}
               demandasDoProgresso={demandasDoProgresso}
+            projetos={projetos}
               canManage={false}
             />
           </div>
@@ -284,6 +289,7 @@ export function ClientDetail({
             horas={horas}
             demandasPorEntregavel={demandasPorEntregavel}
               demandasDoProgresso={demandasDoProgresso}
+            projetos={projetos}
             canManage={podeGerenciarClientes}
           />
         </div>
@@ -303,6 +309,7 @@ export function ClientDetail({
             usuarioEmail={usuario.email}
             isAdmin={usuario.role === "admin"}
             equipe={equipe}
+            projetos={projetos}
           />
         </div>
       )}

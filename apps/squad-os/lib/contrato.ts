@@ -314,3 +314,82 @@ export function legendaDoProgresso(p: Progresso): string {
 }
 
 export type ContratoCompleto = Contrato & { entregaveis: Entregavel[] };
+
+// --- Projetos avulsos (model Projeto) -------------------------------------
+
+/** O que já está guardado de um projeto avulso, no formato da montagem. */
+export interface ProjetoGuardado {
+  nome: string;
+  escopo: string;
+  inicioEm: Date | null;
+  fimPrevistoEm: Date | null;
+  horasContratadas: number;
+  encerradoEm: Date | null;
+}
+
+export type DadosDoProjeto = ProjetoGuardado;
+
+/**
+ * Monta o projeto a gravar a partir do corpo do POST/PUT. Mesma regra do
+ * contrato: campo ausente mantém o valor guardado. Nome é obrigatório.
+ * `encerrado` (booleano) liga e desliga `encerradoEm`.
+ */
+export function montarDadosDoProjeto(
+  body: Record<string, unknown>,
+  atual: ProjetoGuardado | null,
+  agora: Date = new Date()
+): DadosDoProjeto {
+  const manter = <T>(recebido: unknown, guardado: T, converter: (v: unknown) => T): T =>
+    recebido === undefined ? guardado : converter(recebido);
+
+  const nome = manter(body.nome, atual?.nome ?? "", (v) => String(v ?? "").trim().slice(0, 200));
+  if (!nome) throw new ContratoInvalidoError("o projeto precisa de um nome");
+
+  const horasContratadas = manter(body.horasContratadas, atual?.horasContratadas ?? 0, (v) =>
+    Math.round(Number(v) || 0)
+  );
+  if (horasContratadas < 0 || horasContratadas > HORAS_MAX) {
+    throw new ContratoInvalidoError(`horas contratadas fora da faixa (0 a ${HORAS_MAX})`);
+  }
+
+  const inicioEm = manter(body.inicioEm, atual?.inicioEm ?? null, dataOuNull);
+  const fimPrevistoEm = manter(body.fimPrevistoEm, atual?.fimPrevistoEm ?? null, dataOuNull);
+  if (inicioEm && fimPrevistoEm && fimPrevistoEm < inicioEm) {
+    throw new ContratoInvalidoError("o fim previsto não pode ser antes do início");
+  }
+
+  const encerradoEm =
+    body.encerrado === undefined
+      ? atual?.encerradoEm ?? null
+      : body.encerrado
+        ? atual?.encerradoEm ?? agora
+        : null;
+
+  return {
+    nome,
+    escopo: manter(body.escopo, atual?.escopo ?? "", (v) => String(v ?? "").trim().slice(0, 4000)),
+    inicioEm,
+    fimPrevistoEm,
+    horasContratadas,
+    encerradoEm,
+  };
+}
+
+/**
+ * Progresso de um projeto avulso: média do avanço das demandas dele que não
+ * foram canceladas, cada uma com peso 1. Aqui entra demanda de qualquer tipo:
+ * o que a liga ao projeto é a escolha explícita, não o tipo.
+ */
+export function progressoDoProjetoAvulso(demandas: Pick<Demanda, "status">[]): {
+  pct: number;
+  demandas: number;
+  demandasEntregues: number;
+} {
+  const validas = demandas.filter((d) => d.status !== "cancelada");
+  const soma = validas.reduce((s, d) => s + (AVANCO_POR_STATUS[d.status] ?? 0), 0);
+  return {
+    pct: validas.length === 0 ? 0 : Math.round((soma / validas.length) * 100),
+    demandas: validas.length,
+    demandasEntregues: validas.filter((d) => d.status === "entregue").length,
+  };
+}

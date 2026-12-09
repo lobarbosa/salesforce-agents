@@ -133,6 +133,8 @@ model Client {
 
   ambientes AmbienteOrg[]
   contrato  Contrato?
+  // Projetos vendidos à parte do contrato principal (ver model Projeto).
+  projetos  Projeto[]
   demandas  Demanda[]
   usuarios  Usuario[]
   ragChunks RagChunk[]
@@ -369,6 +371,12 @@ model Demanda {
   entregavelId String?     @map("entregavel_id")
   entregavel   Entregavel? @relation(fields: [entregavelId], references: [id], onDelete: SetNull)
 
+  // Projeto avulso a que a demanda pertence, quando foi vendida fora do
+  // contrato principal. Demanda com projeto não entra no progresso do contrato
+  // principal: entra no do projeto dela.
+  projetoId String?  @map("projeto_id")
+  projeto   Projeto? @relation(fields: [projetoId], references: [id], onDelete: SetNull)
+
   // Preenchidos pelo sync de volta (/api/sync/demanda), a cada execução de
   // run-demand.yml. Sem isso o quadro mostra a etapa do momento em que a
   // demanda foi materializada e uma etapa que falhou fica indistinguível de
@@ -462,6 +470,7 @@ model Demanda {
   @@index([clientId])
   @@index([status])
   @@index([entregavelId])
+  @@index([projetoId])
   @@index([clientId, origemAssessmentId])
   @@index([donoId])
   @@map("demandas")
@@ -618,6 +627,34 @@ model Contrato {
   atualizadoEm DateTime @updatedAt @map("atualizado_em")
 
   @@map("contratos")
+}
+
+// Projeto vendido à parte do contrato principal do cliente (decisão de
+// 2026-12-09: o ajuste de IBS e CBS da Eplast é um projeto próprio, e o
+// contrato da Eplast já é o da implantação de IA). O contrato continua um por
+// cliente e define AMS ou projeto; aqui ficam os projetos a mais, cada um com
+// nome, escopo, datas, horas e as demandas dele. O progresso sai das demandas,
+// como no contrato (lib/contrato.ts).
+model Projeto {
+  id       String @id @default(cuid())
+  clientId String @map("client_id")
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  nome             String
+  escopo           String    @default("")
+  inicioEm         DateTime? @map("inicio_em")
+  fimPrevistoEm    DateTime? @map("fim_previsto_em")
+  horasContratadas Int       @default(0) @map("horas_contratadas")
+  // Projeto encerrado sai da lista de escolha no card, mas fica no histórico.
+  encerradoEm      DateTime? @map("encerrado_em")
+
+  demandas Demanda[]
+
+  criadoEm     DateTime @default(now()) @map("criado_em")
+  atualizadoEm DateTime @updatedAt @map("atualizado_em")
+
+  @@index([clientId])
+  @@map("projetos")
 }
 
 // O que foi vendido, item a item. É a lista que o agente `planejador` lê pra

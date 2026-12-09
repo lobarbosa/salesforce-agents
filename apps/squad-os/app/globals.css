@@ -1703,3 +1703,9 @@ a.badge-tipo.recorrente:hover { text-decoration: underline; }
 .contrato-assinado { margin-top: 1rem; }
 .linha-parcela { display: flex; gap: 0.8rem; align-items: flex-end; flex-wrap: wrap; margin-bottom: 0.4rem; }
 .linha-parcela label { flex: 1 1 9rem; }
+
+/* Outros projetos (components/ProjetosAvulsos.tsx): cada projeto avulso é um
+   cartão dentro do bloco, separado do seguinte por uma linha. */
+.projeto-avulso { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.8rem 0; border-top: 1px solid var(--border); }
+.projeto-avulso:first-of-type { border-top: 0; padding-top: 0; }
+.projeto-avulso h4 { margin: 0; font-size: 1rem; }

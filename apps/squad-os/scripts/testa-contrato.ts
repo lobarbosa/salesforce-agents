@@ -9,6 +9,9 @@ import {
   progressoDoProjeto,
   AVANCO_POR_STATUS,
   type DemandaDoProgresso,
+  montarDadosDoProjeto,
+  progressoDoProjetoAvulso,
+  type ProjetoGuardado,
 } from "@/lib/contrato";
 
 const guardado = (p: Partial<ContratoGuardado> = {}): ContratoGuardado => ({
@@ -176,6 +179,51 @@ caso("progresso: toda etapa tem avanço entre 0 e 1 e não anda para trás", () 
     assert.ok(AVANCO_POR_STATUS[s] > 0 && AVANCO_POR_STATUS[s] <= 1);
     if (i) assert.ok(AVANCO_POR_STATUS[s] > AVANCO_POR_STATUS[ordem[i - 1]]);
   });
+});
+
+// --- Projetos avulsos (model Projeto) ---
+
+const projGuardado = (p: Partial<ProjetoGuardado> = {}): ProjetoGuardado => ({
+  nome: "IBS e CBS", escopo: "cotação", inicioEm: null, fimPrevistoEm: null,
+  horasContratadas: 100, encerradoEm: null, ...p,
+});
+
+caso("projeto: nome é obrigatório na criação", () => {
+  assert.throws(() => montarDadosDoProjeto({}, null), ContratoInvalidoError);
+  assert.throws(() => montarDadosDoProjeto({ nome: "   " }, null), ContratoInvalidoError);
+  assert.equal(montarDadosDoProjeto({ nome: " Ajuste fiscal " }, null).nome, "Ajuste fiscal");
+});
+
+caso("projeto: PUT parcial mantém o que não veio", () => {
+  const d = montarDadosDoProjeto({ horasContratadas: 80 }, projGuardado());
+  assert.equal(d.nome, "IBS e CBS");
+  assert.equal(d.escopo, "cotação");
+  assert.equal(d.horasContratadas, 80);
+});
+
+caso("projeto: horas fora da faixa e fim antes do início são recusados", () => {
+  assert.throws(() => montarDadosDoProjeto({ horasContratadas: -1 }, projGuardado()), ContratoInvalidoError);
+  assert.throws(
+    () => montarDadosDoProjeto({ inicioEm: "2026-12-20", fimPrevistoEm: "2026-12-10" }, projGuardado()),
+    ContratoInvalidoError
+  );
+});
+
+caso("projeto: encerrar grava a data uma vez; reabrir limpa", () => {
+  const agora = new Date("2026-12-22T12:00:00Z");
+  const fechado = montarDadosDoProjeto({ encerrado: true }, projGuardado(), agora);
+  assert.equal(fechado.encerradoEm?.toISOString(), agora.toISOString());
+  const deNovo = montarDadosDoProjeto({ encerrado: true }, projGuardado({ encerradoEm: agora }), new Date());
+  assert.equal(deNovo.encerradoEm?.toISOString(), agora.toISOString());
+  assert.equal(montarDadosDoProjeto({ encerrado: false }, projGuardado({ encerradoEm: agora })).encerradoEm, null);
+});
+
+caso("projeto: progresso é a média das demandas, sem as canceladas, de qualquer tipo", () => {
+  const p = progressoDoProjetoAvulso([{ status: "entregue" }, { status: "analise" }, { status: "cancelada" }]);
+  assert.equal(p.demandas, 2);
+  assert.equal(p.demandasEntregues, 1);
+  assert.equal(p.pct, 55);
+  assert.equal(progressoDoProjetoAvulso([]).pct, 0);
 });
 
 console.log(falhas === 0 ? "\ntodos ok" : `\n${falhas} falha(s)`);

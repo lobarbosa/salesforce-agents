@@ -1,5 +1,6 @@
 "use client";
 
+import { ProjetoDaDemanda } from "@/components/ProjetoDaDemanda";
 import { exigeRiscoAceito, lerVereditoQa, orgEhDeQa } from "@/lib/qa-veredito";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -39,6 +40,7 @@ export function DemandModal({
   isAdmin,
   visaoCliente = false,
   equipe = [],
+  projetos = [],
   onClose,
 }: {
   demanda: DemandaCompleta;
@@ -49,6 +51,8 @@ export function DemandModal({
   visaoCliente?: boolean;
   /** Quem pode ser dono (lib/dono.ts) — vazio para o cliente. */
   equipe?: PessoaDoTime[];
+  /** Projetos avulsos do cliente (model Projeto) — vazio para o cliente. */
+  projetos?: { id: string; nome: string; encerradoEm: Date | string | null }[];
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -203,6 +207,9 @@ export function DemandModal({
         <span>criada por {demanda.autor || "—"}</span>
         <span>{timeAgo(demanda.criadoEm)}</span>
         <DonoDaDemanda demandaId={demanda.id} dono={demanda.dono} equipe={equipe} canManage={canManage} />
+        {canManage && !visaoCliente && (
+          <ProjetoDaDemanda demandaId={demanda.id} projetoId={demanda.projetoId ?? null} projetos={projetos} />
+        )}
       </div>
 
       <div className="demanda-texto">{demanda.texto || "(sem descrição)"}</div>
