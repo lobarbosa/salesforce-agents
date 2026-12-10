@@ -1,15 +1,16 @@
 // EPLAST-62 · Carga das tabelas de alíquota: ICMSRate__c (81 pares: filiais SP, GO e ES x 27 UFs) e IBSCBSRate__c (2026).
 // Fonte dos valores: referência do insumo 5.1 (SP: 7% para N, NE, CO e ES e 12% para S e SE; GO e ES: 12% para qualquer UF;
-//   ES x ES = 7% com benefício). Alíquotas INTERNAS (SP, GO, ES) e PIS/COFINS de 2026 são valores de TESTE: o fiscal da Eplast confirma.
+//   ES x ES = 7% com benefício). Alíquotas INTERNAS (SP, GO, ES) são valores de TESTE: o fiscal da Eplast confirma. PIS/COFINS de 2026 = 0 (decisão da Eplast, 10/12).
 // Idempotente: confere antes de gravar (chave: UF origem + UF destino + início da vigência; IBSCBSRate__c: início da vigência).
 // Rodar UMA vez por org: sf apex run -f tabelas-aliquotas.apex -o <alias da esteira>. Quem roda precisa de PS_Fiscal_TabelaImpostos
 //   (criar e editar nas duas tabelas); sem a permissão de campo, os campos opcionais (redução, benefício) ficam de fora e o script avisa.
-// Dev e QAS: GO x AC fica de fora de propósito (cenário C6, par sem linha) e PIS/COFINS de teste. Produção: INCLUIR_GO_AC = true,
-//   valores conferidos pelo fiscal (PR-6) e PIS/COFINS da Eplast (PR-5); não rodar este arquivo em produção sem essa conferência.
+// Dev e QAS: GO x AC fica de fora de propósito (cenário C6, par sem linha). Produção: INCLUIR_GO_AC = true,
+//   valores conferidos pelo fiscal (PR-6); não rodar este arquivo em produção sem essa conferência.
 // Desfazer: DELETE [SELECT Id FROM ICMSRate__c]; DELETE [SELECT Id FROM IBSCBSRate__c]; (só se a tabela era vazia antes da carga).
 Boolean INCLUIR_GO_AC = false;
-Decimal PIS_2026 = 0.65;     // TESTE
-Decimal COFINS_2026 = 3.00;  // TESTE
+// Sem PIS e COFINS na base em 2026 (decisão da Eplast, 10/12): base de IBS e CBS = preço sem ICMS.
+Decimal PIS_2026 = 0;
+Decimal COFINS_2026 = 0;
 Date INI = Date.newInstance(2026, 12, 1);
 Date FIM = Date.newInstance(2099, 12, 31);
 

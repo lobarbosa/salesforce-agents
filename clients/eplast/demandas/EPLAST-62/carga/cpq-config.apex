@@ -6,6 +6,8 @@
 // Produção: rodada pelo consultor com ATIVO = false; ativa depois da conferência (passo P8).
 // Desfazer: SBQQ__Active__c = false nas 7 regras, ou apagar as regras 'IBSCBS 0%' (filhos saem em cascata).
 Boolean ATIVO = true;
+// Sem PIS e COFINS em 2026 (decisão da Eplast, 10/12): a IBSCBS 06 (base com ICMS) é carregada INATIVA; a IBSCBS 05 calcula sobre o preço sem ICMS.
+Set<String> INATIVAS = new Set<String>{'IBSCBS 06 - Calcular (PIS e COFINS sobre preço com ICMS)'};
 
 String EV = 'After Calculate';
 String ICMS = 'ICMSRate__c';
@@ -99,7 +101,7 @@ for (SBQQ__PriceRule__c r : [SELECT Name FROM SBQQ__PriceRule__c WHERE Name LIKE
 Map<String, SBQQ__PriceRule__c> novas = new Map<String, SBQQ__PriceRule__c>();
 for (List<String> r : rules) {
   if (existentes.contains(r[0])) continue;
-  novas.put(r[0], new SBQQ__PriceRule__c(Name = r[0], SBQQ__Active__c = ATIVO, SBQQ__TargetObject__c = 'Calculator',
+  novas.put(r[0], new SBQQ__PriceRule__c(Name = r[0], SBQQ__Active__c = (ATIVO && !INATIVAS.contains(r[0])), SBQQ__TargetObject__c = 'Calculator',
     SBQQ__EvaluationEvent__c = EV, SBQQ__EvaluationOrder__c = Decimal.valueOf(r[1]), SBQQ__ConditionsMet__c = (r[2] == 'Custom' ? 'All' : r[2]),
     SBQQ__LookupObject__c = r[4]));
 }

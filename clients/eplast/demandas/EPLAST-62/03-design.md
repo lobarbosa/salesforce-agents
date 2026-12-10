@@ -358,3 +358,15 @@ O responsável fez uma nova atribuição de acesso na `sbx-eplast-dev` e pediu o
 A correção da rodada 2 do QA (`IBSCBS 06`, condição sobre o campo de texto `PISCOFINSBase__c`) muda metadata e registro. O deploy da esteira leva só a metadata; as regras da QAS continuam na versão antiga até o consultor apagar as 7 regras `IBSCBS 0%` e rodar de novo `carga/cpq-config.apex` (o script pula regra que já existe pelo nome).
 
 **Na abertura da próxima sessão de QA,** antes de calcular, o QA confere na QAS se a condição 5 das regras `IBSCBS 05` e `IBSCBS 06` usa `PISCOFINSBase__c` (`SELECT SBQQ__Rule__r.Name, SBQQ__Field__c FROM SBQQ__PriceCondition__c WHERE SBQQ__Rule__r.Name LIKE 'IBSCBS 0%' AND SBQQ__Index__c = 5`) e se `IBSCBSRate__c.PISCOFINSBase__c` está preenchido. **Se ainda for a versão antiga, registra como `**Origem:** ambiente` (regras não recarregadas) e para**, sem repetir o cálculo nem apontar defeito de construção. Só com as regras novas carregadas ele calcula pela tela e julga a correção.
+
+## Decisão do responsável (10/12/2026, Leonardo Barbosa): sem PIS e COFINS na base em 2026
+
+**Direção da Eplast (Patrícia, 10/12):** retirar PIS e COFINS da conta em 2026. A base de IBS e CBS passa a ser o **preço sem ICMS** desde já, em 2026 e em 2027. Fecha P-B2, PR-5 e PD-1.
+
+**O que muda (só dado, sem metadata nova):**
+
+1. `carga/tabelas-aliquotas.apex`: o registro de 2026 de `IBSCBSRate__c` sai com `PISRate__c = 0` e `COFINSRate__c = 0`; a base do PIS e COFINS fica no padrão (sem ICMS). Vale para dev, QAS e produção.
+2. `carga/cpq-config.apex`: `IBSCBS 06 - Calcular (PIS e COFINS sobre preço com ICMS)` é carregada **inativa**; a `IBSCBS 05` faz a conta para toda linha. Os campos e as 7 regras continuam no pacote, para religar sem deploy se a regra fiscal mudar.
+3. **Valores esperados do QA e do roteiro:** base = Q × preço sem ICMS, CBS 0,9%, IBS estadual 0,1%. Linha de R$ 100, Q 1: SP→RJ (12%) 88,00 / 0,79 / 0,09; SP→SP (18%, interna de teste) 82,00 / 0,74 / 0,08; ES→ES (7%) 93,00 / 0,84 / 0,09; importado (4%) 96,00 / 0,86 / 0,10. Toda referência a "PIS e COFINS de teste" nas decisões anteriores fica substituída por PIS e COFINS 0.
+4. **QAS:** o consultor apaga as 7 regras `IBSCBS 0%`, roda o `cpq-config.apex` novo e zera `PISRate__c` e `COFINSRate__c` do registro de 2026 de `IBSCBSRate__c` (criado pela carga da esteira). O QA confere na abertura, além da condição 5, que a `IBSCBS 06` está inativa e que PIS e COFINS do registro de 2026 são 0; se não, registra `**Origem:** ambiente` e para.
+5. A regra 06 inativa deixa de ser julgada no QA: o caso de base com ICMS sai do roteiro.
