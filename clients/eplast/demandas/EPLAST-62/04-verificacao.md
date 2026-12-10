@@ -1,92 +1,90 @@
 **Verificação:** inconclusiva
-**Org de teste:** `sbx-eplast-dev` (sandbox de dev, conferida por `sf org list`; Org Id 00DHa000006vfMLMAY; única org conectada, todos os comandos com `--target-org sbx-eplast-dev`)
+**Org de teste:** `sbx-eplast-dev`
 
-# EPLAST-62 · Verificação do build (IBS e CBS nas cotações do CPQ, fase 1), rodada 2 (10/12)
+# EPLAST-62 · Verificação do build (IBS e CBS nas cotações do CPQ, fase 1), reverificação de 10/12 (rodada 2)
+
+**Org confirmada:** `sf org list` mostra uma só org, `sbx-eplast-dev` (usuário de execução `005bJ00000piKAaQAM`, Org Id 00DHa000006vfMLMAY). Todos os comandos usaram `--target-org sbx-eplast-dev`. Nada na QAS.
 
 ## Resultado em uma frase
 
-A FALHA 1 da rodada anterior está **corrigida**: o CPQ lê as 14 cotações de teste com as 7 regras `IBSCBS` ativas. O **cálculo** (C1 a C9, C13, C14, R1, R2) **não pôde ser exercitado**: o motor do CPQ recusa o usuário da esteira (`SBSecurityException`, sem leitura em `SBQQ__PriceRule__c.SBQQ__ConditionsMet__c`) e o permission set `SteelBrickCPQUser` não pode ser atribuído porque a licença de permission set do CPQ está esgotada (5 de 5). Não é defeito de construção: origem ambiente.
+A FALHA 1 da rodada anterior (leitura da cotação pelo CPQ) está **corrigida**: com as 7 regras `IBSCBS%` ativas, o CPQ lê a cotação. Mas o **cálculo** (C1 a C8, C13, C14, R1, R2) **não pôde ser exercitado**: o motor de cálculo do CPQ (`QueueableCalculatorService`) falha com `SBSecurityException` mesmo com a licença do CPQ e o `SteelBrickCPQUser` atribuídos, e falha igual com as 7 regras da demanda desligadas. Não é defeito da construção (origem: ambiente). Nenhum caso executado falhou.
 
-## Retestes da rodada anterior
+## Conferência da licença do CPQ (decisão de 10/12 no design)
 
-| Falha | Estado | Evidência |
-|---|---|---|
-| FALHA 1 (regras 02 e 03 impediam o CPQ de ler a cotação, `FormulaMappingException` em `BranchState__c`) | **Corrigida** | Apex anônimo: `SBQQ.ServiceRouter.read('SBQQ.QuoteAPI.QuoteReader', <id>)` para as 14 cotações `TESTE EPLAST-62` com 7 regras `IBSCBS%` ativas (`COUNT` = 7, After Calculate, ordem 10 a 70): `V62_READ ok=14 fail=0`. `OriginState__c`/`DestinationState__c`/`IsInterstateSale__c` calculam como esperado: SP>SP false (2), GO>GO false, ES>ES false, SP>RJ true (4), SP>BA true, SP>MG true, GO>SP true, ES>SP true, GO>AC true, SP>vazio false |
+| Item | Resultado |
+|---|---|
+| `PermissionSetLicenseAssign` do usuário | `SalesforceCPQ_CPQStandardPerm` presente (licenças 5 de 5 usadas) |
+| `PermissionSetAssignment` do usuário | `SteelBrickCPQUser` presente (read em `SBQQ__PriceRule__c.SBQQ__ConditionsMet__c` e `SBQQ__AdvancedCondition__c` confirmado em `FieldPermissions`; `isAccessible()` em Apex = true) |
+| `UserPackageLicense` SBQQ | 0 registros; `PackageLicense` SBQQ com `AllowedLicenses` = -1 (sem limite), logo não há o que atribuir |
 
-## Falha de ambiente (impede provar o critério principal)
+Não removi a licença nem o `SteelBrickCPQUser` (decisão do responsável).
 
-### FALHA 1 (rodada 2) — cálculo do CPQ não executa para o usuário da esteira
-**Origem:** ambiente
+## Mudanças no usuário de execução e na configuração (feitas e desfeitas, conferidas)
 
-**O que tentei (seguindo a decisão do gate de 10/12, design):**
-1. Licença do pacote `SBQQ` (`PackageLicense` `AllowedLicenses` = -1, ilimitada): atribuída ao usuário da esteira (`UserPackageLicense`).
-2. `PS_Comercial_ImpostosCotacao`: atribuído (ok).
-3. `SteelBrickCPQUser`: **recusado pela plataforma**: "contém objetos personalizados ... que requerem uma licença". A licença necessária é a de permission set `SalesforceCPQ_CPQStandardPerm` (`PermissionSetLicense`): `TotalLicenses` 5, `UsedLicenses` 5, nenhuma livre. A decisão do gate manda não tirar licença de ninguém quando não sobra; não tirei e parei aí.
-4. Cálculo mesmo assim: classe auxiliar minha `V62Callback` (só implementa `SBQQ.CalculateCallback` e guarda o JSON calculado; criada por Tooling API, a versão com `QuoteSaver` não compila por limite do pacote da dev) + `ServiceRouter.load('SBQQ.QuoteAPI.QuoteCalculator', ...)`. O job assíncrono falha (`AsyncApexJob`): "SBSecurityException: Você não tem permissão read para o campo Condições atendidas no objeto Regra de preço", com e sem a licença do pacote.
+| O quê | Antes | Durante | Depois |
+|---|---|---|---|
+| `PermissionSetAssignment` de `PS_Comercial_ImpostosCotacao` | não atribuído | atribuído (`0PaHa00000Ews3EKAR`) | removido (`COUNT` = 0) |
+| `ProtheusSellerId__c` do usuário | vazio | `TESTE62` | vazio (query devolve null) |
+| 7 regras `IBSCBS%`, `SBQQ__Active__c` | 7 ativas | desligadas por um teste e religadas | 7 ativas (`COUNT` = 7) |
+| TraceFlag e DebugLevel (diagnóstico) | inexistentes | criados | apagados |
+| Classes Apex `V62CalcCb` e `V62CalcTest` (auxiliares só para chamar o calculador do CPQ, fora do repositório) | inexistentes | implantadas na dev | removidas (`COUNT` de `ApexClass` `V62%` = 0) |
 
-**O que destravaria (pessoa):** liberar uma licença de permission set CPQ (`SalesforceCPQ_CPQStandardPerm`) na dev, ou desatribuí-la de um usuário que não precise, e atribuir `SteelBrickCPQUser` ao usuário da esteira; ou rodar o cálculo pelo editor de linhas na tela com um usuário que já tenha o CPQ. Depois disso a verificação roda de novo sem reconstruir (fixture e roteiro prontos).
+Mantido do build/gate: par ES x ES de `ICMSRate__c` (`a3XHa000000TyeTMAS`) com `IsBenefit__c` = true (configuração da demanda, já preenchida). Perfil, papel e outros permission sets: intocados. Dados de teste: fixture `cotacao-cpq-ibscbs.apex` rodada inteira (`FIXTURE_62_OK filiais=3 contas=8 produtos=12 cotacoes=14 linhas=172`) e apagada pelo script de limpeza (`FIXTURE_62_LIMPA`); contas, produtos `TESTE62*` e cotações de teste = 0. Nenhum job agendado pendente.
+
+## Reteste da falha da rodada anterior
+
+**FALHA 1 (rodada 1): corrigida.** `SBQQ.ServiceRouter.read('SBQQ.QuoteAPI.QuoteReader', <cotação>)` com as 7 regras ativas devolveu o modelo (`READ_LEN=8560`), sem `FormulaMappingException`. Fórmulas novas conferidas nas 14 cotações: `OriginState__c`/`DestinationState__c`/`IsInterstateSale__c` = SP/SP/false (Q-09554), GO/GO/false, ES/ES/false, SP/RJ/true, SP/BA/true, GO/SP/true, ES/SP/true, GO/AC/true, SP/MG/true; cotação sem UF do cliente: destino nulo.
+
+## Por que o cálculo não foi provado
+
+Procedimento: criei as classes auxiliares na dev, li o modelo e chamei `SBQQ.ServiceRouter.load('SBQQ.QuoteAPI.QuoteCalculator', null, {"quote": <modelo>, "callbackClass": "V62CalcCb"})`, uma cotação por execução de Apex (uma transação por coisa). A chamada responde, mas o job assíncrono do CPQ falha, três vezes (14:14, 14:16 e 14:20 UTC):
+
+`AsyncApexJob QueueableCalculatorService, Failed: Calculation error on quote Q-09554: SBQQ.SecurityUtils.SBSecurityException: Você não tem permissão read para o campo Condições atendidas no objeto Regra de preço.` (mensagem cortada em "Condição a...", que é o campo `SBQQ__AdvancedCondition__c`)
+
+Diagnóstico:
+- O job roda como o usuário da esteira (`CreatedById` = `005bJ00000piKAaQAM`), que tem as duas permissões de campo e o `SteelBrickCPQUser`.
+- O log do job mostra o CPQ consultando o permission set de sessão `CPQIntegrationUserPermSetGroup` (existe na dev, tipo Session, 0 atribuições ao usuário da esteira). A decisão de 10/12 manda parar aqui, sem escalar para outro permission set do CPQ; não o atribuí.
+- Com as 7 regras `IBSCBS%` desligadas (religadas em seguida), o erro é idêntico: a causa é independente da construção.
+- Rodar o calculador dentro de um teste Apex também não gravou as linhas (`ICMSRate__c` e `CBSAmount__c` nulos), mesma causa.
+- O editor de linhas (navegador) não está disponível para a sessão.
 
 ## Casos
 
 | Caso | Critério | O que foi feito | Esperado | Obtido | Status |
 |---|---|---|---|---|---|
-| F0 | Fixture roda inteira com a permissão | `sf apex run -f fixtures/cotacao-cpq-ibscbs.apex` com `PS_Comercial_ImpostosCotacao` atribuído | cria dados com `GoodsOrigin__c` | `FIXTURE_62_OK filiais=3 contas=8 produtos=12 cotacoes=14 linhas=172` | passou |
-| L1 | Leitura do modelo da cotação com as regras ativas (correção da FALHA 1) | `QuoteReader` nas 14 cotações | sem exceção | ok=14, fail=0 | passou |
-| L2 | UF de origem, destino e venda interestadual (base de C1 a C5) | consulta aos campos fórmula das 14 cotações | origem da filial, destino da conta, interestadual quando difere | combinações acima, todas coerentes | passou |
-| D1 | Tabelas carregadas para C1 a C5 | `ICMSRate__c`: 80 registros; pares SP>SP 18, SP>RJ 12, SP>ES 7, GO>SP 12, ES>SP 12, ES>ES 7 com `IsBenefit__c` = true | pares existentes | confere (o par GO>AC não existe, de propósito, para C6) | passou (dado, não cálculo) |
-| C1 a C5, C13 | ICMS interno, interestadual, ES 7%, aritmética 88,00 / 0,79 / 0,09 | cálculo pelo motor do CPQ | linhas gravam ICMS, base, CBS, IBS | motor recusa o usuário (FALHA 1 da rodada 2) | não executado (ambiente) |
-| C2 a C4 (origens 1, 2, 3, 8 com 4%; 4 a 7 pelo par) | 4% só para a lista de importados | idem | alíquota por linha | idem | não executado (ambiente) |
-| C6 | Dado faltando: valores nulos, aviso, total não exibido | idem | `TaxWarning*` preenchido, valores nulos | idem | não executado (ambiente) |
-| C7, C8 | Nota de 2026; ausente em 2027 | idem | `TaxInformativeNote__c` conforme o ano | idem | não executado (ambiente) |
-| C9 | Troca de alíquota por vigência vale só para cotação nova | idem | nova usa alíquota alterada, antiga não muda | idem | não executado (ambiente) |
-| C10 e cenário 15 | IPI, `Total_sem_IPI__c`, total atual iguais com regras ativas e inativas | idem | iguais | idem | não executado (ambiente) |
-| C14 | Totais somam as linhas e não alteram o total atual | idem | `TotalCBS__c`, `TotalIBS__c`, `TotalWithIBSCBS__c` | idem | não executado (ambiente) |
-| R1 | Mesma cadeia de automações (debug log) | idem | mesma cadeia | idem | não executado (ambiente) |
-| R2 | 150 linhas, CPU abaixo de 7.000 ms | cotação de 150 linhas criada pela fixture; cálculo não roda | CPU e SOQL medidos | sem medida | não executado (ambiente) |
-| Config 1 a 6 | Vazio e "limpar", operador de vigência, `ROUND`/`BLANKVALUE`, fórmula cruzada de `GoodsOrigin__c`, usuário que calcula (com e sem permission set) | avaliação das ações exige o cálculo | avaliação como projetada | só a leitura (regras 01 a 07 sem exceção) foi provada | não executado (ambiente) |
-| C11 (estrutural) | Comercial só lê as tabelas; fiscal edita | `ObjectPermissions` dos permission sets em `ICMSRate__c` e `IBSCBSRate__c` | comercial Read; fiscal Create/Edit/Read | `PS_Comercial_ImpostosCotacao`: read true, create/edit false nos dois; `PS_Fiscal_TabelaImpostos`: tudo true nos dois | passou |
-| C11 (negativo real) | Usuário sem edição é recusado | usuário não administrador (PR-4) não existe na dev | recusa | sem evidência | não executado (ambiente: PR-4) |
-| C12 | Origem fora de 0 a 8 recusada | `PATCH /sobjects/Product2/ProtheusId__c/TESTE62-OVAZIO` com `GoodsOrigin__c`="9" | erro, nada gravado | `INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST ... 9` | passou |
-| R3 | Integração de produto grava com e sem a origem | `PATCH` com origem "5", depois só `Description` | grava; sem o campo mantém a origem | origem "5" gravada; descrição gravada e origem mantida em "5" | passou |
-| Cenário 14 (pedido) | Nenhum componente de pedido, classe, trigger ou Flow alterado | `grep` de `GoodsOrigin/ICMSRate/IBSCBSRate` em classes e diff do branch (conferido na rodada 1, sem mudança de código desde então) | 0 referências | 0 | passou |
+| F0 | Fixture roda inteira com a permissão | `sf apex run -f fixtures/cotacao-cpq-ibscbs.apex` depois da atribuição | cria dados incluindo `GoodsOrigin__c` | `FIXTURE_62_OK filiais=3 contas=8 produtos=12 cotacoes=14 linhas=172` | passou |
+| Leitura | CPQ lê a cotação com as 7 regras ativas (FALHA 1) | `QuoteReader` sobre a cotação, `COUNT` de regras ativas = 7 | sem exceção | `READ_LEN=8560` | passou |
+| Apoio | UF de origem, destino e venda interestadual (base de C1 a C5) | `SELECT OriginState__c, DestinationState__c, IsInterstateSale__c` nas 14 cotações | SP/SP false, GO/GO false, ES/ES false; pares diferentes true; sem UF, destino nulo | conforme a lista acima | passou |
+| Apoio | `GoodsOrigin__c` na linha (R1, parte estática) | consulta das linhas de Q-09554 e Q-09561 | origem copiada do produto (0, 1, 2, 3, 8) | 0, 1, 2, 3, 8 | passou |
+| Estrutural | 7 regras na ordem, After Calculate, ativas | `SELECT` das regras | 01 a 07, ordem 10 a 70, ativas | 7 regras, ordem 10 a 70, 03 em modo Custom, 07 em modo Any | passou |
+| C1, C2, C3, C4, C5, C13 | ICMS interno, par, 4% de importado, ES 7%, aritmética 88,00 / 0,79 / 0,09 | `QuoteCalculator` com callback de salvamento | linhas com ICMS, base, CBS, IBS | job do CPQ falha com `SBSecurityException`; linhas continuam nulas | não executado (ambiente) |
+| C6 | Dado faltando: valores nulos, aviso, total nulo | idem | `TaxWarning*` preenchido | não calculou | não executado (ambiente) |
+| C7, C8 | Nota de 2026 / ausente em 2027 | idem | `TaxInformativeNote__c` | não calculou | não executado (ambiente) |
+| C9 | Troca de alíquota por vigência | idem | cotação nova usa a nova alíquota | não calculou | não executado (ambiente) |
+| C10 | IPI, total atual e pedido iguais com regras ativas e inativas | idem | iguais | não calculou (nem com as regras inativas) | não executado (ambiente) |
+| C14 | Totais somam os itens | idem | roll-ups corretos | não calculou | não executado (ambiente) |
+| R1 | Mesma cadeia de automações (debug log) | log do job do calculador mostra só a leitura de configuração e a falha | cadeia sem sobreposição | sem execução do cálculo | não executado (ambiente) |
+| R2 | 150 linhas, CPU abaixo de 7.000 ms | cotação de 150 linhas criada (Q-09567); cálculo não roda | CPU e SOQL medidos | sem medida | não executado (ambiente) |
+| Config 1 a 6 | Vazio, "limpar", operador de vigência, ROUND/BLANKVALUE, fórmula cruzada, usuário que calcula (com e sem `PS_Comercial_ImpostosCotacao`) | depende do cálculo | avaliação como projetada | não exercitado | não executado (ambiente) |
+| C11 (estrutural) | Comercial só lê as tabelas; fiscal edita | `ObjectPermissions` dos permission sets da demanda | comercial Read; fiscal Create/Edit/Read | `PS_Comercial_ImpostosCotacao`: read true, create/edit false nas duas tabelas; `PS_Fiscal_TabelaImpostos`: read, create e edit true | passou |
+| C11 (negativo real) | Usuário sem permissão de edição é recusado | não há usuário não administrador na dev (PR-4) | recusa | sem evidência | não executado (ambiente: PR-4) |
+| C12 | Origem fora de 0 a 8 recusada | `sf api request rest` PATCH `Product2/ProtheusId__c/TESTE62-OVAZIO` com `GoodsOrigin__c`="9" | erro, nada gravado | `INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST` em `GoodsOrigin__c`; origem continuou vazia | passou |
+| R3 | Integração de produto grava com e sem a origem | PATCH com origem "5" e depois só `Description` | grava; sem o campo, não apaga a origem | 2 respostas `success: true`; origem "5" mantida, descrição gravada | passou |
+| Conflito EPLAST-37 | Permission set `Protheus` | `git diff main` do arquivo `Protheus.permissionset-meta.xml`; `FieldPermissions` na org | só o bloco novo de `Product2.GoodsOrigin__c` | única alteração: esse bloco (leitura e edição); nenhum bloco existente removido | passou |
 
-## Mudanças feitas e desfeitas (usuário `005bJ00000piKAaQAM`, só na dev)
+## O que ficou sem prova e o que destrava
 
-| O quê | Antes | Durante | Depois (conferido) |
-|---|---|---|---|
-| `UserPackageLicense` do pacote `SBQQ` | nenhuma (`COUNT` = 0) | atribuída | removida (`COUNT` = 0) |
-| `PS_Comercial_ImpostosCotacao` | não atribuído | atribuído | removido; só `PS_Comercial_ScorePrioridade` e `PS_Comercial_SinaisComerciais` |
-| `SteelBrickCPQUser` | não atribuído | tentativa recusada (sem licença de permission set) | não atribuído |
-| `ProtheusSellerId__c` | vazio | `TESTE62` | vazio (null) |
-| Classe auxiliar `V62Callback` (minha, não do build) | inexistente | criada por Tooling API | apagada (`COUNT` = 0) |
+Sem prova: o cálculo em si, ou seja C1 a C10, C13, C14, R1, R2 e os 6 pontos de configuração (as regras 02, 03, 05, 06 e 07 só foram provadas como "leem"; a avaliação das fórmulas e condições não rodou), mais o C11 negativo.
 
-Perfil, papel e outros permission sets intocados. As 7 regras `IBSCBS%` ficaram ativas (`COUNT` = 7), como estavam. Nada na QAS. O par ES x ES de `ICMSRate__c` continua com `IsBenefit__c` = true (configuração da demanda, definida na rodada anterior).
-
-## Regressão
-
-- `Protheus` (permission set): a EPLAST-37 (aguardando_homologacao) também o altera. Nesta branch o diff traz só o bloco novo de `Product2.GoodsOrigin__c`; não alterei o componente. A conferência dos blocos das duas demandas fica para o merge (risco de conflito textual, não funcional).
-- Gravação de `Product2` pela API (R3): como antes, com e sem a origem.
-- Classes, triggers e Flows: nenhum alterado; sem classe da demanda, então sem teste Apex vizinho.
-- Não retestado: comportamento do CPQ nas cotações existentes da Eplast (não li cotação real, guardrail #2); com a FALHA 1 corrigida o leitor funciona na cotação sintética. Confirmar com cotação de teste na QA.
-
-## Premissas assumidas usadas
-
-- PA-2 (arredondamento por linha, 2 casas): não exercitada (cálculo não roda).
-- PIS e COFINS de 2026 (0,65 e 3,00) são valores de **teste** do build, não validação fiscal.
-- PA-12 (sem escrita em Account ou Opportunity): confirmada; contas e oportunidades criadas só com o desvio `TriggerUtility.bypassTrigger`, nenhum Flow ou trigger de cotação alterado.
+Origem: **ambiente**. O motor de cálculo do CPQ recusa o usuário da esteira na dev mesmo com licença e `SteelBrickCPQUser`. O que uma pessoa precisa fazer, uma destas:
+1. Calcular as cotações de teste pelo editor de linhas do CPQ na dev, com um usuário que já calcula cotações lá (o fixture recria as 14 cotações em um comando; as regras estão ativas), e conferir `ICMSRate__c`, `CBSAmount__c` etc. nas linhas; ou
+2. Autorizar o responsável a atribuir ao usuário da esteira o que o calculador exige (provavelmente o grupo `CPQIntegrationUserPermSetGroup` ou o permission set de administrador do CPQ; o agente não o fez por não estar na decisão de 10/12), e rodar a verificação de novo; ou
+3. Provar o cálculo na QAS, na sessão de QA, onde há usuário comercial real com CPQ (a QA também resolve a PR-4 do C11 negativo).
 
 ## O que pode ter saído da org
 
-Nada. Conta com `TriggerUtility.bypassTrigger = true` (sem Protheus nem BrasilAPI); nenhum Flow ou Apex da demanda chama sistema externo; nenhum e-mail. Os jobs de cálculo que falharam são do CPQ e não chamam sistema externo.
+Nada saiu. A fixture usa o desvio `TriggerUtility.bypassTrigger` nas contas (sem consulta à BrasilAPI nem envio ao Protheus) e não cria pedido. As chamadas ao calculador do CPQ não geram chamada externa. As cotações, linhas, contas, filiais, oportunidades e produtos de teste foram apagados.
 
-## Dado de teste e limpeza
+## Pacote de Marketing Cloud
 
-Criados pela fixture: 3 filiais, 1 condição de pagamento, 8 contas, 3 oportunidades, 12 produtos, 14 cotações, 172 linhas. Removidos por `fixtures/cotacao-cpq-ibscbs-limpar.apex` (`FIXTURE_62_LIMPA`); conferido por `COUNT`: 0 contas, 0 produtos e 0 cotações `TESTE EPLAST-62%`; 0 `ContentVersion` de teste. O que ficou na dev é o que o build deixou (tabelas, 7 regras, regra e modelo sintéticos).
-
-## Análise estática
-
-Não se aplica: a demanda não cria classe, trigger, Flow nem LWC.
-
-## O que ficou sem prova e quem resolve
-
-Todo o cálculo (C1 a C10, C13, C14, R1, R2 e os 6 pontos de configuração do CPQ). Quem resolve: pessoa com administração da dev, liberando a licença de permission set CPQ para o usuário da esteira (acima), ou o QA/homologação rodando pelo editor de linhas com usuário CPQ. A construção não precisa de correção por este achado; a correção da FALHA 1 da rodada anterior está provada pela leitura.
+A demanda não tem `mc/`; nada a validar.

@@ -49,3 +49,11 @@ historico:
   para: aguardando_gate_build
   autor: pipeline
   em: '2026-12-10T12:50:48.096305+00:00'
+- de: aguardando_gate_build
+  para: build
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-10T14:11:23.269916+00:00'
+- de: build
+  para: aguardando_gate_build
+  autor: pipeline
+  em: '2026-12-10T14:23:31.513017+00:00'
