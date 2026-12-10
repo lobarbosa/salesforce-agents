@@ -303,3 +303,11 @@ Design pronto. **Gate bloqueante** — preciso do aceite do arquiteto humano par
 4. **Remove ao final** as três atribuições e registra no `04-verificacao.md` o antes e o depois de cada uma.
 
 Nada na QAS, nenhum outro usuário, perfil ou permission set. Se `SteelBrickCPQUser` não bastar para o cálculo, o verificador registra o erro exato e para, sem escalar para o permission set de administrador do CPQ.
+
+## Decisão do responsável (10/12/2026, Leonardo Barbosa): licença do CPQ atribuída por pessoa na dev
+
+O responsável liberou uma licença `Salesforce CPQ License` na `sbx-eplast-dev` e a atribuiu ao usuário da esteira (`005bJ00000piKAaQAM`), com o permission set `SteelBrickCPQUser` (passo 2 orientado em 10/12). Isso substitui o item 1 e parte do item 2 da decisão anterior sobre a licença:
+
+- O verificador **confere** que o usuário da esteira tem a licença do CPQ e o `SteelBrickCPQUser` (registra no `04-verificacao.md`). Se faltar algum, registra e para, sem tirar licença de ninguém.
+- **Não remove** a licença do CPQ nem o `SteelBrickCPQUser` ao final: ficam com o usuário da esteira durante a verificação e o QA, por decisão do responsável.
+- Continua atribuindo `PS_Comercial_ImpostosCotacao` e a licença do pacote `SBQQ` (`UserPackageLicense`) só para a verificação, e remove os dois ao final, como antes.
