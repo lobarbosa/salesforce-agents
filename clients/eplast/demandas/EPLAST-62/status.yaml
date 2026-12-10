@@ -137,3 +137,11 @@ historico:
   para: aguardando_gate_build
   autor: pipeline
   em: '2026-12-10T20:15:32.993873+00:00'
+- de: aguardando_gate_build
+  para: qa
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-10T20:23:02.407486+00:00'
+- de: qa
+  para: aguardando_gate_build
+  autor: pipeline
+  em: '2026-12-10T20:32:54.922999+00:00'

@@ -1,18 +1,22 @@
 [
   {
-    "arquivo": "01-estado-da-tela-apos-clicar-em-edit-lines.jpg",
-    "legenda": "Estado da tela após clicar em Edit Lines (Q-09474, registro de teste)"
+    "arquivo": "01-c2-c13-editor-de-linhas-da-cotacao-de-te.jpg",
+    "legenda": "C2/C13: editor de linhas da cotação de teste SP para RJ após Calculate"
   },
   {
-    "arquivo": "02-editor-de-linhas-da-q-09474-teste-depois.jpg",
-    "legenda": "Editor de linhas da Q-09474 (teste) depois de esperar"
+    "arquivo": "02-c2-c13-q-09487-teste-depois-do-save.jpg",
+    "legenda": "C2/C13: Q-09487 (teste) depois do Save"
   },
   {
-    "arquivo": "03-q-09474-teste-sp-para-rj-editor-de-linha.jpg",
-    "legenda": "Q-09474 (teste, SP para RJ): editor de linhas apos Calculate"
+    "arquivo": "03-c6-cotacao-de-teste-com-produto-sem-orig.jpg",
+    "legenda": "C6: cotação de teste com produto sem origem depois do Save"
   },
   {
-    "arquivo": "04-q-09478-teste-sp-para-rj-origens-1-2-3-e.jpg",
-    "legenda": "Q-09478 (teste, SP para RJ, origens 1, 2, 3 e 8) depois de Calculate e Save"
+    "arquivo": "04-c6-cotacao-de-teste-sem-uf-de-cobranca-d.jpg",
+    "legenda": "C6: cotação de teste sem UF de cobrança do cliente depois do Save"
+  },
+  {
+    "arquivo": "05-c9-cotacao-nova-de-teste-usa-a-aliquota-.jpg",
+    "legenda": "C9: cotação nova de teste usa a alíquota recém-cadastrada na tabela"
   }
 ]
