@@ -62,10 +62,6 @@
                 <field>IPIRate__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Readonly</behavior>
-                <field>GoodsOrigin__c</field>
-            </layoutItems>
-            <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Group__c</field>
             </layoutItems>

@@ -2,10 +2,14 @@
 // Cria: SBQQ__PriceRule__c, SBQQ__LookupQuery__c, SBQQ__PriceCondition__c, SBQQ__PriceAction__c.
 // Exige: metadata da EPLAST-62 já implantada na org (campos novos e valores de picklist do CPQ).
 // Idempotente: regra que já existe pelo nome é pulada (nada é apagado nem alterado).
+// A dev já gravou as consultas de vigência invertidas; este arquivo não as corrige.
+// Na sandbox de dev, rode carga/corrigir-vigencia-dev.apex (runbook de implantação).
 // Rodar UMA vez por org: sf apex run -f cpq-config.apex -o <alias da esteira>.
-// Produção: rodada pelo consultor com ATIVO = false; ativa depois da conferência (passo P8).
+// ATIVO segue a org. Sandbox (dev e QAS) grava as regras ativas. Produção grava inativas:
+// este script nunca ativa em produção. A ativação é manual, no passo P8, depois da conferência.
+// Não edite a linha do ATIVO para forçar true.
 // Desfazer: SBQQ__Active__c = false nas 7 regras, ou apagar as regras 'IBSCBS 0%' (filhos saem em cascata).
-Boolean ATIVO = true;
+Boolean ATIVO = [SELECT IsSandbox FROM Organization LIMIT 1].IsSandbox;
 
 String EV = 'After Calculate';
 String ICMS = 'ICMSRate__c';
@@ -29,13 +33,17 @@ List<List<String>> rules = new List<List<String>>{
   new List<String>{'IBSCBS 07 - Aviso','70','Any',null,null}
 };
 // consulta: regra | objeto testado | campo testado | operador | campo da tabela
+// O CPQ avalia "campo testado (cotação) operador campo da tabela".
+// SBQQ__TestedField__c é o campo da cotação; SBQQ__LookupField__c é a coluna da tabela.
+// Vigência inclusiva: TaxReferenceDate__c >= StartDate__c e TaxReferenceDate__c <= EndDate__c
+// (início <= data da cotação <= fim). Os dois lados são inclusivos.
 List<List<String>> queries = new List<List<String>>{
   new List<String>{'IBSCBS 02 - Buscar ICMS','Quote','BranchState__c','equals','OriginState__c'},
   new List<String>{'IBSCBS 02 - Buscar ICMS','Quote','DestinationState__c','equals','DestinationState__c'},
-  new List<String>{'IBSCBS 02 - Buscar ICMS','Quote','TaxReferenceDate__c','less or equals','StartDate__c'},
-  new List<String>{'IBSCBS 02 - Buscar ICMS','Quote','TaxReferenceDate__c','greater or equals','EndDate__c'},
-  new List<String>{'IBSCBS 04 - Buscar IBS e CBS','Quote','TaxReferenceDate__c','less or equals','StartDate__c'},
-  new List<String>{'IBSCBS 04 - Buscar IBS e CBS','Quote','TaxReferenceDate__c','greater or equals','EndDate__c'}
+  new List<String>{'IBSCBS 02 - Buscar ICMS','Quote','TaxReferenceDate__c','greater or equals','StartDate__c'},
+  new List<String>{'IBSCBS 02 - Buscar ICMS','Quote','TaxReferenceDate__c','less or equals','EndDate__c'},
+  new List<String>{'IBSCBS 04 - Buscar IBS e CBS','Quote','TaxReferenceDate__c','greater or equals','StartDate__c'},
+  new List<String>{'IBSCBS 04 - Buscar IBS e CBS','Quote','TaxReferenceDate__c','less or equals','EndDate__c'}
 };
 // condição: regra | índice | objeto | campo | operador | valor
 List<List<String>> conds = new List<List<String>>{
