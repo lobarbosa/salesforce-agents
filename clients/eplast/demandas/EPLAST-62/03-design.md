@@ -342,3 +342,13 @@ O responsável fez uma nova atribuição de acesso na `sbx-eplast-dev` e pediu o
 2. **Os dois ficam atribuídos ao final**, como a licença e o `SteelBrickCPQUser`: espelham o acesso de quem calcula e serão os mesmos no QA. Registrar o antes e o depois.
 3. Reaproveita a fixture que está na dev (Q-09568 a Q-09581). Com o cálculo funcionando, prova os casos e limpa a fixture ao final.
 4. Nada além disso: nenhum outro permission set, perfil ou usuário; nada na QAS.
+
+## Decisão do responsável (10/12/2026, Leonardo Barbosa): aprovar o build com a verificação inconclusiva e provar o cálculo no QA pela tela
+
+**Achado:** sete rodadas de verificação na dev mostraram que o cálculo do CPQ pela API (job `QueueableCalculatorService`) falha para qualquer combinação de acesso, mesmo com o acesso idêntico ao de quem calcula cotações. Na QAS não houve nenhum cálculo em segundo plano em 7 dias: os usuários calculam pela tela (editor de linhas). Nenhum caso executado falhou por construção.
+
+**Decisão:** o gate de build é aprovado com a verificação inconclusiva. O QA prova o cálculo **pela tela**, com `qa_browser_*`, abrindo cada cotação de teste no editor de linhas do CPQ, calculando e salvando, e conferindo os valores esperados da seção 6 e do roteiro (preço 100, ICMS de teste, CBS 0,9%, IBS estadual 0,1%, PIS e COFINS de teste).
+
+**Acesso na QAS:** o responsável atribuiu ao usuário da esteira (`005bJ00000piKAaQAM`) a licença `Salesforce CPQ License` e os permission sets `SteelBrickCPQUser`, `SalesforceCPQUserAccess` e `SteelBrickCPQCustomerUser` (10/12). O QA confere isso na abertura e não altera.
+
+**Pré-requisitos que dependem de pessoa (PR-1 e PR-3):** a configuração do CPQ (`carga/cpq-config.apex`), as tabelas (`carga/tabelas-aliquotas.apex`), o `PS_Comercial_ImpostosCotacao` no usuário da esteira e o modelo "Eplast" são feitos pelo consultor depois do deploy na QAS. Se o QA abrir antes disso, registra a falta como `**Origem:** ambiente` e para, sem carregar nada e sem atribuir permissão.
