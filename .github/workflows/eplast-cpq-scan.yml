@@ -1,0 +1,55 @@
+# Temporário, fora da main: varredura SÓ DE LEITURA de licenças, permissões e configuração do CPQ
+# na dev e na QAS da Eplast, para preparar a verificação e o QA da EPLAST-62. Só metadata e contagens;
+# nenhum nome de pessoa, e-mail ou dado de cliente. Recusa org que não seja sandbox.
+name: Varredura CPQ Eplast (EPLAST-62)
+on:
+  push:
+    branches: [claude/eplast-cpq-scan-*]
+permissions:
+  contents: read
+jobs:
+  scan:
+    strategy:
+      fail-fast: false
+      matrix:
+        ambiente: [dev, qa]
+    runs-on: ubuntu-latest
+    environment: eplast-${{ matrix.ambiente }}
+    steps:
+      - run: npm install -g @salesforce/cli >/dev/null 2>&1
+      - name: Autenticar
+        run: |
+          umask 077
+          echo "${{ secrets.SF_JWT_KEY }}" > server.key
+          CLIENT_ID="$(printf '%s' "${{ secrets.SF_CLIENT_ID }}" | tr -d '[:space:]')"
+          USERNAME="$(printf '%s' "${{ secrets.SF_USERNAME }}" | tr -d '[:space:]')"
+          sf org login jwt --client-id "$CLIENT_ID" --jwt-key-file server.key --username "$USERNAME" --instance-url https://test.salesforce.com --alias alvo >/dev/null
+          rm -f server.key
+      - name: Varrer
+        env:
+          SFU: ${{ secrets.SF_USERNAME }}
+        run: |
+          q() { echo "### $1"; sf data query --target-org alvo --query "$2" --result-format csv 2>&1 | head -60; echo; }
+          SB=$(sf data query --target-org alvo --query "SELECT IsSandbox FROM Organization" --json | python3 -c "import json,sys;print(json.load(sys.stdin)['result']['records'][0]['IsSandbox'])")
+          echo "ambiente=${{ matrix.ambiente }} IsSandbox=$SB"
+          [ "$SB" = "True" ] || { echo "NAO E SANDBOX: parando"; exit 1; }
+          U=$(printf '%s' "$SFU" | tr -d '[:space:]')
+          UID_=$(sf data query --target-org alvo --query "SELECT Id FROM User WHERE Username = '$U'" --json | python3 -c "import json,sys;print(json.load(sys.stdin)['result']['records'][0]['Id'])")
+          echo "usuario_da_esteira=$UID_"
+          q "Usuario da esteira: perfil e ativo" "SELECT Profile.Name, IsActive, UserType FROM User WHERE Id = '$UID_'"
+          q "Licencas de permission set do CPQ" "SELECT DeveloperName, MasterLabel, TotalLicenses, UsedLicenses, Status FROM PermissionSetLicense WHERE DeveloperName LIKE '%CPQ%' OR MasterLabel LIKE '%CPQ%'"
+          q "Licenca do pacote SBQQ" "SELECT NamespacePrefix, AllowedLicenses, UsedLicenses, Status, IsProvisioned FROM PackageLicense WHERE NamespacePrefix = 'SBQQ'"
+          q "Licencas de permission set do usuario da esteira" "SELECT PermissionSetLicense.DeveloperName FROM PermissionSetLicenseAssign WHERE AssigneeId = '$UID_'"
+          q "Permission sets e grupos do usuario da esteira" "SELECT PermissionSet.Name, PermissionSetGroup.DeveloperName FROM PermissionSetAssignment WHERE AssigneeId = '$UID_' AND PermissionSet.IsOwnedByProfile = false"
+          q "Usuarios ativos com licenca CPQ (contagem)" "SELECT COUNT(Id) n FROM PermissionSetLicenseAssign WHERE PermissionSetLicense.DeveloperName LIKE '%CPQ%' AND Assignee.IsActive = true"
+          q "Permission sets dos usuarios ativos com licenca CPQ (contagem por PS)" "SELECT PermissionSet.Name ps, COUNT(Id) n FROM PermissionSetAssignment WHERE Assignee.IsActive = true AND AssigneeId IN (SELECT AssigneeId FROM PermissionSetLicenseAssign WHERE PermissionSetLicense.DeveloperName LIKE '%CPQ%') AND PermissionSet.IsOwnedByProfile = false GROUP BY PermissionSet.Name ORDER BY COUNT(Id) DESC"
+          q "Perfis dos usuarios ativos com licenca CPQ (contagem)" "SELECT Profile.Name, COUNT(Id) n FROM User WHERE IsActive = true AND Id IN (SELECT AssigneeId FROM PermissionSetLicenseAssign WHERE PermissionSetLicense.DeveloperName LIKE '%CPQ%') GROUP BY Profile.Name"
+          q "Permission sets e grupos do CPQ existentes" "SELECT Name, Type, License.Name FROM PermissionSet WHERE NamespacePrefix = 'SBQQ' OR Name LIKE '%CPQ%' ORDER BY Name"
+          q "Grupos de permission set do CPQ" "SELECT DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName LIKE '%CPQ%'"
+          q "Regras de preco ativas (configuracao)" "SELECT Name, SBQQ__EvaluationEvent__c, SBQQ__EvaluationOrder__c, SBQQ__Active__c FROM SBQQ__PriceRule__c WHERE SBQQ__Active__c = true ORDER BY SBQQ__EvaluationOrder__c"
+          q "Modelos de documento do CPQ" "SELECT Name, SBQQ__Default__c FROM SBQQ__QuoteTemplate__c"
+          q "Objetos da EPLAST-62 implantados" "SELECT QualifiedApiName FROM EntityDefinition WHERE QualifiedApiName IN ('ICMSRate__c','IBSCBSRate__c')"
+          q "Campo de origem no produto" "SELECT QualifiedApiName FROM FieldDefinition WHERE EntityDefinition.QualifiedApiName = 'Product2' AND QualifiedApiName = 'GoodsOrigin__c'"
+          q "Configuracao geral do CPQ (calculo)" "SELECT SetupOwner.Name, SBQQ__CalculateImmediately__c, SBQQ__LegacyCalculator__c FROM SBQQ__GeneralSettings__c" || true
+          q "Configuracao de calculo do CPQ (pacote)" "SELECT SetupOwnerId FROM SBQQ__CalculatorSettings__c" || true
+          q "Formato de BillingState nas contas (agregado)" "SELECT COUNT(Id) n FROM Account WHERE BillingState != null AND (NOT BillingState LIKE '__')"
