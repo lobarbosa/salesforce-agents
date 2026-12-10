@@ -1,0 +1,26 @@
+[
+  {
+    "arquivo": "01-estado-da-pagina-da-cotacao-de-teste-q-0.jpg",
+    "legenda": "Estado da página da cotação de teste Q-09445 (TESTE EPLAST-62)"
+  },
+  {
+    "arquivo": "02-editor-de-linhas-do-cpq-cotacao-de-teste.jpg",
+    "legenda": "Editor de linhas do CPQ, cotação de teste Q-09445"
+  },
+  {
+    "arquivo": "03-editor-de-linhas-apos-calculate-q-09445-.jpg",
+    "legenda": "Editor de linhas após Calculate, Q-09445 (SP para SP)"
+  },
+  {
+    "arquivo": "04-editor-de-linhas-depois-de-calcular-q-09.jpg",
+    "legenda": "Editor de linhas depois de calcular, Q-09445"
+  },
+  {
+    "arquivo": "05-q-09445-depois-de-save-no-editor-de-linh.jpg",
+    "legenda": "Q-09445 depois de Save no editor de linhas"
+  },
+  {
+    "arquivo": "06-q-09448-sp-para-rj-save-mesmo-erro-na-re.jpg",
+    "legenda": "Q-09448 (SP para RJ), Save: mesmo erro na regra de preço IBSCBS 06"
+  }
+]
