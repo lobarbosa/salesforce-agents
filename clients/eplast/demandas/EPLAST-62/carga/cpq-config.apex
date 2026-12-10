@@ -31,13 +31,14 @@ List<List<String>> rules = new List<List<String>>{
   new List<String>{'IBSCBS 07 - Aviso','70','Any',null,null}
 };
 // consulta: regra | objeto testado | campo testado | operador | campo da tabela
+// O CPQ le 'campo testado OPERADOR campo da tabela': data da cotacao >= inicio e <= fim da vigencia (rodada 4 de QA).
 List<List<String>> queries = new List<List<String>>{
   new List<String>{'IBSCBS 02 - Buscar ICMS','Quote','OriginState__c','equals','OriginState__c'},
   new List<String>{'IBSCBS 02 - Buscar ICMS','Quote','DestinationState__c','equals','DestinationState__c'},
-  new List<String>{'IBSCBS 02 - Buscar ICMS','Quote','TaxReferenceDate__c','less or equals','StartDate__c'},
-  new List<String>{'IBSCBS 02 - Buscar ICMS','Quote','TaxReferenceDate__c','greater or equals','EndDate__c'},
-  new List<String>{'IBSCBS 04 - Buscar IBS e CBS','Quote','TaxReferenceDate__c','less or equals','StartDate__c'},
-  new List<String>{'IBSCBS 04 - Buscar IBS e CBS','Quote','TaxReferenceDate__c','greater or equals','EndDate__c'}
+  new List<String>{'IBSCBS 02 - Buscar ICMS','Quote','TaxReferenceDate__c','greater or equals','StartDate__c'},
+  new List<String>{'IBSCBS 02 - Buscar ICMS','Quote','TaxReferenceDate__c','less or equals','EndDate__c'},
+  new List<String>{'IBSCBS 04 - Buscar IBS e CBS','Quote','TaxReferenceDate__c','greater or equals','StartDate__c'},
+  new List<String>{'IBSCBS 04 - Buscar IBS e CBS','Quote','TaxReferenceDate__c','less or equals','EndDate__c'}
 };
 // condição: regra | índice | objeto | campo | operador | valor
 List<List<String>> conds = new List<List<String>>{

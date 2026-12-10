@@ -146,3 +146,19 @@ Registros de configuração na dev, alterados por DML (script descartável, igua
 **Impacto para a QAS (passo do consultor, depois do deploy da esteira):** a QAS já tem as regras da versão antiga. Rodar o script novo não altera regra existente (é idempotente por nome). O consultor deve, antes, apagar as 7 regras `IBSCBS 0%` da QAS (filhos saem em cascata) e rodar `carga/cpq-config.apex` de novo, ou editar à mão as 2 ações, as 2 condições e as 5 fórmulas acima.
 
 **Para o verificador:** calcular pelo editor de linhas na dev com a cotação de teste (SP para SP e SP para RJ) e confirmar que o erro some e que `ICMSRate__c`, `IBSCBSBase__c`, `CBSAmount__c` e `IBSAmount__c` ficam preenchidos (base R$ 88,00 no exemplo de preço 100). Se o erro persistir, a causa está em outra parte da regra 06 e a próxima hipótese é o tipo percentual de `PISCOFINSRate__c` (plano B do risco R2 do design: campo fórmula na linha como fonte da ação).
+
+## Correções da rodada 4
+
+Org: `sbx-eplast-dev` (única em `sf org list`). Nada aplicado na QAS (a recarga é do consultor). Sem Flow, sem Apex, sem metadata nova: a correção é em registros de configuração do CPQ. Análise estática não se aplica. Nenhuma permissão ou atribuição alterada.
+
+| Falha | Origem | O que foi feito | Estado |
+|---|---|---|---|
+| FALHA 1: o cálculo não acha ICMS nem alíquotas de IBS e CBS (operador das consultas de vigência) | construção | Aceitei a causa provável do QA, coerente com a evidência (as duas buscas voltaram vazias, e as duas só compartilham as condições de data). O CPQ lê a consulta como "campo testado, operador, campo da tabela". Com a data testada "menor ou igual" ao início, nenhuma vigência passa. Inverti os 4 operadores nos registros `SBQQ__LookupQuery__c` das regras `IBSCBS 02` e `IBSCBS 04`: `TaxReferenceDate__c` **maior ou igual** a `StartDate__c` e **menor ou igual** a `EndDate__c`. `EndDate__c` é obrigatório nas duas tabelas, então não há vigência aberta que a comparação deixe de pegar. Conferido na dev por consulta: os 4 registros estão com o novo sentido (DML de configuração, 4 linhas) | Corrigido na dev, **não provado pelo cálculo** |
+| FALHA 2: C11 sem usuário comercial ativo | ambiente | Não se resolve na construção: o consultor indica o usuário (PR-4) | Sem mudança |
+| FALHA 3: C8 sem alíquota de 2027 | não exercitado | Sem mudança de construção. Destrava depois da FALHA 1: o fiscal cadastra a vigência de 2027, ou o teste usa data fora da vigência para provar o aviso | Sem mudança |
+
+**Limite desta prova:** o cálculo só roda pelo editor de linhas do CPQ (tela) e a dev não permite o Apex de cálculo (classe `SBQQ.CalculateCallback` recusada pelo pacote, ver verificação 1). Por isso não consegui reproduzir o resultado esperado (ICMS 12, base 88,00, CBS 0,79, IBS 0,09 no par SP-RJ) por tela. Se, depois da recarga, a busca continuar vazia, a próxima hipótese é o tipo do campo testado (`TaxReferenceDate__c` é fórmula de data da cotação) e o plano B é testar a data por fórmula (`SBQQ__TestedFormula__c`) ou usar um campo de data comum na cotação.
+
+**Arquivo alterado:** `carga/cpq-config.apex` (lista `queries`, os 4 operadores invertidos, com comentário do sentido de leitura). Nenhum arquivo em `force-app/` mudou nesta rodada, então não há deploy de metadata.
+
+**Passo do consultor na QAS (depois da esteira, antes de o QA rodar de novo):** apagar as 7 regras `IBSCBS 0%` da QAS (consultas, condições e ações saem em cascata) e rodar `carga/cpq-config.apex` com `ATIVO = true`. A regra 06 continua carregada inativa (decisão de 10/12). Alternativa à mão: nas consultas das regras 02 e 04, trocar o operador de `StartDate__c` para "maior ou igual" e o de `EndDate__c` para "menor ou igual".
