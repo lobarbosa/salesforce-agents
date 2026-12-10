@@ -331,3 +331,14 @@ O responsável fez uma nova atribuição de acesso na `sbx-eplast-dev` e pediu o
 2. **Reaproveita a fixture que ficou na dev** (cotações Q-09568 a Q-09581, contas `TESTE EPLAST-62*`); não roda o script de criação de novo.
 3. Tenta o cálculo com o mesmo procedimento da rodada 3. Se ainda falhar, registra o erro e mantém a fixture para o teste pela tela.
 4. Só remove ao final o que ele mesmo atribuir nesta rodada.
+
+## Decisão do responsável (10/12/2026, Leonardo Barbosa): espelhar o acesso de quem calcula cotações
+
+**Varredura (10/12, só leitura, dev e QAS, contagens e nomes de permission set):** os usuários ativos que têm a licença do CPQ e calculam cotações têm `SteelBrickCPQUser`, **`SalesforceCPQUserAccess`** e `SteelBrickCPQCustomerUser` (4 de 4 na QAS; 4 de 5 na dev). O usuário da esteira na dev tem só `SteelBrickCPQUser`. Na dev, os 21 jobs `QueueableCalculatorService` dos últimos 7 dias falharam, todos do usuário da esteira. Na QAS sobra 1 licença `Salesforce CPQ License` (5 de 4 usadas); o usuário da esteira lá não tem licença nem permission set do CPQ. A QAS tem as 3 regras atuais e o modelo "Eplast"; os objetos da EPLAST-62 ainda não estão lá.
+
+**Decisão (autorizada pelo responsável em 10/12: "atribuir o que for necessário para o teste"), só na `sbx-eplast-dev` e só no usuário da esteira:**
+
+1. O verificador atribui `SalesforceCPQUserAccess` (o permission set que falta em relação a quem calcula) e roda o cálculo. Se ainda falhar, atribui também `SteelBrickCPQCustomerUser` e tenta de novo.
+2. **Os dois ficam atribuídos ao final**, como a licença e o `SteelBrickCPQUser`: espelham o acesso de quem calcula e serão os mesmos no QA. Registrar o antes e o depois.
+3. Reaproveita a fixture que está na dev (Q-09568 a Q-09581). Com o cálculo funcionando, prova os casos e limpa a fixture ao final.
+4. Nada além disso: nenhum outro permission set, perfil ou usuário; nada na QAS.
