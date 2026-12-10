@@ -352,3 +352,9 @@ O responsável fez uma nova atribuição de acesso na `sbx-eplast-dev` e pediu o
 **Acesso na QAS:** o responsável atribuiu ao usuário da esteira (`005bJ00000piKAaQAM`) a licença `Salesforce CPQ License` e os permission sets `SteelBrickCPQUser`, `SalesforceCPQUserAccess` e `SteelBrickCPQCustomerUser` (10/12). O QA confere isso na abertura e não altera.
 
 **Pré-requisitos que dependem de pessoa (PR-1 e PR-3):** a configuração do CPQ (`carga/cpq-config.apex`), as tabelas (`carga/tabelas-aliquotas.apex`), o `PS_Comercial_ImpostosCotacao` no usuário da esteira e o modelo "Eplast" são feitos pelo consultor depois do deploy na QAS. Se o QA abrir antes disso, registra a falta como `**Origem:** ambiente` e para, sem carregar nada e sem atribuir permissão.
+
+## Decisão do responsável (10/12/2026, Leonardo Barbosa): QA da correção da regra 06
+
+A correção da rodada 2 do QA (`IBSCBS 06`, condição sobre o campo de texto `PISCOFINSBase__c`) muda metadata e registro. O deploy da esteira leva só a metadata; as regras da QAS continuam na versão antiga até o consultor apagar as 7 regras `IBSCBS 0%` e rodar de novo `carga/cpq-config.apex` (o script pula regra que já existe pelo nome).
+
+**Na abertura da próxima sessão de QA,** antes de calcular, o QA confere na QAS se a condição 5 das regras `IBSCBS 05` e `IBSCBS 06` usa `PISCOFINSBase__c` (`SELECT SBQQ__Rule__r.Name, SBQQ__Field__c FROM SBQQ__PriceCondition__c WHERE SBQQ__Rule__r.Name LIKE 'IBSCBS 0%' AND SBQQ__Index__c = 5`) e se `IBSCBSRate__c.PISCOFINSBase__c` está preenchido. **Se ainda for a versão antiga, registra como `**Origem:** ambiente` (regras não recarregadas) e para**, sem repetir o cálculo nem apontar defeito de construção. Só com as regras novas carregadas ele calcula pela tela e julga a correção.
