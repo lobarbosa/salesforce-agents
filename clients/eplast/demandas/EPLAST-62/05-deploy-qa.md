@@ -1,9 +1,9 @@
 # Deploy na sandbox de QA
 
 - **Org:** `sbx-eplast-qa`
-- **Deploy:** `0AfHa00000EZCZJKA5` (Succeeded)
-- **Quando:** 2026-12-10T19:04Z
-- **Commit:** `1010b8cb`
+- **Deploy:** `0AfHa00000EZE1dKAH` (Succeeded)
+- **Quando:** 2026-12-10T19:27Z
+- **Commit:** `410e7465`
 
 ## Componentes
 - `force-app/main/default/globalValueSets/BrazilianState.globalValueSet-meta.xml`
