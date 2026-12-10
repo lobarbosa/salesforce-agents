@@ -134,7 +134,9 @@ jobs:
 
   rodar:
     needs: decidir
-    runs-on: ubuntu-latest
+    # Fixado em 24.04: no ubuntu-latest (26.04, desde 12/2026) o `playwright install --with-deps`
+    # não acha os pacotes de fonte do Chromium e a etapa de QA cai antes de começar.
+    runs-on: ubuntu-24.04
     environment: ${{ needs.decidir.outputs.github_environment }}
     # Guardrail #6 do CLAUDE.md ("uma demanda por vez por cliente") não tinha
     # trava técnica — só a frase. Isso permitia dois disparos deste workflow
