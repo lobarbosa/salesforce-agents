@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>BranchStateCode__c</fullName>
+    <description>UF (sigla) da filial da oportunidade, em um salto (Branch__r). Existe porque a calculadora do CPQ nao le formula de cotacao que cruza Oportunidade e Filial (EPLAST-62, correcao da verificacao 1). Alimenta Quote.OriginState__c.</description>
+    <externalId>false</externalId>
+    <formula>UPPER(TRIM(TEXT(Branch__r.Address__StateCode__s)))</formula>
+    <inlineHelpText>UF da filial da oportunidade. Usada para calcular o ICMS da cotação.</inlineHelpText>
+    <label>UF da filial</label>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+</CustomField>

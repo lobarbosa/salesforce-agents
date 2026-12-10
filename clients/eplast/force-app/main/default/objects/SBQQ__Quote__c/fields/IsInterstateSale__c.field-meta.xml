@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>IsInterstateSale__c</fullName>
-    <description>Verdadeiro quando a UF da filial e a UF de cobrança estão preenchidas e são diferentes. Condição da regra IBSCBS 03.</description>
+    <description>Verdadeiro quando a UF da filial (OriginState__c) e a UF de cobrança estão preenchidas e são diferentes. Condição da regra IBSCBS 03.</description>
     <externalId>false</externalId>
-    <formula>AND(NOT(ISBLANK(BranchState__c)), NOT(ISBLANK(DestinationState__c)), BranchState__c &lt;&gt; DestinationState__c)</formula>
+    <formula>AND(NOT(ISBLANK(OriginState__c)), NOT(ISBLANK(DestinationState__c)), OriginState__c &lt;&gt; DestinationState__c)</formula>
     <inlineHelpText>Venda entre estados diferentes.</inlineHelpText>
     <label>Venda interestadual</label>
     <trackHistory>false</trackHistory>

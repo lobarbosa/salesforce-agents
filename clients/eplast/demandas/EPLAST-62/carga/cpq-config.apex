@@ -30,7 +30,7 @@ List<List<String>> rules = new List<List<String>>{
 };
 // consulta: regra | objeto testado | campo testado | operador | campo da tabela
 List<List<String>> queries = new List<List<String>>{
-  new List<String>{'IBSCBS 02 - Buscar ICMS','Quote','BranchState__c','equals','OriginState__c'},
+  new List<String>{'IBSCBS 02 - Buscar ICMS','Quote','OriginState__c','equals','OriginState__c'},
   new List<String>{'IBSCBS 02 - Buscar ICMS','Quote','DestinationState__c','equals','DestinationState__c'},
   new List<String>{'IBSCBS 02 - Buscar ICMS','Quote','TaxReferenceDate__c','less or equals','StartDate__c'},
   new List<String>{'IBSCBS 02 - Buscar ICMS','Quote','TaxReferenceDate__c','greater or equals','EndDate__c'},

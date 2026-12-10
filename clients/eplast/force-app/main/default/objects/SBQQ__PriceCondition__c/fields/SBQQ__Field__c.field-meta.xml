@@ -42,6 +42,11 @@
                 <label>IsInterstateSale__c</label>
             </value>
             <value>
+                <fullName>OriginState__c</fullName>
+                <default>false</default>
+                <label>OriginState__c</label>
+            </value>
+            <value>
                 <fullName>DestinationState__c</fullName>
                 <default>false</default>
                 <label>DestinationState__c</label>

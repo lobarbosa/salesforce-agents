@@ -103,3 +103,28 @@ Q1 esteira implanta a metadata na QAS, incluindo os picklists do CPQ · Q2 consu
 ## Plano de rollback
 
 Desativar as 7 regras (`SBQQ__Active__c = false`): os campos novos ficam vazios nas próximas cotações e nada mais muda. Campos, objetos e layouts ficam sem uso (remoção é demanda própria). Dados da dev: scripts de limpeza e os `DELETE` anotados no topo de cada script de carga.
+
+## Correções da verificação 1
+
+**FALHA 1 (crítica, origem construção): regras `IBSCBS 02` e `IBSCBS 03` impediam o CPQ de ler a cotação (`FormulaMappingException` em `BranchState__c`). Corrigida na dev.**
+
+Causa confirmada: `SBQQ__Quote__c.BranchState__c` (fórmula pré-existente, não alterada) cruza Cotação, Oportunidade e Filial, e a calculadora avançada do CPQ recusa esse cruzamento quando a regra a usa direto ou por fórmula derivada. Divergência do design (seção 5, que mandava usar `BranchState__c` e não criar `OriginState__c`): o design não previu esse limite da calculadora; a correção mantém a lógica aprovada (mesma UF de origem, mesma consulta e mesma regra interestadual), só troca de onde a UF é lida. Sem Flow e sem Apex.
+
+| Componente | Ação | Observação |
+|---|---|---|
+| `Opportunity.BranchStateCode__c` (fórmula texto) | criado | `UPPER(TRIM(TEXT(Branch__r.Address__StateCode__s)))`, um salto na oportunidade |
+| `SBQQ__Quote__c.OriginState__c` (fórmula texto) | criado | `SBQQ__Opportunity2__r.BranchStateCode__c`, um salto na cotação |
+| `SBQQ__Quote__c.IsInterstateSale__c` | alterado | passa a comparar `OriginState__c` e `DestinationState__c` (em vez de `BranchState__c`) |
+| Picklists `SBQQ__LookupQuery__c.SBQQ__TestedField__c` e `SBQQ__PriceCondition__c.SBQQ__Field__c` | valor `OriginState__c` acrescentado | aditivo; `BranchState__c` permanece na lista |
+| Consulta da regra `IBSCBS 02` (registro na dev) | campo testado `BranchState__c` trocado por `OriginState__c` | feito na dev por DML de configuração; `carga/cpq-config.apex` atualizado para a QAS/produção |
+| `PS_Comercial_ImpostosCotacao`, `PS_Fiscal_TabelaImpostos` | bloco de leitura aditivo para os dois campos novos | nada removido |
+
+Não alterei `BranchState__c` nem o layout (campo auxiliar, como `DestinationState__c`, que também não está em layout).
+
+**Prova na dev:** deploy `Succeeded` (0AfHa00000EYmTZKA1). Com as 7 regras `IBSCBS%` ativas (`COUNT` = 7), a fixture rodou inteira (`FIXTURE_62_OK ... cotacoes=14 linhas=172`) e `SBQQ.ServiceRouter.read('SBQQ.QuoteAPI.QuoteReader', ...)` leu as **14 cotações sem erro** (antes: `FormulaMappingException`); `OriginState__c`/`DestinationState__c`/`IsInterstateSale__c` de uma cotação de teste = SP/SP/false. O cálculo em si (C1 a C14, R1, R2) continua para o verificador provar; ele exige o editor de linhas ou recálculo e não foi exercitado por mim.
+
+**Mudança temporária no usuário da esteira (dev) para rodar a fixture, desfeita e conferida:** `PS_Comercial_ImpostosCotacao` atribuído e removido (`COUNT` = 0); `ProtheusSellerId__c` preenchido e devolvido a vazio. Fixture limpa (contas de teste = 0). A verificação repete a atribuição como na rodada 1.
+
+**Impacto para QAS e produção:** o deploy leva os dois campos novos; a carga de regras da QAS já nasce com `OriginState__c` na consulta 02. Quem já carregou o script antigo troca o campo testado da consulta da regra 02. O limite de 3 campos de fórmula novos em cadeia não se aplica.
+
+Análise estática: continua não se aplicando (só campos, picklists e permission sets).
