@@ -1,0 +1,3 @@
+timestamp,client,demand_id,etapa,session_id,model,input_tokens,output_tokens,cache_read_tokens,cache_creation_tokens,cost_usd,duration_ms,num_turns,is_error
+2026-12-10T12:25:26.807118+00:00,eplast,EPLAST-62,verificacao,0b2cec03-6466-4a9d-8f08-ffafaa2cb7cf,claude-haiku-5-5,3213,4447,281326,78853,0.015214684999999999,8101,5,False
+2026-12-10T12:25:26.807118+00:00,eplast,EPLAST-62,verificacao,0b2cec03-6466-4a9d-8f08-ffafaa2cb7cf,claude-sonnet-5-5,66,23811,2198870,92193,0.6886114999999999,8101,5,False
