@@ -2,7 +2,7 @@
 
 **O que foi entregue.** A cotação do CPQ passa a calcular, em cada linha, o ICMS (pela tabela de alíquotas por estado), o preço sem ICMS, o IBS (estadual e municipal) e a CBS, e a cotação mostra os totais. Em 2026 os valores são só informativos: o total atual da cotação não muda. Quando falta dado (origem do produto, estado de cobrança do cliente ou alíquota cadastrada), a linha não calcula e a cotação avisa.
 
-**Situação do teste automático:** o time já conferiu pela tela do CPQ, na sandbox de QA, com cotações de teste: SP para RJ, SP para SP, ES para ES, produto importado (origens 1, 2, 3 e 8), origens 4 a 7, produto sem origem, cliente sem estado, par de estados sem alíquota, alteração de alíquota na tabela e totais com três linhas. Ficaram para quem segue este roteiro, porque o time não conseguiu comprovar: a cotação de 2027 (Teste 7), o usuário comercial sem permissão de editar a tabela (Teste 8) e a geração do pedido (Teste 9). Os Testes 5 e 6 de tela (aviso no documento da cotação e como a pessoa enxerga o aviso) também valem uma conferência visual.
+**Situação do teste automático:** o time conferiu pela tela do CPQ, na sandbox de QA, com cotações de teste: SP para RJ (repetido nesta rodada como prova de que tudo segue funcionando: 88,00 / 0,79 / 0,09), SP para SP, ES para ES, produto importado (origens 1, 2, 3 e 8), origens 4 a 7, produto sem origem, cliente sem estado, par de estados sem alíquota, alteração de alíquota na tabela e totais com três linhas. Ficaram para quem segue este roteiro, por limite do ambiente de teste e por decisão do responsável de 10/12: a cotação de 2027 (Teste 7, só dá para criar a partir de 01/01/2027, porque a data de referência é a de criação da cotação), o usuário comercial sem permissão de editar a tabela (Teste 8, o time não consegue entrar como outro usuário) e a geração do pedido (Teste 9, dispara o envio ao Protheus). Os Testes 5 e 6 de tela (aviso no documento da cotação e como a pessoa enxerga o aviso) também valem uma conferência visual.
 
 ## Antes de começar
 
@@ -80,11 +80,11 @@
 
 ## Teste 7 — Cotação de 2027 (a conferir depois de 01/01/2027)
 
-Pré-requisito: o fiscal cadastrou a alíquota de IBS e CBS com vigência de 2027 (aba **Alíquotas de IBS e CBS**).
+Pré-requisito: a alíquota de 2027 já está cadastrada na aba **Alíquotas de IBS e CBS** (vigência 01/01/2027 a 31/12/2027: CBS 10,4%; IBS estadual 0,05%; IBS municipal 0,05%; PIS e COFINS zerados, confirmado pela Eplast em 10/12). Só dá para conferir a partir de 01/01/2027.
 
 1. Crie uma cotação de teste em 2027 (SP para RJ, produto de teste de R$ 100,00); Calculate e Save.
 
-**Resultado esperado:** a base é o preço sem ICMS (88,00); CBS e IBS usam as alíquotas de 2027; a Nota informativa de IBS e CBS fica vazia (o aviso de "apenas informativos" não aparece).
+**Resultado esperado:** Base de IBS e CBS = 88,00; Valor de CBS = 9,15; Valor de IBS estadual = 0,04; Valor de IBS municipal = 0,04; Total com IBS e CBS da cotação = 109,23; a Nota informativa de IBS e CBS fica vazia (o aviso de "apenas informativos" não aparece).
 
 - [ ] Conforme
 - [ ] Não conforme — o que apareceu:
@@ -118,6 +118,7 @@ Pré-requisito: o fiscal cadastrou a alíquota de IBS e CBS com vigência de 202
 - **Base de cálculo:** preço líquido da linha vezes a quantidade, sem ICMS. PIS e COFINS ficam fora da conta em 2026, conforme a direção da Eplast de 10/12.
 - **Cotações que já existem:** não são recalculadas sozinhas; só a cotação nova, ou uma cotação recalculada pelo vendedor, ganha IBS e CBS.
 - **Texto do aviso e documento da cotação:** o texto de "apenas informativos" e a posição no documento devem ser aprovados por você.
+- **Alíquotas de 2027:** CBS 10,4%, IBS estadual 0,05%, IBS municipal 0,05%, PIS e COFINS zerados e base igual ao preço sem ICMS, conforme resposta da Eplast de 10/12 (definitivas). Confirme.
 - **Valores da tabela de ICMS (inclusive o benefício do ES para o ES, 7%) e das alíquotas de dezembro:** conferidos pelo fiscal; se os valores de dezembro de 2026 são aceitos como informativos fica para a homologação.
 - **Subida em produção:** as regras entram desligadas e são ligadas depois de uma cotação de teste.
 
@@ -125,4 +126,5 @@ Pré-requisito: o fiscal cadastrou a alíquota de IBS e CBS com vigência de 202
 
 - Carga das tabelas e das regras do CPQ, e conferência de campo a campo das 46 ações de preço: evidência em `05-testes.md` (consultas na sandbox de QA).
 - Que a origem 9 é recusada na carga do produto: provado por Apex na rodada anterior, em `05-testes.md`.
+- Os Testes 7, 8 e 9 são a prova da homologação (decisão do responsável de 10/12): a esteira não consegue simular a data de 2027, entrar como outro usuário nem gerar pedido sem acionar o Protheus. A prova estrutural do Teste 8 (permissão comercial só lê, fiscal lê e edita) está em `05-testes.md`.
 - Comparação com a nota fiscal em janeiro: depende de dado real da Eplast.

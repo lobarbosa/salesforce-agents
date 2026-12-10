@@ -2,7 +2,7 @@ id: EPLAST-62
 client: eplast
 titulo: IBS e CBS nas cotações do CPQ (reforma tributária)
 tipo: projeto
-status: aguardando_gate_build
+status: aguardando_homologacao
 criado_em: '2026-12-09T18:09:57.215Z'
 historico:
 - de: null
@@ -145,3 +145,11 @@ historico:
   para: aguardando_gate_build
   autor: pipeline
   em: '2026-12-10T20:32:54.922999+00:00'
+- de: aguardando_gate_build
+  para: qa
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-10T20:45:32.430949+00:00'
+- de: qa
+  para: aguardando_homologacao
+  autor: pipeline
+  em: '2026-12-10T20:48:40.833750+00:00'
