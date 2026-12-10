@@ -387,3 +387,12 @@ A correção da rodada 2 do QA (`IBSCBS 06`, condição sobre o campo de texto `
 **C11 (usuário comercial sem permissão de edição das tabelas):** o responsável indicou, nesta ordem, os usuários da QAS Ana Pereira (`005bJ000004gGVxQAM`), Francis Viana (`005bJ00000IHk7LQAT`), Matheus Oliveira (`005bJ00000F1pMVQAZ`) e Patrícia Silva (`005bJ00000AEZRjQAP`). O QA usa o primeiro que estiver **ativo** e **sem** `PS_Fiscal_TabelaImpostos` (conferir por `PermissionSetAssignment`, só contagem e nome do permission set). Ele entra como esse usuário pelo "Login como" do administrador, se a org permitir ao usuário da esteira, tenta editar um registro de teste de `ICMSRate__c` criado pela carga (esperado: recusado) e lê o registro (esperado: ok). Não altera permissão de ninguém e não abre nenhum outro registro. Se o "Login como" não estiver disponível, registra `**Origem:** ambiente` com a prova estrutural e o C11 vai para a homologação com o usuário indicado.
 
 **C8 (vigência de 2027):** pedido à Eplast em 10/12 (alíquotas, vigência e confirmação de PIS e COFINS zerados em 2027). Até a resposta, o QA prova a parte que não depende do dado: cotação com data de referência fora da vigência de 2026 cai no aviso de dado faltando, e a nota informativa só aparece em 2026 (fórmula). O registro de 2027 é carregado pelo consultor quando o fiscal responder.
+
+## Decisão do responsável (10/12/2026, Leonardo Barbosa): alíquotas de 2027 confirmadas pela Eplast
+
+**Resposta da Eplast (Patrícia, 10/12, aprovadas em 09/12, definitivas):** vigência de 01/01/2027 a 31/12/2027; CBS 10,4%; IBS estadual 0,05%; IBS municipal 0,05%; PIS e COFINS extintos (0), base = preço sem ICMS.
+
+- `carga/tabelas-aliquotas.apex` passa a criar também o registro de 2027 (idempotente pela data de início). Vale para produção.
+- QAS: registro de 2027 carregado pelo consultor em 10/12 (script avulso equivalente).
+- **Valores esperados em 2027** (linha de R$ 100, SP→RJ, ICMS 12%): base 88,00; CBS 9,15; IBS estadual 0,04; IBS municipal 0,04; IBS 0,08; total com IBS e CBS 109,23; sem a nota informativa de 2026.
+- Só dado: nenhuma mudança de metadata ou regra.

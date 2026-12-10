@@ -1,4 +1,4 @@
-// EPLAST-62 · Carga das tabelas de alíquota: ICMSRate__c (81 pares: filiais SP, GO e ES x 27 UFs) e IBSCBSRate__c (2026).
+// EPLAST-62 · Carga das tabelas de alíquota: ICMSRate__c (81 pares: filiais SP, GO e ES x 27 UFs) e IBSCBSRate__c (2026 e 2027).
 // Fonte dos valores: referência do insumo 5.1 (SP: 7% para N, NE, CO e ES e 12% para S e SE; GO e ES: 12% para qualquer UF;
 //   ES x ES = 7% com benefício). Alíquotas INTERNAS (SP, GO, ES) são valores de TESTE: o fiscal da Eplast confirma. PIS/COFINS de 2026 = 0 (decisão da Eplast, 10/12).
 // Idempotente: confere antes de gravar (chave: UF origem + UF destino + início da vigência; IBSCBSRate__c: início da vigência).
@@ -53,6 +53,13 @@ if (!ibsExiste) {
     IBSMunicipalRate__c = 0, PISRate__c = PIS_2026, COFINSRate__c = COFINS_2026);
   Database.SaveResult s2 = Database.insert(ib, false);
   if (s2.isSuccess()) gravadosIbs++; else { falhasIbs++; System.debug('FALHA IBSCBSRate__c: ' + s2.getErrors()[0].getMessage()); }
+}
+// Vigência de 2027: alíquotas confirmadas pela Eplast em 10/12/2026 (definitivas; PIS e COFINS extintos, base = preço sem ICMS).
+Date INI_2027 = Date.newInstance(2027, 1, 1);
+if ([SELECT COUNT() FROM IBSCBSRate__c WHERE StartDate__c = :INI_2027] == 0) {
+  Database.SaveResult s3 = Database.insert(new IBSCBSRate__c(StartDate__c = INI_2027, EndDate__c = Date.newInstance(2027, 12, 31),
+    CBSRate__c = 10.4, IBSStateRate__c = 0.05, IBSMunicipalRate__c = 0.05, PISRate__c = 0, COFINSRate__c = 0), false);
+  if (s3.isSuccess()) gravadosIbs++; else { falhasIbs++; System.debug('FALHA IBSCBSRate__c 2027: ' + s3.getErrors()[0].getMessage()); }
 }
 System.debug('EPLAST-62 carga tabelas: ICMS lidos=' + lidos + ' gravados=' + gravadosIcms + ' falhas=' + falhasIcms
   + ' | IBSCBS gravados=' + gravadosIbs + ' falhas=' + falhasIbs + ' | campos opcionais gravados=' + temOpcionais);
