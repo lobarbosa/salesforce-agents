@@ -41,3 +41,11 @@ no repositório hoje não é o que aquela pessoa aprovou.
 - **Commit:** `9fc138f9`
 - **Artefatos revisados:**
   - `04-plano-build.md` — sha256 `98963c3a67ecae5f` (16497 bytes)
+
+## aguardando_gate_build
+
+- **Aprovado por:** Leonardo Barbosa (via Claude)
+- **Quando:** 2026-12-10T19:04:44.623227+00:00
+- **Commit:** `1010b8cb`
+- **Artefatos revisados:**
+  - `04-plano-build.md` — sha256 `f1def29da0b3b89f` (20101 bytes)

@@ -1,9 +1,9 @@
 # Deploy na sandbox de QA
 
 - **Org:** `sbx-eplast-qa`
-- **Deploy:** `0AfHa00000EZB5NKAX` (Succeeded)
-- **Quando:** 2026-12-10T18:45Z
-- **Commit:** `9fc138f9`
+- **Deploy:** `0AfHa00000EZCZJKA5` (Succeeded)
+- **Quando:** 2026-12-10T19:04Z
+- **Commit:** `1010b8cb`
 
 ## Componentes
 - `force-app/main/default/globalValueSets/BrazilianState.globalValueSet-meta.xml`
@@ -16,6 +16,7 @@
 - `force-app/main/default/objects/IBSCBSRate__c/fields/EndDate__c.field-meta.xml`
 - `force-app/main/default/objects/IBSCBSRate__c/fields/IBSMunicipalRate__c.field-meta.xml`
 - `force-app/main/default/objects/IBSCBSRate__c/fields/IBSStateRate__c.field-meta.xml`
+- `force-app/main/default/objects/IBSCBSRate__c/fields/PISCOFINSBase__c.field-meta.xml`
 - `force-app/main/default/objects/IBSCBSRate__c/fields/PISCOFINSIncludesICMS__c.field-meta.xml`
 - `force-app/main/default/objects/IBSCBSRate__c/fields/PISCOFINSRate__c.field-meta.xml`
 - `force-app/main/default/objects/IBSCBSRate__c/fields/PISRate__c.field-meta.xml`
@@ -55,6 +56,7 @@
 - `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/ICMSEffectiveRate__c.field-meta.xml`
 - `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/ICMSRate__c.field-meta.xml`
 - `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/NetPriceExICMS__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/PISCOFINSBase__c.field-meta.xml`
 - `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/PISCOFINSIncludesICMS__c.field-meta.xml`
 - `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/PISCOFINSRate__c.field-meta.xml`
 - `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/TaxWarning__c.field-meta.xml`
