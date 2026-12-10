@@ -88,7 +88,7 @@ O pacote da esteira é o diff de `clients/eplast/force-app` (`scripts/pacote_da_
 | --- | --- |
 | `layouts/SBQQ__Quote__c-SBQQ__Quote Layout.layout-meta.xml` | Seção "Impostos (informativo)", 6 campos somente leitura, antes de System Information |
 | `layouts/Product2-SBQQ__CPQ Product Layout.layout-meta.xml` | Seção "Impostos (origem fiscal)" com `GoodsOrigin__c` somente leitura, antes de Custom Links |
-| `layouts/Product2-Product Layout.layout-meta.xml` | O arquivo volta ao que está na `main`. O delta é `GoodsOrigin__c` somente leitura depois de `IPIRate__c` |
+| `layouts/Product2-Product Layout.layout-meta.xml` | O arquivo volta ao que está na `main`. O delta é `GoodsOrigin__c` somente leitura depois de `IPIRate__c`. Não implantar este arquivo na dev (abaixo) |
 | `objects/SBQQ__QuoteLine__c/fieldSets/SBQQ__LineEditor.fieldSet-meta.xml` | 5 colunas: `ICMSRate__c`, `NetPriceExICMS__c`, `IBSAmount__c`, `CBSAmount__c`, `TaxWarning__c`, depois de `Total_sem_IPI__c` |
 | `SBQQ__PriceRule__c.SBQQ__LookupObject__c` | `ICMSRate__c`, `IBSCBSRate__c` |
 | `SBQQ__LookupQuery__c.SBQQ__TestedField__c` | `BranchState__c`, `DestinationState__c`, `TaxReferenceDate__c` |
@@ -98,6 +98,17 @@ O pacote da esteira é o diff de `clients/eplast/force-app` (`scripts/pacote_da_
 | `SBQQ__PriceAction__c.SBQQ__Field__c` | 15 campos da linha (de `ICMSRate__c` a `TaxWarning__c`), cada um com valueSettings em `Quote Line` |
 
 Tirar do pacote não apaga o que a dev já tem. A esteira não faz deploy destrutivo de arquivo removido.
+
+### Product Layout na dev
+
+Não implante `layouts/Product2-Product Layout.layout-meta.xml` na `sbx-eplast-dev`. O arquivo no repositório voltou ao conteúdo da `main` e não tem `GoodsOrigin__c`. Na dev o layout já mostra esse campo, colocado pelo build. O deploy substitui o layout inteiro e tira o campo da tela.
+
+O pacote da demanda contra a `main` não inclui esse layout, então a esteira não o leva. O risco é deploy manual, deploy da pasta `force-app` inteira, ou deploy do diff deste PR (que reverte o layout em relação à `feature/EPLAST-62`) com alvo na dev.
+
+Como evitar:
+
+- Exclua `Product2-Product Layout` de qualquer deploy cujo alvo seja `sbx-eplast-dev`.
+- Para colocar `GoodsOrigin__c` na QAS e na produção, use o merge por org desta seção: retrieve do layout na org de destino e `aplicar_delta.py`, que parte do que a org já tem e só acrescenta o campo. Não use a cópia do repositório como origem do layout da dev.
 
 Permanecem no pacote os componentes próprios da demanda: objetos `ICMSRate__c` e `IBSCBSRate__c`, campos, validation rules, list views, permission sets (`PS_Comercial_ImpostosCotacao`, `PS_Fiscal_TabelaImpostos`, `PS_Fiscal_OrigemProduto` e o acréscimo em `Protheus`) e a fórmula `GoodsOrigin__c` na linha.
 
@@ -156,7 +167,16 @@ O script continua pulando regra que já existe. Se alguém gravou as 7 ativas em
 
 `tabelas-aliquotas.apex` para sem gravar quando a org não é sandbox e ainda está com sentinela de teste: `INCLUIR_GO_AC = false`, `PIS_2026 = 0.65` ou `COFINS_2026 = 3.00`. Em sandbox o comportamento de dev e QAS permanece (GO x AC de fora, PIS 0,65, COFINS 3,00). Em produção o consultor grava `INCLUIR_GO_AC = true` e os PIS/COFINS do fiscal (PR-5 e PR-6) antes de rodar. Se o número conferido for exatamente 0,65 ou 3,00, pare e alinhe com o arquiteto; não comente a trava.
 
-As alíquotas internas de referência (SP 18, GO 17, ES 17) continuam no script marcadas como teste. O script não inventa o número do fiscal. Se o número conferido for outro, troque antes da carga de produção. O texto "teste:" nas descrições só é gravado em sandbox.
+### Conferência das alíquotas internas antes da carga de produção (PR-6)
+
+O mapa `interna` em `tabelas-aliquotas.apex` está com SP 18, GO 17 e ES 17. São a referência de teste e também alíquotas internas ordinárias: o fiscal pode confirmá-las como estão. Por isso não entram na trava que barra PIS 0,65, COFINS 3,00 e `INCLUIR_GO_AC = false`. Uma trava que exigisse número diferente bloquearia a carga certa ou empurraria alguém a comentar o `assert`.
+
+Antes de rodar o script fora de sandbox, anote no registro da subida uma das duas conclusões. Sem essa anotação, a carga de produção não começa.
+
+1. O fiscal confirmou SP 18, GO 17 e ES 17. O mapa permanece. A carga segue quando as outras travas já estiverem satisfeitas.
+2. O fiscal passou outros números. Troque o mapa `interna` antes de rodar. Sem essa troca, não rode em produção.
+
+O texto "teste:" nas descrições só é gravado em sandbox. O script não inventa o número do fiscal.
 
 ### Contagem no P7 e no P8
 

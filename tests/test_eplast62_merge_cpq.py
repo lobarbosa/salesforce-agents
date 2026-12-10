@@ -257,6 +257,17 @@ def test_vigencia_ativo_e_sentinela_de_teste():
     assert "COFINS_2026 == 3.00" in tabelas
     assert "INCLUIR_GO_AC" in tabelas
     assert "Nada foi gravado" in tabelas
+    assert "'SP' => 18" in tabelas and "'GO' => 17" in tabelas and "'ES' => 17" in tabelas
+    guarda = tabelas[tabelas.index("if (!sandbox") : tabelas.index("Nada foi gravado")]
+    assert "18" not in guarda and "interna" not in guarda
+    assert "não entram nessa trava" in tabelas
+
+    runbook = (DEMANDA / "runbook-implantacao.md").read_text(encoding="utf-8")
+    assert "Conferência das alíquotas internas" in runbook
+    assert "SP 18" in runbook and "GO 17" in runbook and "ES 17" in runbook
+    assert "Não implante `layouts/Product2-Product Layout.layout-meta.xml` na `sbx-eplast-dev`" in runbook
+    assert "Exclua `Product2-Product Layout`" in runbook
+    assert "merge por org" in runbook
 
     correcao = (DEMANDA / "carga/corrigir-vigencia-dev.apex").read_text(encoding="utf-8")
     assert "eplast--qa." in correcao

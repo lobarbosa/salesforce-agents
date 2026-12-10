@@ -6,7 +6,9 @@
 //   (criar e editar nas duas tabelas); sem a permissão de campo, os campos opcionais (redução, benefício) ficam de fora e o script avisa.
 // Dev e QAS: GO x AC fica de fora de propósito (cenário C6, par sem linha) e PIS/COFINS de teste.
 // Produção: INCLUIR_GO_AC = true, alíquotas internas conferidas (PR-6) e PIS/COFINS da Eplast (PR-5).
-// Se a org não for sandbox e estes valores de teste ainda estiverem aqui, o script para e não grava.
+// Se a org não for sandbox e INCLUIR_GO_AC, PIS ou COFINS ainda forem os de teste, o script para e não grava.
+// SP 18, GO 17 e ES 17 não entram nessa trava: são alíquotas internas ordinárias e o fiscal pode
+// confirmá-las como estão (PR-6). A conferência obrigatória está no runbook de implantação.
 // Desfazer: DELETE [SELECT Id FROM ICMSRate__c]; DELETE [SELECT Id FROM IBSCBSRate__c]; (só se a tabela era vazia antes da carga).
 Boolean INCLUIR_GO_AC = false;
 Decimal PIS_2026 = 0.65;     // TESTE — sentinela; produção não grava enquanto este valor permanecer
@@ -19,7 +21,7 @@ Date INI = Date.newInstance(2026, 12, 1);
 Date FIM = Date.newInstance(2099, 12, 31);
 String marcaTeste = sandbox ? 'teste: ' : '';
 
-Map<String, Decimal> interna = new Map<String, Decimal>{'SP' => 18, 'GO' => 17, 'ES' => 17}; // TESTE
+Map<String, Decimal> interna = new Map<String, Decimal>{'SP' => 18, 'GO' => 17, 'ES' => 17}; // referência de teste; pode ser o valor confirmado
 Set<String> SP7 = new Set<String>{'AC','AP','AM','PA','RO','RR','TO','AL','BA','CE','MA','PB','PE','PI','RN','SE','DF','GO','MT','MS','ES'};
 List<String> ufs = new List<String>{'AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'};
 Boolean temOpcionais = Schema.SObjectType.ICMSRate__c.fields.getMap().containsKey('baseReduction__c');
