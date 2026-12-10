@@ -282,3 +282,11 @@ Premissas que mais pesam:
 ---
 
 Design pronto. **Gate bloqueante** — preciso do aceite do arquiteto humano para liberar o build.
+
+## Decisão do responsável (10/12/2026, Leonardo Barbosa): permissão do usuário da esteira na dev para a verificação
+
+**Achado:** a verificação de 09/12 saiu inconclusiva porque o usuário da esteira na `sbx-eplast-dev` (`005bJ00000piKAaQAM`) não tem `PS_Comercial_ImpostosCotacao` e não enxerga os campos novos. Nenhum caso executado falhou; o cálculo não foi exercitado (origem: ambiente).
+
+**Decisão (autorizada pelo responsável em 10/12):** na reverificação, o verificador **atribui `PS_Comercial_ImpostosCotacao` ao usuário da esteira só na `sbx-eplast-dev`**, roda os casos e **remove a atribuição ao final**, registrando no `04-verificacao.md` o antes e o depois (`PermissionSetAssignment`). Só esse permission set, só esse usuário, só na dev; nada na QAS, nenhum outro usuário, perfil ou permission set. Antes dos casos, o verificador também preenche `IsBenefit__c` e `BenefitDescription__c` no par ES × ES de `ICMSRate__c` (dado de configuração da demanda, para o cenário C5).
+
+**O que a verificação prova:** os cenários 1 a 11 e 13 a 15, R1 a R3, C7, C8 e C11 a C14 do plano de prova (seção 6), e os 6 pontos de configuração do CPQ listados no `04-verificacao.md`. O C11 negativo (usuário sem permissão de edição na tabela) continua dependendo do usuário não administrador (PR-4) e pode ficar como não executado.
