@@ -396,3 +396,15 @@ A correção da rodada 2 do QA (`IBSCBS 06`, condição sobre o campo de texto `
 - QAS: registro de 2027 carregado pelo consultor em 10/12 (script avulso equivalente).
 - **Valores esperados em 2027** (linha de R$ 100, SP→RJ, ICMS 12%): base 88,00; CBS 9,15; IBS estadual 0,04; IBS municipal 0,04; IBS 0,08; total com IBS e CBS 109,23; sem a nota informativa de 2026.
 - Só dado: nenhuma mudança de metadata ou regra.
+
+## Decisão do responsável (10/12/2026, Leonardo Barbosa): rodada 6 do QA, seguir para a homologação com C8, C10 e C11 fora da prova da esteira
+
+**Achado (`05-testes-rodada-6.md`):** nenhuma falha de construção. Todo o cálculo foi provado pela tela na QAS (C1 a C7, C9, C10 na parte da cotação, C12 a C14). Ficaram sem prova, por limite do ambiente e não da construção:
+
+- **C8 (2027):** a data de referência é a de criação da cotação e não há como criar cotação com data futura. A vigência de 2027 já está carregada na QAS (10/12). Prova: na virada (a partir de 01/01/2027), pelo consultor, com os valores esperados da decisão "alíquotas de 2027".
+- **C10 (pedido gerado):** gerar o pedido dispara o Protheus. Prova: roteiro do cliente (Teste 9), na homologação.
+- **C11 (usuário comercial sem edição):** a ferramenta não alcança o "Login como". A prova estrutural passou (PS comercial lê e não edita; PS fiscal lê e edita). Prova pela tela: na homologação, com o usuário comercial.
+
+**Decisão:** os três passam a ser provas da homologação, não da esteira. O próximo QA **não repete os cálculos da rodada 6**: confere que regras, ações e tabelas são as mesmas da rodada 6 (contagens, fórmulas da regra 05 sem `/ 100`, 06 inativa, `SEM_ORIGEM` nas condições, 2 registros de `IBSCBSRate__c` com 2026 e 2027), recalcula **uma** cotação de teste (SP→RJ, 88,00 / 0,79 / 0,09) como prova de vida, reaproveita as evidências da rodada 6, registra C8, C10 e C11 como "provados na homologação" (sem `### FALHA`) e dá o veredito.
+
+**Em paralelo à homologação**, um desenvolvedor Salesforce da Konecta valida a implementação na QAS a partir de um documento técnico do que foi construído. O que ele achar volta como correção pela esteira.
