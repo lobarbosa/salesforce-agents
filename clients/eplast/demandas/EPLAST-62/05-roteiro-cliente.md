@@ -1,119 +1,149 @@
 # EPLAST-62 · Roteiro de teste: IBS e CBS nas cotações
 
-Foi entregue o cálculo de ICMS, CBS e IBS nas linhas da cotação do CPQ (a tela de edição de linhas da cotação), com tabelas de alíquotas editáveis e a origem da mercadoria no produto. Para quem vende, a linha da cotação passa a mostrar as alíquotas e os valores de CBS e IBS, a cotação mostra os totais e, em 2026, um aviso de que os valores são informativos. O total e o IPI de hoje não mudam. Decisão da Eplast de 10/12: em 2026 PIS e COFINS ficam fora da conta, e a base de IBS e CBS é o preço sem ICMS.
+**O que foi entregue.** Na cotação do CPQ, cada linha passa a mostrar a alíquota de ICMS aplicada, a base de cálculo, a CBS, o IBS estadual e o IBS municipal. A cotação mostra os totais de CBS, de IBS e o total com IBS e CBS, e, em 2026, o aviso de que os valores são apenas informativos. O pedido enviado ao Protheus não muda. Os valores vêm de duas tabelas que a Eplast mantém (alíquotas de ICMS por estado e alíquotas de IBS e CBS por vigência) e da origem da mercadoria, cadastrada em cada produto.
 
-**Situação do teste automático:** comprovados: tabelas, campos, regras recarregadas na QAS, origem fora de 0 a 8 recusada. **Não comprovado:** o cálculo pela tela. Na última tentativa o cálculo salvou sem erro, mas a linha voltou sem ICMS, CBS e IBS e com o aviso de dado faltando, e a entrega volta para correção. Faça os Testes 1 a 9 só quando o time avisar que a correção foi para a QAS e as regras foram recarregadas.
+**Situação do teste automático:** o time testou na sandbox de QA (QAS) e comprovou que a busca das alíquotas funciona (ICMS 12% de SP para RJ, 18% dentro de SP, 4% para produto importado de origem 1, 2, 3 ou 8, CBS 0,9%) e que a origem 9 é recusada no produto. **Ainda não está comprovado, e por isso este roteiro pode reprovar até a correção:** o valor da base e da CBS/IBS saiu errado no teste (base 99,88 em vez de 88,00 no exemplo), e produto sem origem foi calculado em vez de avisar. Esses dois pontos voltam ao time técnico antes da homologação. Também ficaram para quem segue este roteiro: o teste de usuário sem permissão (não há usuário comercial ativo indicado na QAS), a cotação de 2027 (a tabela só tem 2026), a tela e o documento da cotação. Use este roteiro depois que o time avisar que a correção está na QAS.
 
 ## Antes de começar
 
-- Ambiente: sandbox QAS da Eplast.
-- Perfil: vendedor com acesso ao CPQ e permissão "Comercial Impostos Cotação". Para o Teste 10, um vendedor sem permissão de editar as tabelas.
-- Dados de teste (nunca use cliente real): crie 1 filial em SP, 1 conta com endereço de cobrança em SP, 1 conta com cobrança no RJ, 1 produto com Origem da mercadoria 0, 1 com origem 1, preço de lista R$ 100,00, e uma oportunidade com a filial. Nomeie tudo com "TESTE EPLAST-62".
-- A tabela de alíquotas de IBS e CBS deve ter a vigência de hoje (em 2026: CBS 0,9%, IBS estadual 0,1%, PIS e COFINS 0).
+- **Ambiente:** sandbox QAS da Eplast (`eplast--qas`).
+- **Perfil:** vendedor (comercial) com o acesso aos impostos da cotação; para o Teste 9, um usuário comercial **sem** o acesso de edição das tabelas de impostos.
+- **Dados de teste (crie com o nome começando por "TESTE EPLAST-62"):**
+  - uma filial em SP, uma conta de cliente com endereço de cobrança em RJ e uma oportunidade nessa filial;
+  - produtos de teste com preço de lista R$ 100,00 e origem 0, 1 e sem origem;
+  - uma cotação por teste, com uma linha de quantidade 1.
+- Para ver os valores de impostos no editor de linhas, abra a cotação, clique em **Edit Lines**, clique em **Calculate** e depois em **Save**.
+- Alíquotas de 2026 cadastradas: CBS 0,9%, IBS estadual 0,1%, IBS municipal 0,00%, PIS e COFINS 0 (provisório, até a Eplast e a TOTVS definirem).
 
-## Teste 1 — Venda dentro do mesmo estado
-1. Abra a oportunidade de teste com filial em SP e cliente em SP.
-2. Crie uma cotação com 1 linha do produto de origem 0, quantidade 1.
-3. Abra o editor de linhas, clique em Calculate e depois em Save.
+## Teste 1 — Venda para outro estado, produto nacional
 
-**Resultado esperado:** a linha mostra a alíquota interna de SP da tabela de ICMS e, para o exemplo (preço R$ 100,00, ICMS 18% de teste), base 82,00, CBS 0,74, IBS estadual 0,08; sem erro ao salvar e sem aviso de dado faltando.
+1. Abra a cotação de teste da filial SP, cliente RJ, produto de origem 0, preço R$ 100,00.
+2. Clique em **Edit Lines**, depois em **Calculate** e em **Save**.
+3. Abra a linha na cotação e olhe os campos de impostos.
+
+**Resultado esperado:** alíquota de ICMS 12%; base sem ICMS R$ 88,00; CBS R$ 0,79; IBS estadual R$ 0,09; IBS municipal R$ 0,00; sem aviso de dado faltando.
+
 - [ ] Conforme
 - [ ] Não conforme — o que apareceu:
 
-## Teste 2 — Venda para outro estado, produto nacional
-1. Use filial SP e cliente RJ, produto de origem 0.
-2. Calcule e salve.
+## Teste 2 — Venda dentro do mesmo estado
 
-**Resultado esperado:** ICMS 12% (par SP para RJ); base 88,00, CBS 0,79, IBS estadual 0,09, IBS municipal 0,00.
+1. Use uma cotação de filial SP, cliente SP, produto de origem 0, preço R$ 100,00.
+2. **Edit Lines**, **Calculate**, **Save**.
+
+**Resultado esperado:** alíquota de ICMS 18% (a interna de SP da tabela); base R$ 82,00; CBS R$ 0,74; IBS estadual R$ 0,08; IBS municipal R$ 0,00.
+
 - [ ] Conforme
 - [ ] Não conforme — o que apareceu:
 
-## Teste 3 — Produto importado para outro estado
-1. Use filial SP, cliente RJ e produto de origem 1.
-2. Calcule e salve.
+## Teste 3 — Produto importado para outro estado paga 4%
 
-**Resultado esperado:** ICMS 4%; base 96,00, CBS 0,86, IBS estadual 0,10.
+1. Use uma cotação de filial SP, cliente RJ, com quatro linhas, produtos de origem 1, 2, 3 e 8.
+2. **Edit Lines**, **Calculate**, **Save**.
+
+**Resultado esperado:** as quatro linhas com ICMS 4%; base R$ 96,00 em cada; CBS R$ 0,86; IBS estadual R$ 0,10.
+
 - [ ] Conforme
 - [ ] Não conforme — o que apareceu:
 
-## Teste 4 — Origem fora da lista de importados
-1. Repita o Teste 3 com o produto de origem 0.
-2. Calcule e salve.
+## Teste 4 — Origem fora da lista de 4% não recebe 4%
 
-**Resultado esperado:** ICMS do par da tabela (12%), não 4%.
+1. Use uma cotação de filial SP, cliente RJ, com produtos de origem 0, 4, 5, 6 e 7.
+2. **Edit Lines**, **Calculate**, **Save**.
+
+**Resultado esperado:** ICMS 12% (o do par SP e RJ da tabela) em todas as linhas, e não 4%.
+
 - [ ] Conforme
 - [ ] Não conforme — o que apareceu:
 
-## Teste 5 — Venda dentro do Espírito Santo
-1. Use filial ES e cliente ES.
-2. Calcule e salve.
+## Teste 5 — Venda dentro do ES
 
-**Resultado esperado:** ICMS do par ES para ES da tabela (7% no exemplo); base 93,00, CBS 0,84, IBS estadual 0,09; a linha não tem campo de redução de base.
+1. Use uma cotação de filial ES, cliente ES, produto de origem 0.
+2. **Edit Lines**, **Calculate**, **Save**.
+
+**Resultado esperado:** alíquota de ICMS igual à cadastrada para o par ES e ES na tabela (benefício do ES, 7% na carga de teste); a linha não mostra campo de redução de base.
+
 - [ ] Conforme
 - [ ] Não conforme — o que apareceu:
 
-## Teste 6 — Dado faltando
-1. Use um produto sem Origem da mercadoria (ou cliente sem estado de cobrança).
-2. Calcule e salve.
+## Teste 6 — Dado faltando: avisa e não calcula
 
-**Resultado esperado:** campos de IBS e CBS vazios (não zero), aviso de dado faltando na cotação, total com IBS e CBS não exibido como calculado.
+Faça três cotações: (a) produto **sem origem**, venda dentro de SP; (b) cliente **sem estado** no endereço de cobrança; (c) filial GO e cliente AC (par que não existe na tabela). Em cada uma: **Edit Lines**, **Calculate**, **Save**.
+
+**Resultado esperado:** nas três, os campos de CBS, IBS e base ficam **vazios** (nunca zero), a linha mostra o aviso "IBS e CBS não calculados: falta origem do produto, UF de cobrança do cliente ou alíquota cadastrada para a UF e a data", a cotação mostra o aviso de linhas sem cálculo, e o total com IBS e CBS não aparece como valor.
+
 - [ ] Conforme
 - [ ] Não conforme — o que apareceu:
 
-## Teste 7 — Cotação de 2026 e aviso informativo
-1. Use uma cotação criada em 2026 (vigência da tabela: 01/12 a 31/12/2026).
-2. Calcule e salve; abra também o documento da cotação.
+## Teste 7 — Aviso informativo e total (cotação de 2026)
 
-**Resultado esperado:** o aviso de valor informativo aparece na tela e no documento; base é o preço sem ICMS.
+1. Abra a cotação do Teste 1, com duas linhas (acrescente uma segunda de R$ 100,00).
+2. Na página da cotação, veja o bloco "Impostos (informativo)".
+3. Clique em **Generate Document** e abra o documento "Eplast".
+
+**Resultado esperado:** na tela, total de CBS, total de IBS e total com IBS e CBS (o total de hoje, que já inclui o IPI, mais IBS e CBS) iguais à soma das linhas; o total atual sem IPI não muda; a frase "Em 2026 os valores de IBS e CBS são apenas informativos." aparece na tela e no documento, junto com IBS, CBS e os dois totais.
+
 - [ ] Conforme
 - [ ] Não conforme — o que apareceu:
 
-## Teste 8 — Cotação de 2027
-1. Peça ao fiscal para cadastrar a alíquota de 2027 na tabela.
-2. Use uma cotação com data de 2027, calcule e salve.
+## Teste 8 — Cotação de 2027 e alíquota alterada
 
-**Resultado esperado:** alíquotas de 2027 usadas e nenhum aviso informativo.
+1. Com o acesso de fiscal, abra a lista de alíquotas de IBS e CBS e cadastre uma vigência de 2027 (de 01/01/2027 a 31/12/2027) com as alíquotas que a Eplast definir.
+2. Crie uma cotação nova com data em 2027 e calcule.
+3. Em outra cotação nova de 2026, altere antes a CBS de 2026 de 0,9% para 1,0%, calcule, e confira uma cotação de 2026 salva antes da alteração.
+
+**Resultado esperado:** a cotação de 2027 usa as alíquotas de 2027 e **não** mostra o aviso informativo; a cotação nova usa a alíquota alterada, sem nenhuma implantação; a cotação salva antes não muda sozinha.
+
 - [ ] Conforme
 - [ ] Não conforme — o que apareceu:
 
-## Teste 9 — Alíquota alterada na tabela e totais
-1. Com usuário do fiscal, altere a alíquota de CBS da vigência atual.
-2. Crie uma cotação nova com duas linhas e calcule.
-3. Confira os totais; abra uma cotação antiga.
+## Teste 9 — Usuário sem permissão não altera as tabelas
 
-**Resultado esperado:** a cotação nova usa a alíquota alterada; total de CBS é a soma das linhas; total de IBS é a soma de IBS estadual e municipal; total com IBS e CBS é a soma de CBS e IBS; o total sem IPI e o IPI não mudam; a cotação antiga continua igual.
+1. Entre com um usuário comercial sem o acesso de edição das tabelas.
+2. Abra a lista de alíquotas de ICMS e tente alterar uma linha.
+
+**Resultado esperado:** o usuário consegue ver as linhas e a plataforma recusa a alteração.
+
 - [ ] Conforme
 - [ ] Não conforme — o que apareceu:
 
-## Teste 10 — Vendedor sem permissão não altera a tabela
-1. Entre com um vendedor sem a permissão de edição das tabelas.
-2. Abra a aba de tabela de ICMS e tente alterar uma linha.
+## Teste 10 — Origem inválida e produtos sem origem
 
-**Resultado esperado:** consegue ver as linhas, mas a alteração é recusada.
+1. Abra um produto de teste, clique em editar e tente escolher a origem 9 (ou digitar fora da lista).
+2. Abra a lista "Produtos ativos sem origem".
+
+**Resultado esperado:** a origem aceita só os valores 0 a 8; o produto de teste sem origem aparece na lista.
+
 - [ ] Conforme
 - [ ] Não conforme — o que apareceu:
 
-## Teste 11 — Origem inválida e regressão
-1. Tente gravar um produto com Origem da mercadoria 9.
-2. Gere um pedido de uma cotação calculada e compare IPI e totais com uma cotação anterior.
+## Teste 11 — Nada do que já existia mudou
 
-**Resultado esperado:** a origem 9 é recusada; IPI, total sem IPI e pedido iguais aos de antes.
+1. Em uma cotação com produto de IPI 5%, confira o valor do IPI, o "Total sem IPI" e o total da cotação antes e depois de calcular.
+2. Gere um pedido a partir dessa cotação.
+
+**Resultado esperado:** IPI, "Total sem IPI" e total atual iguais aos de antes; o pedido leva os mesmos campos de sempre ao Protheus.
+
 - [ ] Conforme
 - [ ] Não conforme — o que apareceu:
 
 ## O que assumimos e você precisa confirmar
-- Em 2026 PIS e COFINS ficam fora da base (decisão da Eplast, 10/12): a base é o preço sem ICMS. A regra com base com ICMS existe, desligada, para religar se a regra fiscal mudar.
-- A origem do produto vem por carga de arquivo até a TOTVS publicá-la na API.
-- Arredondamento por linha, com 2 casas, meio para cima.
-- O pedido ao Protheus segue como hoje; IBS e CBS não vão no pedido.
-- A base é o preço de lista vezes a quantidade, menos o ICMS.
-- A linha mostra alíquota de ICMS e base, não o valor de ICMS.
-- Origens 1, 2, 3 e 8 recebem 4% em venda interestadual; as demais são tratadas como nacionais. Confirme a lista.
-- A data da cotação para escolher a alíquota é a de criação; cotação criada em dezembro e recalculada em janeiro mantém as alíquotas de 2026.
-- Cotações salvas antes da implantação não são recalculadas.
-- O modelo do documento da cotação parte do atual, com os campos novos e o aviso.
-- O texto do aviso informativo é proposto pela equipe; valide a redação.
-- A subida em produção é feita por uma pessoa do consultor, fora da esteira.
+
+Decisões tomadas para a entrega não ficar parada. Diga se concorda ou se quer mudar:
+
+- **Arredondamento:** cada linha arredondada em 2 casas, como o Protheus faz hoje (confirmado pelo Luiz da TOTVS); a comparação centavo a centavo é em janeiro.
+- **Base de cálculo:** preço líquido unitário × quantidade, sem ICMS (e, em 2026, sem PIS e COFINS). A alíquota de PIS e COFINS de 2026 ainda não foi definida: na QAS está em 0, de forma provisória.
+- **Origens 0, 4, 5, 6 e 7:** tratadas como nacionais (seguem a tabela de ICMS); só 1, 2, 3 e 8 pagam 4% em venda para outro estado.
+- **A linha mostra a alíquota de ICMS e a base, não o valor do ICMS**, porque o preço do catálogo já o contém.
+- **Cotações antigas não são recalculadas.** Só mudam quando alguém edita e calcula a linha de novo.
+- **Texto do aviso informativo:** "Em 2026 os valores de IBS e CBS são apenas informativos." Pode ser trocado por configuração.
+- **Origem do produto:** até a TOTVS enviar o dado pela integração, a origem vem de arquivo da Eplast.
+- **Valores da tabela de ICMS** (alíquota nacional por par de estados e o benefício do ES) precisam ser conferidos pelo fiscal antes de ir para produção.
+- **Venda a consumidor final não contribuinte (DIFAL)** está fora desta entrega.
+- **Modelo do documento da cotação:** foi acrescentado ao modelo "Eplast" que vocês usam hoje.
 
 ## O que não dá para conferir pela tela
-O que o time técnico comprovou (estrutura, regras carregadas, origem 9 recusada) está em `05-testes.md`, com a captura em `evidencias/`. A recarga das regras de cálculo na QAS é feita pelo consultor. Os valores das tabelas de ICMS e as alíquotas de 2027 são conferidos pelo fiscal.
+
+- Comparação dos valores com o faturamento do Protheus (janeiro de 2027) e o envio da origem pela TOTVS.
+- Comportamento com cotações de muitas linhas: o time técnico mede e registra em `05-testes.md`.
+- A recusa de origem 9 e a leitura das tabelas por usuário sem permissão têm prova estrutural no relatório técnico (`05-testes.md`, casos C12 e C11).

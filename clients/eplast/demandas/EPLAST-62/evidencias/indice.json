@@ -1,6 +1,18 @@
 [
   {
-    "arquivo": "01-c2-q-09461-sp-para-rj-depois-de-calculat.jpg",
-    "legenda": "Q-09461 (teste, SP para RJ): editor de linhas do CPQ durante Calculate e Save; o resultado foi conferido por consulta (ICMS e IBS/CBS vazios, aviso de dado faltando)"
+    "arquivo": "01-estado-da-tela-apos-clicar-em-edit-lines.jpg",
+    "legenda": "Estado da tela após clicar em Edit Lines (Q-09474, registro de teste)"
+  },
+  {
+    "arquivo": "02-editor-de-linhas-da-q-09474-teste-depois.jpg",
+    "legenda": "Editor de linhas da Q-09474 (teste) depois de esperar"
+  },
+  {
+    "arquivo": "03-q-09474-teste-sp-para-rj-editor-de-linha.jpg",
+    "legenda": "Q-09474 (teste, SP para RJ): editor de linhas apos Calculate"
+  },
+  {
+    "arquivo": "04-q-09478-teste-sp-para-rj-origens-1-2-3-e.jpg",
+    "legenda": "Q-09478 (teste, SP para RJ, origens 1, 2, 3 e 8) depois de Calculate e Save"
   }
 ]
