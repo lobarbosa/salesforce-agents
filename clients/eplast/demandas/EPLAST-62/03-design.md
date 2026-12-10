@@ -311,3 +311,14 @@ O responsável liberou uma licença `Salesforce CPQ License` na `sbx-eplast-dev`
 - O verificador **confere** que o usuário da esteira tem a licença do CPQ e o `SteelBrickCPQUser` (registra no `04-verificacao.md`). Se faltar algum, registra e para, sem tirar licença de ninguém.
 - **Não remove** a licença do CPQ nem o `SteelBrickCPQUser` ao final: ficam com o usuário da esteira durante a verificação e o QA, por decisão do responsável.
 - Continua atribuindo `PS_Comercial_ImpostosCotacao` e a licença do pacote `SBQQ` (`UserPackageLicense`) só para a verificação, e remove os dois ao final, como antes.
+
+## Decisão do responsável (10/12/2026, Leonardo Barbosa): permissões do CPQ para o cálculo e teste pela tela
+
+**Achado:** com a licença do CPQ e o `SteelBrickCPQUser`, o job do calculador (`QueueableCalculatorService`) continua falhando com `SBSecurityException`; o log mostra o CPQ consultando o grupo de sessão `CPQIntegrationUserPermSetGroup`, não atribuído ao usuário da esteira.
+
+**Decisão (autorizada pelo responsável em 10/12), só na `sbx-eplast-dev` e só no usuário da esteira (`005bJ00000piKAaQAM`):**
+
+1. O verificador atribui o `CPQIntegrationUserPermSetGroup` e, se for de sessão, ativa-o na sessão que roda o cálculo (`SessionPermSetActivation`). Se o cálculo ainda falhar, atribui também o permission set de administrador do CPQ (`SteelBrickCPQAdmin`), que usa a licença já atribuída.
+2. Roda os casos de cálculo e os 6 pontos de configuração.
+3. Ao final, remove o que atribuiu nesta rodada (o grupo, a ativação de sessão, o `SteelBrickCPQAdmin` se usado, o `PS_Comercial_ImpostosCotacao`) e registra o antes e o depois. A licença do CPQ e o `SteelBrickCPQUser` ficam (decisão anterior).
+4. **Se o cálculo ainda não rodar, não limpa a fixture:** deixa as cotações `TESTE EPLAST-62` na dev para o teste pela tela (roteiro com o responsável) e lista no `04-verificacao.md` o nome e o número de cada cotação. A limpeza fica para depois do teste pela tela (`fixtures/cotacao-cpq-ibscbs-limpar.apex`).
