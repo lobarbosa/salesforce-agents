@@ -15,7 +15,7 @@ String Q = 'SBQQ__Quantity__c';
 String EF = '(ICMSRate__c / 100 * (1 - BLANKVALUE(ICMSBaseReduction__c, 0) / 100))';
 String PC = '(BLANKVALUE(PISCOFINSRate__c, 0) / 100)';
 String BASE_S = 'ROUND(' + Q + ' * ' + P + ' * (1 - ' + EF + ') * (1 - ' + PC + '), 2)';
-String BASE_C = 'ROUND(' + Q + ' * (' + P + ' * (1 - ' + EF + ') - ' + P + ' * ' + PC + '), 2)';
+String BASE_C = 'ROUND(' + Q + ' * ' + P + ' * (1 - ' + EF + ') - ' + Q + ' * ' + P + ' * ' + PC + ', 2)'; // mesma forma de BASE_S
 String AVISO = 'IBS e CBS não calculados: falta origem do produto, UF de cobrança do cliente ou alíquota cadastrada para a UF e a data.';
 
 // regra: nome | ordem | conditionsMet | condição avançada | objeto de consulta
@@ -52,7 +52,7 @@ for (String rn : new List<String>{'IBSCBS 05 - Calcular (PIS e COFINS sobre pre�
   conds.add(new List<String>{rn,'2','Quote','DestinationState__c','not equals',null});
   conds.add(new List<String>{rn,'3','Quote Line','ICMSRate__c','not equals',null});
   conds.add(new List<String>{rn,'4','Quote Line','CBSRate__c','not equals',null});
-  conds.add(new List<String>{rn,'5','Quote Line','PISCOFINSIncludesICMS__c','equals', comICMS ? 'true' : 'false'});
+  conds.add(new List<String>{rn,'5','Quote Line','PISCOFINSBase__c','equals', comICMS ? 'COM_ICMS' : 'SEM_ICMS'}); // texto, nao caixa de selecao (rodada 2 de QA)
 }
 conds.add(new List<String>{'IBSCBS 07 - Aviso','1','Quote Line','GoodsOrigin__c','equals',null});
 conds.add(new List<String>{'IBSCBS 07 - Aviso','2','Quote','DestinationState__c','equals',null});
@@ -62,7 +62,7 @@ conds.add(new List<String>{'IBSCBS 07 - Aviso','4','Quote Line','CBSRate__c','eq
 // ação: regra | ordem | campo da linha | campo de origem da tabela | valor fixo | fórmula
 List<List<String>> acts = new List<List<String>>();
 Integer o = 0;
-for (String f : new List<String>{'ICMSRate__c','ICMSBaseReduction__c','ICMSEffectiveRate__c','NetPriceExICMS__c','IBSCBSBase__c','CBSRate__c','IBSStateRate__c','IBSMunicipalRate__c','PISCOFINSRate__c','PISCOFINSIncludesICMS__c','CBSAmount__c','IBSStateAmount__c','IBSMunicipalAmount__c','IBSAmount__c','TaxWarning__c'}) {
+for (String f : new List<String>{'ICMSRate__c','ICMSBaseReduction__c','ICMSEffectiveRate__c','NetPriceExICMS__c','IBSCBSBase__c','CBSRate__c','IBSStateRate__c','IBSMunicipalRate__c','PISCOFINSRate__c','PISCOFINSBase__c','CBSAmount__c','IBSStateAmount__c','IBSMunicipalAmount__c','IBSAmount__c','TaxWarning__c'}) {
   o++; acts.add(new List<String>{'IBSCBS 01 - Limpar',String.valueOf(o),f,null,null,null});
 }
 acts.add(new List<String>{'IBSCBS 02 - Buscar ICMS','1','ICMSRate__c','Rate__c',null,null});
@@ -73,7 +73,7 @@ acts.add(new List<String>{'IBSCBS 04 - Buscar IBS e CBS','1','CBSRate__c','CBSRa
 acts.add(new List<String>{'IBSCBS 04 - Buscar IBS e CBS','2','IBSStateRate__c','IBSStateRate__c',null,null});
 acts.add(new List<String>{'IBSCBS 04 - Buscar IBS e CBS','3','IBSMunicipalRate__c','IBSMunicipalRate__c',null,null});
 acts.add(new List<String>{'IBSCBS 04 - Buscar IBS e CBS','4','PISCOFINSRate__c','PISCOFINSRate__c',null,null});
-acts.add(new List<String>{'IBSCBS 04 - Buscar IBS e CBS','5','PISCOFINSIncludesICMS__c','PISCOFINSIncludesICMS__c',null,null});
+acts.add(new List<String>{'IBSCBS 04 - Buscar IBS e CBS','5','PISCOFINSBase__c','PISCOFINSBase__c',null,null});
 for (String rn : new List<String>{'IBSCBS 05 - Calcular (PIS e COFINS sobre preço sem ICMS)','IBSCBS 06 - Calcular (PIS e COFINS sobre preço com ICMS)'}) {
   String base = rn.contains('com ICMS') ? BASE_C : BASE_S;
   String cbs = 'ROUND(' + base + ' * BLANKVALUE(CBSRate__c, 0) / 100, 2)';

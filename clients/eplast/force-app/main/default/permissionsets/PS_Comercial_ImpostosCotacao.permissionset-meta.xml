@@ -45,6 +45,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>IBSCBSRate__c.PISCOFINSBase__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>IBSCBSRate__c.PISCOFINSIncludesICMS__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -151,6 +156,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>SBQQ__QuoteLine__c.PISCOFINSRate__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>SBQQ__QuoteLine__c.PISCOFINSBase__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

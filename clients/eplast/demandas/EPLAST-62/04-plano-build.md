@@ -128,3 +128,21 @@ Não alterei `BranchState__c` nem o layout (campo auxiliar, como `DestinationSta
 **Impacto para QAS e produção:** o deploy leva os dois campos novos; a carga de regras da QAS já nasce com `OriginState__c` na consulta 02. Quem já carregou o script antigo troca o campo testado da consulta da regra 02. O limite de 3 campos de fórmula novos em cadeia não se aplica.
 
 Análise estática: continua não se aplicando (só campos, picklists e permission sets).
+
+## Correções da rodada 2
+
+Org: `sbx-eplast-dev` (única em `sf org list`). Nada aplicado na QAS (a recarga é do consultor). Sem Flow, sem Apex; análise estática não se aplica (só campos, picklists, permission sets e configuração do CPQ). Nenhuma atribuição de permissão ou licença foi feita ao usuário da esteira nesta rodada.
+
+| Falha | Origem | O que foi feito | Estado |
+|---|---|---|---|
+| FALHA 1: `IBSCBS 06` devolve "value not of required type" ao salvar | construção | Causa **não confirmada** (só metadata; o cálculo só roda pelo editor do CPQ, que o agente não opera). O único elemento da regra 06 que a 05 não compartilha de forma idêntica é a condição 5 sobre a **caixa de seleção** `PISCOFINSIncludesICMS__c` (`equals true`) e a forma da fórmula da base. Eliminei os dois suspeitos: (a) novos campos de texto `IBSCBSRate__c.PISCOFINSBase__c` (fórmula `SEM_ICMS`/`COM_ICMS`) e `SBQQ__QuoteLine__c.PISCOFINSBase__c` (Text 10); a regra 04 copia o texto, a 01 limpa o texto, e as condições 5 das regras 05 e 06 comparam texto (`SEM_ICMS`, `COM_ICMS`); (b) a base da regra 06 passa à mesma forma da 05 (`ROUND(Q*P*(1-EF) - Q*P*PC, 2)`, matematicamente igual). A caixa `PISCOFINSIncludesICMS__c` da linha fica sem uso pelas regras (a da tabela continua sendo o dado que o fiscal edita) | Corrigido na dev, **não provado pelo cálculo** |
+| FALHA 2: C11 sem usuário comercial | ambiente | Não se resolve na construção: o consultor indica usuário comercial ativo sem `PS_Fiscal_TabelaImpostos` (PR-4) | Sem mudança |
+| FALHA 3: C8 sem alíquota de 2027 | não exercitado | Sem mudança de construção. Para provar: o fiscal cadastra a vigência de 2027, ou o teste usa cotação com data fora da vigência de 2026 (prova do aviso) | Sem mudança |
+
+Componentes da rodada (deploys `Succeeded` na dev: 0AfHa00000EZ51cKAD e 0AfHa00000EZAcMKAX): 2 campos novos (`IBSCBSRate__c.PISCOFINSBase__c`, `SBQQ__QuoteLine__c.PISCOFINSBase__c`, ambos com descrição), valor `PISCOFINSBase__c` acrescentado a 3 picklists do CPQ (`SBQQ__PriceAction__c.SBQQ__Field__c` com a dependência de objeto, `SBQQ__PriceAction__c.SBQQ__SourceLookupField__c`, `SBQQ__PriceCondition__c.SBQQ__Field__c`; aditivo), bloco aditivo de leitura nos 2 permission sets `PS_Comercial_ImpostosCotacao` e `PS_Fiscal_TabelaImpostos` (nada removido; interferência com a EPLAST-37: nenhuma, ela mexe em `Protheus`, não nestes).
+
+Registros de configuração na dev, alterados por DML (script descartável, igual ao conteúdo de `carga/cpq-config.apex`): 2 ações (regra 01 e 04), 2 condições (regras 05 e 06) e 5 fórmulas da regra 06. `carga/cpq-config.apex` atualizado com as mesmas mudanças para a QAS e produção.
+
+**Impacto para a QAS (passo do consultor, depois do deploy da esteira):** a QAS já tem as regras da versão antiga. Rodar o script novo não altera regra existente (é idempotente por nome). O consultor deve, antes, apagar as 7 regras `IBSCBS 0%` da QAS (filhos saem em cascata) e rodar `carga/cpq-config.apex` de novo, ou editar à mão as 2 ações, as 2 condições e as 5 fórmulas acima.
+
+**Para o verificador:** calcular pelo editor de linhas na dev com a cotação de teste (SP para SP e SP para RJ) e confirmar que o erro some e que `ICMSRate__c`, `IBSCBSBase__c`, `CBSAmount__c` e `IBSAmount__c` ficam preenchidos (base R$ 88,00 no exemplo de preço 100). Se o erro persistir, a causa está em outra parte da regra 06 e a próxima hipótese é o tipo percentual de `PISCOFINSRate__c` (plano B do risco R2 do design: campo fórmula na linha como fonte da ação).

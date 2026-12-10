@@ -71,6 +71,11 @@
                 <default>false</default>
                 <label>PISCOFINSIncludesICMS__c</label>
             </value>
+            <value>
+                <fullName>PISCOFINSBase__c</fullName>
+                <default>false</default>
+                <label>PISCOFINSBase__c</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

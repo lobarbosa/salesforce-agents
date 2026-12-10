@@ -142,6 +142,11 @@
                 <label>PISCOFINSIncludesICMS__c</label>
             </value>
             <value>
+                <fullName>PISCOFINSBase__c</fullName>
+                <default>false</default>
+                <label>PISCOFINSBase__c</label>
+            </value>
+            <value>
                 <fullName>CBSAmount__c</fullName>
                 <default>false</default>
                 <label>CBSAmount__c</label>
@@ -280,6 +285,10 @@
         <valueSettings>
             <controllingFieldValue>Quote Line</controllingFieldValue>
             <valueName>PISCOFINSIncludesICMS__c</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Quote Line</controllingFieldValue>
+            <valueName>PISCOFINSBase__c</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Quote Line</controllingFieldValue>
