@@ -14,10 +14,15 @@ String ICMS = 'ICMSRate__c';
 String IBSCBS = 'IBSCBSRate__c';
 String P = 'SBQQ__ListPrice__c';
 String Q = 'SBQQ__Quantity__c';
-String EF = '(ICMSRate__c / 100 * (1 - BLANKVALUE(ICMSBaseReduction__c, 0) / 100))';
-String PC = '(BLANKVALUE(PISCOFINSRate__c, 0) / 100)';
+// Campo Percentual entra na formula da acao do CPQ como fracao (12% = 0,12) e o resultado gravado em campo Percentual e multiplicado por 100:
+// por isso NENHUM '/ 100' sobre campo Percentual (rodada 5 de QA). Tipos na linha: ICMSRate, ICMSBaseReduction, CBSRate, IBSStateRate,
+// IBSMunicipalRate, PISCOFINSRate e ICMSEffectiveRate sao todos Percent.
+String EF = '(ICMSRate__c * (1 - BLANKVALUE(ICMSBaseReduction__c, 0)))';
+String PC = 'BLANKVALUE(PISCOFINSRate__c, 0)';
 String BASE_S = 'ROUND(' + Q + ' * ' + P + ' * (1 - ' + EF + ') * (1 - ' + PC + '), 2)';
 String BASE_C = 'ROUND(' + Q + ' * ' + P + ' * (1 - ' + EF + ') - ' + Q + ' * ' + P + ' * ' + PC + ', 2)'; // mesma forma de BASE_S
+// GoodsOrigin__c da linha devolve este texto quando o produto nao tem origem (formula do campo, rodada 5).
+String SEM_ORIGEM = 'SEM_ORIGEM';
 String AVISO = 'IBS e CBS não calculados: falta origem do produto, UF de cobrança do cliente ou alíquota cadastrada para a UF e a data.';
 
 // regra: nome | ordem | conditionsMet | condição avançada | objeto de consulta
@@ -51,13 +56,13 @@ List<List<String>> conds = new List<List<String>>{
 };
 for (String rn : new List<String>{'IBSCBS 05 - Calcular (PIS e COFINS sobre preço sem ICMS)','IBSCBS 06 - Calcular (PIS e COFINS sobre preço com ICMS)'}) {
   Boolean comICMS = rn.contains('com ICMS');
-  conds.add(new List<String>{rn,'1','Quote Line','GoodsOrigin__c','not equals',null});
+  conds.add(new List<String>{rn,'1','Quote Line','GoodsOrigin__c','not equals',SEM_ORIGEM}); // sentinela: o CPQ nao compara texto vazio com valor nulo (rodada 5)
   conds.add(new List<String>{rn,'2','Quote','DestinationState__c','not equals',null});
   conds.add(new List<String>{rn,'3','Quote Line','ICMSRate__c','not equals',null});
   conds.add(new List<String>{rn,'4','Quote Line','CBSRate__c','not equals',null});
   conds.add(new List<String>{rn,'5','Quote Line','PISCOFINSBase__c','equals', comICMS ? 'COM_ICMS' : 'SEM_ICMS'}); // texto, nao caixa de selecao (rodada 2 de QA)
 }
-conds.add(new List<String>{'IBSCBS 07 - Aviso','1','Quote Line','GoodsOrigin__c','equals',null});
+conds.add(new List<String>{'IBSCBS 07 - Aviso','1','Quote Line','GoodsOrigin__c','equals',SEM_ORIGEM});
 conds.add(new List<String>{'IBSCBS 07 - Aviso','2','Quote','DestinationState__c','equals',null});
 conds.add(new List<String>{'IBSCBS 07 - Aviso','3','Quote Line','ICMSRate__c','equals',null});
 conds.add(new List<String>{'IBSCBS 07 - Aviso','4','Quote Line','CBSRate__c','equals',null});
@@ -79,10 +84,10 @@ acts.add(new List<String>{'IBSCBS 04 - Buscar IBS e CBS','4','PISCOFINSRate__c',
 acts.add(new List<String>{'IBSCBS 04 - Buscar IBS e CBS','5','PISCOFINSBase__c','PISCOFINSBase__c',null,null});
 for (String rn : new List<String>{'IBSCBS 05 - Calcular (PIS e COFINS sobre preço sem ICMS)','IBSCBS 06 - Calcular (PIS e COFINS sobre preço com ICMS)'}) {
   String base = rn.contains('com ICMS') ? BASE_C : BASE_S;
-  String cbs = 'ROUND(' + base + ' * BLANKVALUE(CBSRate__c, 0) / 100, 2)';
-  String ibsE = 'ROUND(' + base + ' * BLANKVALUE(IBSStateRate__c, 0) / 100, 2)';
-  String ibsM = 'ROUND(' + base + ' * BLANKVALUE(IBSMunicipalRate__c, 0) / 100, 2)';
-  acts.add(new List<String>{rn,'1','ICMSEffectiveRate__c',null,null,'ICMSRate__c * (1 - BLANKVALUE(ICMSBaseReduction__c, 0) / 100)'});
+  String cbs = 'ROUND(' + base + ' * BLANKVALUE(CBSRate__c, 0), 2)';
+  String ibsE = 'ROUND(' + base + ' * BLANKVALUE(IBSStateRate__c, 0), 2)';
+  String ibsM = 'ROUND(' + base + ' * BLANKVALUE(IBSMunicipalRate__c, 0), 2)';
+  acts.add(new List<String>{rn,'1','ICMSEffectiveRate__c',null,null,'ICMSRate__c * (1 - BLANKVALUE(ICMSBaseReduction__c, 0))'});
   acts.add(new List<String>{rn,'2','NetPriceExICMS__c',null,null,'ROUND(' + P + ' * (1 - ' + EF + '), 6)'});
   acts.add(new List<String>{rn,'3','IBSCBSBase__c',null,null,base});
   acts.add(new List<String>{rn,'4','CBSAmount__c',null,null,cbs});

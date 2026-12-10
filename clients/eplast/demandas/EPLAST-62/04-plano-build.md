@@ -162,3 +162,24 @@ Org: `sbx-eplast-dev` (única em `sf org list`). Nada aplicado na QAS (a recarga
 **Arquivo alterado:** `carga/cpq-config.apex` (lista `queries`, os 4 operadores invertidos, com comentário do sentido de leitura). Nenhum arquivo em `force-app/` mudou nesta rodada, então não há deploy de metadata.
 
 **Passo do consultor na QAS (depois da esteira, antes de o QA rodar de novo):** apagar as 7 regras `IBSCBS 0%` da QAS (consultas, condições e ações saem em cascata) e rodar `carga/cpq-config.apex` com `ATIVO = true`. A regra 06 continua carregada inativa (decisão de 10/12). Alternativa à mão: nas consultas das regras 02 e 04, trocar o operador de `StartDate__c` para "maior ou igual" e o de `EndDate__c` para "menor ou igual".
+
+## Correções da rodada 5
+
+Org: `sbx-eplast-dev` (única em `sf org list`, Org Id 00DHa000006vfMLMAY). Nada aplicado na QAS. Sem Flow, sem Apex (análise estática não se aplica). Decisão do responsável de 10/12 no `03-design.md` (rodada 5, teto de voltas): só estas duas correções. Nenhuma permissão ou atribuição alterada (EPLAST-37 não tocada).
+
+| Falha | Origem | O que foi feito | Estado |
+|---|---|---|---|
+| FALHA 1: percentual dividido por 100 duas vezes (base 99,88, CBS 0,01) | construção | Conferi o tipo de cada campo na linha (tabela abaixo): todos Percentual. Retirei o `/ 100` de toda referência a campo Percentual em `EF`, `PC`, ação 1 (`ICMSEffectiveRate__c`) e CBS/IBS estadual/municipal das regras 05 e 06. Regras recarregadas na dev (apagadas as 7 `IBSCBS 0%` e `carga/cpq-config.apex` rodado de novo: 7 regras, 6 consultas, 20 condições, 46 ações; 06 inativa, as outras 6 ativas) | Corrigida na dev; aritmética provada à parte, **não provada pela tela** |
+| FALHA 2: produto sem origem calculado, sem aviso | construção | Causa: `SBQQ__QuoteLine__c.GoodsOrigin__c` é fórmula Texto (`TEXT(picklist do produto)`), que devolve texto vazio, e o CPQ não tratou "not equals / equals" com valor nulo como vazio (a mesma comparação com valor não nulo funcionou nas origens 1, 2, 3 e 8). Troquei a fórmula do campo para devolver `SEM_ORIGEM` quando a origem do produto é vazia (deploy `Succeeded` 0AfHa00000EZH5zKAH, só esse campo) e as condições 1 das regras 05, 06 e 07 para `not equals SEM_ORIGEM` / `equals SEM_ORIGEM`. Sem origem: 05 não roda, 07 grava o aviso e limpa os valores. As regras 02 e 03 ficam como estavam (a 02 grava o ICMS, a 03 exige origem 1, 2, 3 ou 8; `ICMSRate__c` pode aparecer preenchido na linha sem origem, sem valor de IBS e CBS) | Corrigida na dev; **não provada pela tela** |
+
+**Tipos dos campos da linha (conferidos nos metadados):** `ICMSRate__c`, `ICMSBaseReduction__c`, `CBSRate__c`, `IBSStateRate__c`, `IBSMunicipalRate__c`, `PISCOFINSRate__c`, `ICMSEffectiveRate__c`: Percent (sem `/ 100`). `GoodsOrigin__c`: Texto (fórmula).
+
+**Prova da aritmética (Apex anônimo, valores de teste, sem registro):** mesma expressão das ações, percentual como fração, preço 100, qtd 1, CBS 0,9% e IBS estadual 0,1%: SP-RJ (12%) base 88,00, CBS 0,79, IBS 0,09; SP-SP (18%) 82,00 / 0,74 / 0,08; ES-ES (7%) 93,00 / 0,84 / 0,09; importado (4%) 96,00 / 0,86 / 0,10. Bate com o esperado da decisão.
+
+**Limite:** a dev não calcula o CPQ pela API (decisão anterior), então a tela (editor de linhas, Calculate e Save) fica para o QA na QAS. Se a QAS ainda mostrar o valor errado, a hipótese seguinte é o CPQ passar o Percentual à fórmula como número inteiro; nesse caso o `/ 100` volta só nesse ponto.
+
+**Divergência do documento técnico:** as fórmulas da seção 5 trazem `/ 100` sobre campos Percentual; valem as do `carga/cpq-config.apex`. `GoodsOrigin__c` da linha passa a mostrar `SEM_ORIGEM` (antes vazio) quando o produto não tem origem; não está em layout.
+
+**Passo do consultor na QAS (depois do deploy da esteira, que leva a fórmula nova de `GoodsOrigin__c`, e antes do QA):** apagar as 7 regras `IBSCBS 0%` e rodar `carga/cpq-config.apex` com `ATIVO = true` (06 sai inativa). Alternativa à mão: condições 1 das regras 05 e 06 e 07 para `SEM_ORIGEM`; nas ações 1 a 7 das regras 05 e 06, tirar o `/ 100` das referências a campos Percentual.
+
+**Para o verificador e o QA:** Q de teste SP para RJ, preço 100, origem 0: Calculate e Save, esperar `NetPriceExICMS__c` 88,00, base 88,00, CBS 0,79, IBS estadual 0,09, municipal 0,00; SP para SP 82,00 / 0,74 / 0,08; importado SP para RJ (origens 1, 2, 3, 8) 96,00 / 0,86 / 0,10; produto sem origem: `GoodsOrigin__c` = `SEM_ORIGEM`, IBS e CBS vazios, `TaxWarning__c` preenchido e aviso na cotação. Pontos não provados ainda e que usam condição "equals/not equals" com valor nulo: UF de cobrança vazia e par sem linha de ICMS (regra 07, condições 2 a 4; para UF vazia a busca de ICMS não acha linha e `ICMSRate__c` fica vazio).
