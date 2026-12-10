@@ -322,3 +322,12 @@ O responsável liberou uma licença `Salesforce CPQ License` na `sbx-eplast-dev`
 2. Roda os casos de cálculo e os 6 pontos de configuração.
 3. Ao final, remove o que atribuiu nesta rodada (o grupo, a ativação de sessão, o `SteelBrickCPQAdmin` se usado, o `PS_Comercial_ImpostosCotacao`) e registra o antes e o depois. A licença do CPQ e o `SteelBrickCPQUser` ficam (decisão anterior).
 4. **Se o cálculo ainda não rodar, não limpa a fixture:** deixa as cotações `TESTE EPLAST-62` na dev para o teste pela tela (roteiro com o responsável) e lista no `04-verificacao.md` o nome e o número de cada cotação. A limpeza fica para depois do teste pela tela (`fixtures/cotacao-cpq-ibscbs-limpar.apex`).
+
+## Decisão do responsável (10/12/2026, Leonardo Barbosa): nova verificação depois de atribuição feita por pessoa
+
+O responsável fez uma nova atribuição de acesso na `sbx-eplast-dev` e pediu outra rodada. Nesta rodada o verificador:
+
+1. **Antes de tudo, registra o estado atual** do usuário da esteira (`005bJ00000piKAaQAM`): licenças de permission set, permission sets, grupos e licença do pacote `SBQQ`. **Não remove nada que já esteja atribuído ao começar a rodada**: foi feito por pessoa.
+2. **Reaproveita a fixture que ficou na dev** (cotações Q-09568 a Q-09581, contas `TESTE EPLAST-62*`); não roda o script de criação de novo.
+3. Tenta o cálculo com o mesmo procedimento da rodada 3. Se ainda falhar, registra o erro e mantém a fixture para o teste pela tela.
+4. Só remove ao final o que ele mesmo atribuir nesta rodada.
