@@ -68,6 +68,21 @@ def test_custo_gasto_e_restante_com_historico(repo):
     assert r["amostras"] == 3
 
 
+def test_verificacao_conta_como_build(repo):
+    d = _demanda("aguardando_gate_design")
+    linhas = [
+        _linha(d.id, "design", 1.0), _linha(d.id, "verificacao", 3.0),
+        _linha("X-1", "build", 1.0, "outro"), _linha("X-1", "verificacao", 2.0, "outro"),
+        _linha("X-2", "build", 2.0, "outro"), _linha("X-3", "build", 3.0, "outro"),
+    ]
+    r = estimativa.custo_agente(d, linhas)
+    assert r["gastoUsd"] == 4.0  # a verificação entra no gasto
+    # build por demanda, já com a verificação: 3.0, 3.0, 2.0, 3.0 → mediana 3.0
+    assert r["restanteUsd"] == pytest.approx(
+        3.0 + estimativa.PARTIDA_USD["qa"] + estimativa.PARTIDA_USD["release"]
+    )
+
+
 def test_horas_de_agente_pela_duracao_das_sessoes(repo):
     d = _demanda("aguardando_gate_design")
     hora = 3_600_000

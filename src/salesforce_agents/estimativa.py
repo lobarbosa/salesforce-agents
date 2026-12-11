@@ -78,6 +78,11 @@ def _soma_por_etapa_e_demanda(
     soma: dict[tuple[str, str, str], float] = defaultdict(float)
     for r in linhas:
         etapa = r.get("etapa", "")
+        # A sessão só de verificação (fluxo.ETAPA_SO_VERIFICACAO) roda com a
+        # demanda em build e é custo do build: sem isto ela ficava fora do
+        # gasto da demanda e da mediana do que falta.
+        if etapa == fluxo.ETAPA_SO_VERIFICACAO:
+            etapa = "build"
         if etapa not in fluxo.DISPARA_SESSAO:
             continue  # assessment, planejamento: não são etapa de demanda
         try:
