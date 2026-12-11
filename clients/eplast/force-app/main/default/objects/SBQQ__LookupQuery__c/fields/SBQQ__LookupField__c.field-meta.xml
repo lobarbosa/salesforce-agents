@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SBQQ__LookupField__c</fullName>
+    <deprecated>false</deprecated>
+    <description>API Name of the custom field used in the query.</description>
+    <inlineHelpText>Nome da API do campo personalizado usado na consulta.</inlineHelpText>
+    <label>Lookup Field</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>SBQQ__Category__c</fullName>
+                <default>false</default>
+                <label>SBQQ__Category__c</label>
+            </value>
+            <value>
+                <fullName>OriginState__c</fullName>
+                <default>false</default>
+                <label>OriginState__c</label>
+            </value>
+            <value>
+                <fullName>DestinationState__c</fullName>
+                <default>false</default>
+                <label>DestinationState__c</label>
+            </value>
+            <value>
+                <fullName>StartDate__c</fullName>
+                <default>false</default>
+                <label>StartDate__c</label>
+            </value>
+            <value>
+                <fullName>EndDate__c</fullName>
+                <default>false</default>
+                <label>EndDate__c</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

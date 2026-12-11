@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>TotalCBS__c</fullName>
+    <description>Soma do valor de CBS das linhas (roll-up nativo). Informativo em 2026.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Soma da CBS das linhas.</inlineHelpText>
+    <label>Total de CBS</label>
+    <summarizedField>SBQQ__QuoteLine__c.CBSAmount__c</summarizedField>
+    <summaryForeignKey>SBQQ__QuoteLine__c.SBQQ__Quote__c</summaryForeignKey>
+    <summaryOperation>sum</summaryOperation>
+    <trackHistory>false</trackHistory>
+    <type>Summary</type>
+</CustomField>

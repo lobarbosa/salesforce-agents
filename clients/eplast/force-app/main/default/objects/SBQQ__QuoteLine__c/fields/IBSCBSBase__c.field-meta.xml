@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IBSCBSBase__c</fullName>
+    <description>Base de cálculo de IBS e CBS da linha (2 casas), gravada pelas regras IBSCBS 05 e 06.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Base de IBS e CBS (sem ICMS e, em 2026, sem PIS e COFINS).</inlineHelpText>
+    <label>Base de IBS e CBS</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <type>Currency</type>
+</CustomField>

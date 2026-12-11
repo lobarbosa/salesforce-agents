@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IsBenefit__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Marca o par que tem benefício fiscal (ex.: ES para ES a 7%). Informativo, para conferência do fiscal.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Marque quando o par tem benefício fiscal.</inlineHelpText>
+    <label>Tem benefício fiscal</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

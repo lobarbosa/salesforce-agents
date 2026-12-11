@@ -1,0 +1,79 @@
+# Deploy na sandbox de QA
+
+- **Org:** `sbx-eplast-qa`
+- **Deploy:** `0AfHa00000EZFLDKA5` (Succeeded)
+- **Quando:** 2026-12-10T20:45Z
+- **Commit:** `f63ff6b7`
+
+## Componentes
+- `force-app/main/default/globalValueSets/BrazilianState.globalValueSet-meta.xml`
+- `force-app/main/default/layouts/Product2-Product Layout.layout-meta.xml`
+- `force-app/main/default/layouts/Product2-SBQQ__CPQ Product Layout.layout-meta.xml`
+- `force-app/main/default/layouts/SBQQ__Quote__c-SBQQ__Quote Layout.layout-meta.xml`
+- `force-app/main/default/objects/IBSCBSRate__c/IBSCBSRate__c.object-meta.xml`
+- `force-app/main/default/objects/IBSCBSRate__c/fields/CBSRate__c.field-meta.xml`
+- `force-app/main/default/objects/IBSCBSRate__c/fields/COFINSRate__c.field-meta.xml`
+- `force-app/main/default/objects/IBSCBSRate__c/fields/EndDate__c.field-meta.xml`
+- `force-app/main/default/objects/IBSCBSRate__c/fields/IBSMunicipalRate__c.field-meta.xml`
+- `force-app/main/default/objects/IBSCBSRate__c/fields/IBSStateRate__c.field-meta.xml`
+- `force-app/main/default/objects/IBSCBSRate__c/fields/PISCOFINSBase__c.field-meta.xml`
+- `force-app/main/default/objects/IBSCBSRate__c/fields/PISCOFINSIncludesICMS__c.field-meta.xml`
+- `force-app/main/default/objects/IBSCBSRate__c/fields/PISCOFINSRate__c.field-meta.xml`
+- `force-app/main/default/objects/IBSCBSRate__c/fields/PISRate__c.field-meta.xml`
+- `force-app/main/default/objects/IBSCBSRate__c/fields/StartDate__c.field-meta.xml`
+- `force-app/main/default/objects/IBSCBSRate__c/validationRules/EndDateAfterStartDate.validationRule-meta.xml`
+- `force-app/main/default/objects/ICMSRate__c/ICMSRate__c.object-meta.xml`
+- `force-app/main/default/objects/ICMSRate__c/fields/BaseReduction__c.field-meta.xml`
+- `force-app/main/default/objects/ICMSRate__c/fields/BenefitDescription__c.field-meta.xml`
+- `force-app/main/default/objects/ICMSRate__c/fields/DestinationState__c.field-meta.xml`
+- `force-app/main/default/objects/ICMSRate__c/fields/EndDate__c.field-meta.xml`
+- `force-app/main/default/objects/ICMSRate__c/fields/IsBenefit__c.field-meta.xml`
+- `force-app/main/default/objects/ICMSRate__c/fields/OriginState__c.field-meta.xml`
+- `force-app/main/default/objects/ICMSRate__c/fields/Rate__c.field-meta.xml`
+- `force-app/main/default/objects/ICMSRate__c/fields/StartDate__c.field-meta.xml`
+- `force-app/main/default/objects/ICMSRate__c/listViews/Current.listView-meta.xml`
+- `force-app/main/default/objects/ICMSRate__c/validationRules/EndDateAfterStartDate.validationRule-meta.xml`
+- `force-app/main/default/objects/Opportunity/fields/BranchStateCode__c.field-meta.xml`
+- `force-app/main/default/objects/Product2/fields/GoodsOrigin__c.field-meta.xml`
+- `force-app/main/default/objects/Product2/listViews/Active_Without_Origin.listView-meta.xml`
+- `force-app/main/default/objects/SBQQ__LookupQuery__c/fields/SBQQ__LookupField__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__LookupQuery__c/fields/SBQQ__TestedField__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__PriceAction__c/fields/SBQQ__Field__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__PriceAction__c/fields/SBQQ__SourceLookupField__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__PriceCondition__c/fields/SBQQ__Field__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__PriceRule__c/fields/SBQQ__LookupObject__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__QuoteLine__c/fieldSets/SBQQ__LineEditor.fieldSet-meta.xml`
+- `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/CBSAmount__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/CBSRate__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/GoodsOrigin__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/IBSAmount__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/IBSCBSBase__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/IBSMunicipalAmount__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/IBSMunicipalRate__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/IBSStateAmount__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/IBSStateRate__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/ICMSBaseReduction__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/ICMSEffectiveRate__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/ICMSRate__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/NetPriceExICMS__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/PISCOFINSBase__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/PISCOFINSIncludesICMS__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/PISCOFINSRate__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__QuoteLine__c/fields/TaxWarning__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__Quote__c/fields/DestinationState__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__Quote__c/fields/IsInterstateSale__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__Quote__c/fields/OriginState__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__Quote__c/fields/TaxInformativeNote__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__Quote__c/fields/TaxReferenceDate__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__Quote__c/fields/TaxWarningLines__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__Quote__c/fields/TaxWarningMessage__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__Quote__c/fields/TotalCBS__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__Quote__c/fields/TotalIBS__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__Quote__c/fields/TotalWithIBSCBS__c.field-meta.xml`
+- `force-app/main/default/objects/SBQQ__Quote__c/listViews/IBSCBS_Warning.listView-meta.xml`
+- `force-app/main/default/permissionsets/PS_Comercial_ImpostosCotacao.permissionset-meta.xml`
+- `force-app/main/default/permissionsets/PS_Fiscal_OrigemProduto.permissionset-meta.xml`
+- `force-app/main/default/permissionsets/PS_Fiscal_TabelaImpostos.permissionset-meta.xml`
+- `force-app/main/default/permissionsets/Protheus.permissionset-meta.xml`
+- `force-app/main/default/tabs/IBSCBSRate__c.tab-meta.xml`
+- `force-app/main/default/tabs/ICMSRate__c.tab-meta.xml`

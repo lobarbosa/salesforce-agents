@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PISCOFINSRate__c</fullName>
+    <description>Soma de PIS e COFINS. Lida pela regra de preço IBSCBS 04.</description>
+    <externalId>false</externalId>
+    <formula>PISRate__c + COFINSRate__c</formula>
+    <inlineHelpText>Soma de PIS e COFINS.</inlineHelpText>
+    <label>PIS e COFINS (%)</label>
+    <precision>7</precision>
+    <scale>4</scale>
+    <trackHistory>false</trackHistory>
+    <type>Percent</type>
+</CustomField>

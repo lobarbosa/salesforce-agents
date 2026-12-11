@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>DestinationState__c</fullName>
+    <description>UF de cobrança do cliente (BillingState da conta). Chave da consulta de ICMS.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>UF (sigla) de cobrança do cliente. Para venda dentro do estado, igual à UF de origem.</inlineHelpText>
+    <label>UF de destino</label>
+    <required>true</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetName>BrazilianState</valueSetName>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>EndDateAfterStartDate</fullName>
+    <active>true</active>
+    <description>Impede fim de vigência anterior ao início (EPLAST-62).</description>
+    <errorConditionFormula>EndDate__c &lt; StartDate__c</errorConditionFormula>
+    <errorDisplayField>EndDate__c</errorDisplayField>
+    <errorMessage>O fim da vigência não pode ser antes do início.</errorMessage>
+</ValidationRule>

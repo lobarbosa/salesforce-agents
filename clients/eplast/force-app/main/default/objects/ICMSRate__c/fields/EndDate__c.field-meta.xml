@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>EndDate__c</fullName>
+    <defaultValue>DATE(2099,12,31)</defaultValue>
+    <description>Último dia em que a alíquota vale. Vigência aberta usa 31/12/2099 (a consulta do CPQ não trata data vazia).</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Último dia de vigência. Para vigência aberta, 31/12/2099.</inlineHelpText>
+    <label>Fim da vigência</label>
+    <required>true</required>
+    <trackHistory>true</trackHistory>
+    <type>Date</type>
+</CustomField>

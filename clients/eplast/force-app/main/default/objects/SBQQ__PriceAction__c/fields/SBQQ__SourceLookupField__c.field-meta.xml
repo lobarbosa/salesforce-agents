@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SBQQ__SourceLookupField__c</fullName>
+    <deprecated>false</deprecated>
+    <description>API Name of the field to return from the row matching the condition.</description>
+    <inlineHelpText>Nome da API do campo a retornar da linha que corresponde à condição.</inlineHelpText>
+    <label>Source Lookup Field</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>SBQQ__Value__c</fullName>
+                <default>false</default>
+                <label>SBQQ__Value__c</label>
+            </value>
+            <value>
+                <fullName>Rate__c</fullName>
+                <default>false</default>
+                <label>Rate__c</label>
+            </value>
+            <value>
+                <fullName>BaseReduction__c</fullName>
+                <default>false</default>
+                <label>BaseReduction__c</label>
+            </value>
+            <value>
+                <fullName>CBSRate__c</fullName>
+                <default>false</default>
+                <label>CBSRate__c</label>
+            </value>
+            <value>
+                <fullName>IBSStateRate__c</fullName>
+                <default>false</default>
+                <label>IBSStateRate__c</label>
+            </value>
+            <value>
+                <fullName>IBSMunicipalRate__c</fullName>
+                <default>false</default>
+                <label>IBSMunicipalRate__c</label>
+            </value>
+            <value>
+                <fullName>PISCOFINSRate__c</fullName>
+                <default>false</default>
+                <label>PISCOFINSRate__c</label>
+            </value>
+            <value>
+                <fullName>PISCOFINSIncludesICMS__c</fullName>
+                <default>false</default>
+                <label>PISCOFINSIncludesICMS__c</label>
+            </value>
+            <value>
+                <fullName>PISCOFINSBase__c</fullName>
+                <default>false</default>
+                <label>PISCOFINSBase__c</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

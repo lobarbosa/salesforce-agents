@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>OriginState__c</fullName>
+    <description>UF da filial que emite a cotação (BranchState__c da cotação). Chave da consulta de ICMS.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>UF (sigla) da filial de origem. Mesmo valor de BranchState__c da cotação.</inlineHelpText>
+    <label>UF de origem</label>
+    <required>true</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetName>BrazilianState</valueSetName>
+    </valueSet>
+</CustomField>

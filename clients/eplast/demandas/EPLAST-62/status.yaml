@@ -2,10 +2,154 @@ id: EPLAST-62
 client: eplast
 titulo: IBS e CBS nas cotações do CPQ (reforma tributária)
 tipo: projeto
-status: backlog
+status: aguardando_homologacao
 criado_em: '2026-12-09T18:09:57.215Z'
 historico:
-  - de: null
-    em: '2026-12-09T18:09:57.215Z'
-    para: backlog
-    autor: Leonardo Barbosa (via Claude)
+- de: null
+  em: '2026-12-09T18:09:57.215Z'
+  para: backlog
+  autor: Leonardo Barbosa (via Claude)
+- de: backlog
+  para: analise
+  autor: pipeline
+  em: '2026-12-09T18:17:07.777010+00:00'
+- de: analise
+  para: aguardando_gate_analise
+  autor: pipeline
+  em: '2026-12-09T18:21:07.387893+00:00'
+- de: aguardando_gate_analise
+  para: design
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-09T19:37:44.911317+00:00'
+- de: design
+  para: aguardando_gate_design
+  autor: pipeline
+  em: '2026-12-09T19:53:24.406402+00:00'
+- de: aguardando_gate_design
+  para: build
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-09T19:56:06.623744+00:00'
+- de: build
+  para: aguardando_gate_build
+  autor: pipeline
+  em: '2026-12-09T20:13:41.740174+00:00'
+- de: aguardando_gate_build
+  para: build
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-10T12:17:26.510346+00:00'
+- de: build
+  para: aguardando_gate_build
+  autor: pipeline
+  em: '2026-12-10T12:37:57.300001+00:00'
+- de: aguardando_gate_build
+  para: build
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-10T12:44:15.195585+00:00'
+- de: build
+  para: aguardando_gate_build
+  autor: pipeline
+  em: '2026-12-10T12:50:48.096305+00:00'
+- de: aguardando_gate_build
+  para: build
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-10T14:11:23.269916+00:00'
+- de: build
+  para: aguardando_gate_build
+  autor: pipeline
+  em: '2026-12-10T14:23:31.513017+00:00'
+- de: aguardando_gate_build
+  para: build
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-10T14:29:57.351009+00:00'
+- de: build
+  para: aguardando_gate_build
+  autor: pipeline
+  em: '2026-12-10T14:39:19.400296+00:00'
+- de: aguardando_gate_build
+  para: build
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-10T15:09:29.711194+00:00'
+- de: build
+  para: aguardando_gate_build
+  autor: pipeline
+  em: '2026-12-10T15:16:18.421499+00:00'
+- de: aguardando_gate_build
+  para: build
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-10T15:37:44.718666+00:00'
+- de: build
+  para: aguardando_gate_build
+  autor: pipeline
+  em: '2026-12-10T15:41:57.811218+00:00'
+- de: aguardando_gate_build
+  para: qa
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-10T17:32:40.133599+00:00'
+- de: qa
+  para: aguardando_gate_build
+  autor: pipeline
+  em: '2026-12-10T17:35:12.211429+00:00'
+- de: aguardando_gate_build
+  para: qa
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-10T18:45:45.274516+00:00'
+- de: qa
+  para: build
+  autor: pipeline
+  em: '2026-12-10T18:53:27.797122+00:00'
+- de: build
+  para: aguardando_gate_build
+  autor: pipeline
+  em: '2026-12-10T19:01:08.175878+00:00'
+- de: aguardando_gate_build
+  para: qa
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-10T19:04:44.631401+00:00'
+- de: qa
+  para: aguardando_gate_build
+  autor: pipeline
+  em: '2026-12-10T19:06:22.393245+00:00'
+- de: aguardando_gate_build
+  para: qa
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-10T19:27:23.877277+00:00'
+- de: qa
+  para: build
+  autor: pipeline
+  em: '2026-12-10T19:31:57.200270+00:00'
+- de: build
+  para: aguardando_gate_build
+  autor: pipeline
+  em: '2026-12-10T19:40:59.609899+00:00'
+- de: aguardando_gate_build
+  para: qa
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-10T19:54:39.146494+00:00'
+- de: qa
+  para: aguardando_gate_design
+  autor: pipeline
+  em: '2026-12-10T20:04:21.094121+00:00'
+- de: aguardando_gate_design
+  para: build
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-10T20:08:49.369040+00:00'
+- de: build
+  para: aguardando_gate_build
+  autor: pipeline
+  em: '2026-12-10T20:15:32.993873+00:00'
+- de: aguardando_gate_build
+  para: qa
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-10T20:23:02.407486+00:00'
+- de: qa
+  para: aguardando_gate_build
+  autor: pipeline
+  em: '2026-12-10T20:32:54.922999+00:00'
+- de: aguardando_gate_build
+  para: qa
+  autor: Leonardo Barbosa (via Claude)
+  em: '2026-12-10T20:45:32.430949+00:00'
+- de: qa
+  para: aguardando_homologacao
+  autor: pipeline
+  em: '2026-12-10T20:48:40.833750+00:00'

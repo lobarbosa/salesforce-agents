@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>DestinationState__c</fullName>
+    <description>UF (sigla) de cobrança do cliente da cotação: BillingState da conta em maiúsculas. Chave da consulta de ICMS (PD-3).</description>
+    <externalId>false</externalId>
+    <formula>UPPER(TRIM(SBQQ__Account__r.BillingState))</formula>
+    <inlineHelpText>UF de cobrança do cliente. Vazia ou por extenso: IBS e CBS caem no aviso.</inlineHelpText>
+    <label>UF de cobrança</label>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+</CustomField>

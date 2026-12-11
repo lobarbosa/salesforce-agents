@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>BaseReduction__c</fullName>
+    <description>Redução da base de cálculo do ICMS do benefício fiscal. Vazio quando não há benefício.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Deixe vazio quando não há redução de base.</inlineHelpText>
+    <label>Redução de base (%)</label>
+    <precision>5</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>true</trackHistory>
+    <type>Percent</type>
+</CustomField>

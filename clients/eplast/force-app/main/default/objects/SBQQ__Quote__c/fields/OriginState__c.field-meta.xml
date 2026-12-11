@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>OriginState__c</fullName>
+    <description>UF (sigla) da filial que emite a cotacao, lida de Opportunity.BranchStateCode__c (um salto, compativel com a calculadora do CPQ). Chave da consulta de ICMS e base de IsInterstateSale__c. Substitui o uso de BranchState__c nas regras IBSCBS 02 e 03.</description>
+    <externalId>false</externalId>
+    <formula>SBQQ__Opportunity2__r.BranchStateCode__c</formula>
+    <inlineHelpText>UF da filial de origem. Vazia: IBS e CBS caem no aviso.</inlineHelpText>
+    <label>UF da filial (origem)</label>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+</CustomField>

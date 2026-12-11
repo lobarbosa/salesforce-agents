@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ICMSEffectiveRate__c</fullName>
+    <description>Alíquota de ICMS depois da redução de base: ICMS x (1 - redução). Gravada pelas regras IBSCBS 05 e 06.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Alíquota efetiva usada para tirar o ICMS do preço.</inlineHelpText>
+    <label>Alíquota efetiva de ICMS (%)</label>
+    <precision>7</precision>
+    <required>false</required>
+    <scale>4</scale>
+    <trackHistory>false</trackHistory>
+    <type>Percent</type>
+</CustomField>

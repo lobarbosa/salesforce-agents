@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PISCOFINSIncludesICMS__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Base de PIS e COFINS da vigência, copiada pela regra IBSCBS 04. Decide entre as regras 05 e 06.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Desmarcado: base sem ICMS.</inlineHelpText>
+    <label>PIS e COFINS sobre preço com ICMS</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

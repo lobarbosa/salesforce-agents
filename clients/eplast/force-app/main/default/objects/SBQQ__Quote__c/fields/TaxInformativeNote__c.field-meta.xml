@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>TaxInformativeNote__c</fullName>
+    <description>Nota de que IBS e CBS são informativos em 2026. Sai vazia quando a data de referência é de 2027 em diante (PD-11).</description>
+    <externalId>false</externalId>
+    <formula>IF(TaxReferenceDate__c &lt; DATE(2027,1,1), "Em 2026 os valores de IBS e CBS são apenas informativos.", "")</formula>
+    <inlineHelpText>Nota exibida no documento e na página da cotação em 2026.</inlineHelpText>
+    <label>Nota informativa de IBS e CBS</label>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+</CustomField>

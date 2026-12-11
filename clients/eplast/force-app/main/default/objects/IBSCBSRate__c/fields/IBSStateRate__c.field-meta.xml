@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IBSStateRate__c</fullName>
+    <description>Alíquota do IBS estadual na vigência.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Ex.: 0,1 para 0,1% (2026).</inlineHelpText>
+    <label>IBS estadual (%)</label>
+    <precision>7</precision>
+    <required>true</required>
+    <scale>4</scale>
+    <trackHistory>true</trackHistory>
+    <type>Percent</type>
+</CustomField>
